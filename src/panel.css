@@ -139,12 +139,11 @@ section {
   width: 100%;
   height: 152px;
 }
-.preview {
+.scene > canvas + canvas {
   position: absolute;
-  width: 96px;
-  height: 96px;
-  bottom: 20px;
-  left: calc(50% - 48px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .timer {
   height: 80px;
@@ -355,9 +354,7 @@ input[type='checkbox'] {
   .scene > canvas:first-child {
     height: 123px;
   }
-  .preview {
-    bottom: 11px;
-  }
+
   .timer {
     height: 67px;
   }
@@ -384,5 +381,182 @@ input[type='checkbox'] {
   }
   .row label {
     font-size: 15px;
+  }
+}
+
+.openViewer {
+  width: 100%;
+  margin: 2px 0 5px;
+  font-size: 23px;
+  height: 36px;
+}
+.viewer {
+  padding: 0 4px;
+}
+.viewTitle,
+.player,
+.pick,
+.readout,
+.art {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.viewTitle h2 {
+  font: 400 32px 'Jersey 10';
+  margin: 0;
+}
+.viewTitle button,
+.player button {
+  font-size: 24px;
+}
+.viewer .group,
+.viewer .player,
+.art,
+.viewer .pick {
+  margin: 16px 0;
+}
+.viewer .tabs button {
+  font-size: 25px;
+  height: 41px;
+}
+.viewer select,
+.viewer input[type='range'] {
+  width: 100%;
+}
+.art,
+.camera {
+  background: #c2ead5;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+}
+.art {
+  justify-content: center;
+  min-height: 350px;
+  background: linear-gradient(#c2ead5 0 88%, #97c77e 88% 90%, #aed990 90% 100%);
+  gap: 0;
+}
+.art figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  flex: 1;
+}
+.art figure > div {
+  position: relative;
+}
+.art canvas {
+  width: 288px;
+  height: 288px;
+}
+.pair {
+  min-height: 285px;
+}
+.pair canvas {
+  width: 192px;
+  height: 192px;
+}
+.pair figcaption {
+  font-size: 14px;
+}
+.pixelGrid:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: calc(100% / 48) calc(100% / 48);
+  background-image:
+    linear-gradient(to right, #583d3044 1px, transparent 1px),
+    linear-gradient(to bottom, #583d3044 1px, transparent 1px);
+}
+.gridCheck {
+  cursor: pointer;
+  gap: 8px;
+}
+.player button {
+  flex: 1;
+  height: 44px;
+}
+.player button:nth-child(2) {
+  --fill: #a3df8b;
+  --shade: #68ad64;
+}
+.viewer p {
+  font-size: 15px;
+  line-height: 1.45;
+  color: #715138;
+}
+.camera {
+  width: 100%;
+}
+canvas[hidden] {
+  display: none;
+}
+.readout {
+  margin: 6px 0;
+}
+.viewer .edges button,
+.viewer .speeds button {
+  font-size: 21px;
+}
+@media (min-height: 826px) and (max-height: 869px) {
+  main:has(.lab) .row {
+    height: 46px;
+  }
+  main:has(.lab) .timer {
+    height: 68px;
+  }
+  main:has(.lab) .divider {
+    margin: 14px 0 6px;
+  }
+  main:has(.lab) footer {
+    margin-top: 5px;
+  }
+}
+@media (max-height: 825px) {
+  main:has(.lab) .row {
+    height: 45px;
+  }
+  main:has(.lab) .timer {
+    height: 64px;
+  }
+  main:has(.lab) .divider {
+    margin: 12px 0 5px;
+  }
+  main:has(.lab) .track {
+    margin-bottom: 16px;
+  }
+  main:has(.lab) header {
+    height: 50px;
+  }
+  main:has(.lab) footer {
+    margin-top: 5px;
+    padding: 6px 11px 9px;
+  }
+}
+@media (max-height: 765px) {
+  main:has(.lab) .scene > canvas:first-child {
+    height: 118px;
+  }
+  .art {
+    min-height: 290px;
+  }
+  .art:not(.pair) canvas {
+    height: 240px;
+    width: 240px;
+  }
+  .viewer .group,
+  .viewer .player,
+  .art,
+  .viewer .pick {
+    margin: 10px 0;
+  }
+}
+@media (max-width: 425px) {
+  .pair canvas {
+    width: 144px;
+    height: 144px;
   }
 }

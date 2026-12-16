@@ -1,123 +1,16 @@
-import type { Pose } from './session'
+import { type Pose, frameAt } from './clips'
+import { pixels, type Point, type Ink } from './pixels'
 import { cell } from './route'
+import { gait } from './gaits'
 
-// Hand-pixelled parts based on art/pikachu-reference.webp. Coordinates are
-// logical pixels. Drawing the silhouettes first keeps a single dark contour.
-const colors = [
-  '00000000',
-  '382430',
-  'ffdf32',
-  'ffb52e',
-  'df8125',
-  '913e29',
-  '302432',
-  'ffed70',
-  'fff9db',
-  'ed3931',
-  'bd2630',
-  '782535',
-  'ff7162',
-  'ffffff',
-  'fff56c',
-]
-const palette = colors.map((c, i) =>
-  i ? parseInt(c.slice(4, 6) + c.slice(2, 4) + c.slice(0, 2), 16) | 0xff000000 : 0,
-)
-type Point = [number, number]
-type Pixels = Map<number, number>
-const key = (x: number, y: number) => (y + 64) * 256 + x + 64
-const cadence = (pose: Pose) =>
-  pose === 'Running'
-    ? 70
-    : ['Traversing', 'Climbing', 'Descending', 'Celebrating'].includes(pose)
-      ? 95
-      : 145
-
-export function sprite(pose: Pose, ms: number, leftWall = false) {
-  const running = pose === 'Running',
-    ascending = pose === 'Climbing',
-    down = pose === 'Descending'
-  const grip = pose === 'Grabbing',
-    wall = ascending || down || grip
-  const crossing = pose === 'Traversing',
-    hang = pose === 'Hanging' || crossing
-  const party = pose === 'Celebrating',
-    jump = pose === 'Jumping',
-    sit = pose === 'Sitting'
-  const landing = pose === 'Landing',
-    look = pose === 'Looking'
-  const flip = down || hang || leftWall
-  const frame = Math.floor(ms / cadence(pose))
-  const wave = [0, 1, 2, 1, 0, -1, -2, -1][frame % 8]
-  const bob = [0, 1, 1, 1, 0, 0, 0, 0][frame % 8]
-  const step = [0, 3, 5, 3, 0, -3, -5, -3][frame % 8]
-  const part = Math.floor((ms % 400) / 100)
-  const crouch = landing ? [1, 4, 3, 0][part] : sit ? 3 : jump ? [2, 0, -2, -1][part] : 0
-  const leap = party ? [0, 1, 0, -3, -5, -4, -1, 0][frame % 8] : 0
-  const lean = wall ? 4 : running ? 2 : 0
-  const x = 25 + lean + (hang ? Math.sign(wave) : 0)
-  const y = wall
-    ? 29 + bob
-    : hang
-      ? 25 + bob
-      : 32 + crouch + leap + (running ? [0, -1, -2, -1][frame % 4] : 0)
-  const hx = x + (wall ? 1 : running ? 3 : 1) + (look ? Math.sign(wave) : 0)
-  const hy = y - (running ? 8 : 10) + (running || party || landing ? 0 : bob)
-  const out = new Uint32Array(cell * cell)
-  let pixels: Pixels = new Map()
-  function dot(x: number, y: number, c: number) {
-    pixels.set(key(x, y), c)
-  }
-  function box(x: number, y: number, w: number, h: number, c: number) {
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) dot(x + i, y + j, c)
-  }
-  function oval(cx: number, cy: number, rx: number, ry: number, c: number) {
-    for (let j = -ry; j <= ry; j++) {
-      const n = Math.floor((rx + 0.45) * Math.sqrt(1 - (j / (ry + 0.35)) ** 2))
-      box(cx - n, cy + j, 2 * n + 1, 1, c)
-    }
-  }
-  function poly(points: Point[], c: number) {
-    const ys = points.map((p) => p[1])
-    for (let j = Math.min(...ys); j < Math.max(...ys); j++) {
-      const hits: number[] = []
-      points.forEach(([a, b], i) => {
-        const [u, v] = points[(i + 1) % points.length]
-        if (b > j !== v > j) hits.push(Math.round(a + ((u - a) * (j + 0.5 - b)) / (v - b)))
-      })
-      hits.sort((a, b) => a - b)
-      for (let i = 0; i < hits.length; i += 2) box(hits[i], j, hits[i + 1] - hits[i], 1, c)
-    }
-  }
-  function stroke(a: number, b: number, u: number, v: number, r: number, c: number) {
-    const n = Math.max(Math.abs(u - a), Math.abs(v - b), 1)
-    for (let i = 0; i <= n; i++)
-      oval(Math.round(a + ((u - a) * i) / n), Math.round(b + ((v - b) * i) / n), r, r, c)
-  }
-  function flush(outline = true) {
-    function put(k: number, c: number) {
-      const x = (k & 255) - 64,
-        y = (k >> 8) - 64
-      if (x >= 0 && x < cell && y >= 0 && y < cell) out[y * cell + (flip ? cell - 1 - x : x)] = palette[c]
-    }
-    if (outline)
-      for (const k of pixels.keys()) {
-        put(k - 1, 1)
-        put(k + 1, 1)
-        put(k + 256, 1)
-        put(k - 256, 1)
-      }
-    for (const [k, c] of pixels) put(k, c)
-    pixels = new Map()
-  }
-  // Lightning tail with an articulated base, a dark root and a lit top edge.
-  const tx = x - 7,
-    ty = y + 4
-  const wag = running ? wave : Math.sign(wave)
-  function tail(points: Point[], c: number) {
+// The portrait's silhouette is continuous from cheek to haunch. Fill the
+// belly and face on one layer, then suggest the tucked paws with amber lines.
+function lightning(ink: Ink, x: number, y: number, wag: number, side: number) {
+  const { poly, flush } = ink
+  function tail(shape: Point[], color: number) {
     poly(
-      points.map(([a, b]) => [tx + a, ty + b + (b < -9 ? wag * 2 : 0)]),
-      c,
+      shape.map(([a, b]) => [x + Math.round(a * side), y + b + (b < -9 ? wag : 0)]),
+      color,
     )
   }
   tail(
@@ -169,83 +62,328 @@ export function sprite(pose: Pose, ms: number, leftWall = false) {
     5,
   )
   flush()
-  // Back paws reach and tuck independently of the torso.
-  function foot(a: number, b: number, dx: number, dy: number) {
-    stroke(a, b, dx, dy, 2, 3)
-    oval(dx, dy, 3, 2, 2)
-    box(dx - 2, dy + 1, 5, 1, 3)
-    dot(dx + 2, dy, 4)
-    flush()
+}
+const round = [0, 1, 1, 1, 0, 0, 0, 0]
+const swing = [0, 1, 2, 1, 0, -1, -2, -1]
+const sideSteps = [0, 3, 5, 3, 0, -3, -5, -3]
+
+// The first grip holds while the other reaches, then the weight reverses.
+// Canvas travels left 1.6 logical pixels per exposure. Planted paws move right.
+const traverse = [
+  [5, 3, 39, 3, 0, 0],
+  [7, 3, 41, 5, 1, 0],
+  [9, 3, 42, 10, 2, 1],
+  [10, 3, 39, 9, 2, 2],
+  [11, 3, 36, 5, 1, 1],
+  [13, 3, 33, 3, 0, 0],
+  [12, 5, 35, 3, -1, 0],
+  [7, 10, 37, 3, -2, 1],
+  [4, 9, 38, 3, -2, 2],
+  [4, 5, 39, 3, -1, 1],
+]
+
+export function sprite(pose: Pose, ms: number, leftWall = false, accent = 0) {
+  const i = frameAt(pose, ms)
+  const turn = pose === 'Wall turn',
+    reach = pose === 'Ceiling grab'
+  const transfer = turn || reach
+  const down = pose === 'Descending',
+    grip = pose === 'Grabbing',
+    climb = pose === 'Climbing'
+  const wall = down || grip || climb
+  const hang = pose === 'Hanging',
+    traverseNow = pose === 'Traversing',
+    peek = pose === 'Looking down'
+  const overhead = hang || traverseNow || peek
+  const jump = pose === 'Jumping',
+    land = pose === 'Landing',
+    party = pose === 'Celebrating'
+  const flip = down || turn || (leftWall && grip) || (land && i < 4)
+  const ink = pixels(flip)
+  const { box, oval, stroke, dot, flush, out } = ink
+  if (pose === 'Walking' || pose === 'Running' || pose === 'Hopping') {
+    const hop = pose === 'Hopping' ? [0, 0, 3, 7, 9, 6, 2, 0][i] : 0
+    gait(ink, pose !== 'Walking', pose === 'Hopping' ? [0, 1, 2, 3, 4, 5, 6, 8][i] : i, hop, accent)
+    if (hop) out.copyWithin(0, cell * hop).fill(0, out.length - cell * hop)
+    return out
   }
-  for (const side of [-1, 1]) {
-    const a = x + side * 4,
-      b = y + 5
-    if (wall) foot(a, b, side === 1 ? 43 : 36, y + 6 + side * (grip ? 3 : step))
-    else if (hang) foot(a, b, x + side * 5 + wave, y + 12 + side * (crossing ? Math.round(step / 2) : 1))
-    else if (running) foot(a, b, x + side * 4 + side * step, y + 10 + side * wave)
-    else if (jump || party) foot(a, b, x + side * 7, Math.min(44, y + 9 + side * wave))
-    else foot(a, b, x + side * (sit ? 8 : 6), 44)
-  }
-  oval(x, y + 1, 9, sit || landing ? 7 : 9, 3)
-  oval(x + 1, y, 8, sit || landing ? 6 : 8, 2)
-  oval(x + 2, y + 3, 5, 4, 7)
-  box(x - 8, y - 2, 4, 2, 5)
-  box(x - 8, y + 2, 3, 2, 5)
-  flush()
-  function paw(ax: number, ay: number, px: number, py: number) {
-    stroke(ax, ay, px, py, 2, 3)
-    stroke(ax + 1, ay - 1, px, py - 1, 1, 2)
-    oval(px, py, 2, 2, 2)
-    box(px - 1, py - 1, 2, 1, 7)
-    dot(px + 1, py + 1, 4)
-    flush()
-  }
-  if (hang) {
-    for (const side of [-1, 1]) {
-      const px = 25 + side * 9 + (crossing ? side * step : 0)
-      paw(x + side * 6, y - 3, px, 3 + (crossing ? Math.max(0, side * wave) * 2 : 0))
+  const bob = round[i % 8],
+    wave = swing[i % 8]
+  const step = sideSteps[(down ? 8 - i : i) % 8]
+  const look = pose === 'Looking',
+    sit = pose === 'Sitting',
+    wash = pose === 'Washing'
+  const perk = pose === 'Perking up'
+  const yawn = pose === 'Yawning',
+    spark = pose === 'Sparks',
+    twitch = pose === 'Ear twitch'
+  const lift = party ? [0, 1, -1, -4, -5, -3, -1, 0][i] : 0
+  const tuck = sit
+    ? [0, 1, 2, 3, 3, 3, 2, 1][i]
+    : land
+      ? [0, 0, 0, 1, 4, 3, 1, 0][i]
+      : yawn
+        ? [0, 1, 2, 2, 1, 0, 0, 0][i]
+        : 0
+  const turnFrame = turn ? 7 - i : i
+  const swingFrame = traverse[i]
+  let x = 25,
+    y = 34 + lift,
+    hx = 26,
+    hy = 21 + tuck + lift + bob
+  let left: Point | undefined, right: Point | undefined
+  let lean = 0
+  if (perk) {
+    x = [20, 22, 24, 25][i]
+    y = 34
+    hx = [31, 30, 28, 26][i]
+    hy = [27, 26, 23, 21][i]
+  } else if (wall) {
+    x = grip ? 29 : 29 + Math.sign(step)
+    y = 31 + bob
+    hx = x + 1
+    hy = y - 12
+    right = [grip ? 44 : 44 - Math.max(0, -wave), grip ? 13 : 13 + step]
+  } else if (overhead) {
+    if (traverseNow) {
+      const [a, b, c, d, dx, dy] = swingFrame
+      x = 23 + dx
+      y = 32 + dy
+      left = [a, b]
+      right = [c, d]
+    } else {
+      x = 23 + wave
+      y = 32 + bob
+      left = [8, 3]
+      right = [38, 3]
+      if (peek) {
+        x = [23, 23, 24, 26, 26, 25, 24, 23][i]
+        left = [
+          [8, 3],
+          [7, 7],
+          [6, 14],
+          [9, 23],
+          [12, 28],
+          [9, 22],
+          [6, 12],
+          [8, 3],
+        ][i] as Point
+      }
     }
+    hx = x
+    hy = y - 12 + (peek ? Math.max(0, 3 - Math.abs(4 - i)) : 0)
+  } else if (transfer) {
+    const j = turnFrame
+    x = [29, 29, 30, 29, 28, 26, 24, 23][j]
+    y = [31, 30, 29, 30, 31, 33, 34, 33][j]
+    hx = x + (j < 3 ? 1 : 0)
+    hy = y - 12
+    right = [
+      [44, 12],
+      [44, 7],
+      [43, 3],
+      [42, 3],
+      [41, 3],
+      [40, 3],
+      [39, 3],
+      [38, 3],
+    ][j] as Point
+    if (j >= 3)
+      left = [
+        [13, 26],
+        [10, 17],
+        [9, 10],
+        [8, 5],
+        [8, 3],
+      ][j - 3] as Point
+    lean = [4, 5, 6, 5, 3, 1, -1, 0][j]
+  } else if (jump) {
+    x = [24, 24, 24, 25, 26, 27, 28, 29][i]
+    y = [35, 36, 35, 33, 31, 30, 31, 31][i]
+    hx = x + [5, 5, 5, 5, 4, 3, 2, 1][i]
+    hy = [28, 30, 30, 26, 22, 19, 18, 19][i]
+    if (i > 2)
+      right = [
+        [39, 27],
+        [42, 21],
+        [43, 15],
+        [44, 12],
+        [44, 13],
+      ][i - 3] as Point
+  } else if (land && i < 4) {
+    x = [29, 28, 26, 24][i]
+    y = [31, 31, 32, 34][i]
+    hx = x + 1
+    hy = y - 12
+    right = [
+      [44, 13],
+      [42, 16],
+      [39, 22],
+      [36, 29],
+    ][i] as Point
   }
-  if (wall) paw(x + 5, y - 3, 44, y - 16 + (grip ? bob : step))
-  // Crown, ears and cheeks share one outline. Rounded stair steps are
-  // deliberate, even in the outer silhouette of the three-quarter face.
+  const flick =
+    pose === 'Tail flick'
+      ? [0, -2, -4, -2, 4, 3, -1, 0][i]
+      : accent === 1
+        ? 3
+        : overhead
+          ? swing[(i + 6) % 8]
+          : Math.sign(wave)
+  const tailSide = overhead
+    ? -1
+    : turn
+      ? 1
+      : reach
+        ? [1, 1, 0.8, 0.55, 0.18, -0.4, -0.75, -1][turnFrame]
+        : land
+          ? [1, 1, 0.8, 0.5, -0.4, 0.15, 0.65, 1][i]
+          : 1
+  const root = Math.round(x - 7 * tailSide)
+  const extent = Math.max(0, Math.min(1, tailSide > 0 ? (root - 1) / 16 : (46 - root) / 16))
+  lightning(ink, root, y + 4, flick, tailSide * extent)
+
+  function reachPaw(a: number, b: number, [px, py]: Point) {
+    const ex = Math.round((a + px) / 2) + Math.sign(px - a) * 2
+    const ey = Math.round((b + py) / 2)
+    stroke(a, b, ex, ey, 2, 3)
+    stroke(ex, ey, px, py, 2, 3)
+    stroke(a, b, ex, ey, 1, 2)
+    stroke(ex, ey, px, py, 1, 2)
+    oval(px, py, py === 3 ? 3 : 2, 2, 2)
+    box(px - 1, py - 1, 2, 1, 7)
+    if (py === 3) {
+      dot(px - 1, py - 2, 4)
+      dot(px + 1, py - 2, 4)
+    }
+    if (px === 44) {
+      dot(px + 2, py - 1, 4)
+      dot(px + 2, py + 1, 4)
+    }
+    flush()
+  }
+  if (left) reachPaw(x - 7, y - 3, left)
+  if (right) reachPaw(x + 7, y - 3, right)
+  const wallFeet = wall || transfer || (jump && i >= 5) || (land && i < 3)
+  const dangling = overhead || transfer
+  const rest = !(wallFeet || dangling || jump || party || (land && i < 4))
+  for (const s of [-1, 1]) {
+    let fx = x + s * (sit ? 9 : 7),
+      fy = 45
+    if (wallFeet) {
+      fx = s > 0 ? 43 : 38
+      fy = y + 6 + s * (grip ? 3 : step)
+      if (climb || down) fx = s > 0 ? 43 - Math.max(0, wave) * 2 : 39 + Math.max(0, wave) * 2
+      if (transfer) {
+        const j = turnFrame
+        fx = (s > 0 ? [43, 43, 43, 43, 41, 37, 32, 29] : [38, 37, 36, 33, 28, 22, 18, 17])[j]
+        fy = (s > 0 ? [40, 39, 38, 38, 39, 41, 44, 44] : [34, 35, 37, 39, 42, 44, 43, 43])[j]
+      } else if (jump) {
+        fx = s > 0 ? [34, 39, 43][i - 5] : [24, 30, 36][i - 5]
+        fy = s > 0 ? 41 : 39
+      } else if (land) {
+        fx = (s > 0 ? [43, 40, 36] : [38, 32, 25])[i]
+        fy = 40 + s * 2
+      }
+    } else if (dangling) {
+      fx = x + s * 6 + (traverseNow ? swingFrame[4] : wave)
+      fy = y + 12 + s * (traverseNow ? swingFrame[4] : 1)
+    } else if (jump) {
+      fx = x - 5 + s * 5
+      fy = [45, 45, 45, 44, 43][i]
+    } else if (party) fy = Math.min(45, 45 + lift + s * wave)
+    fy = Math.min(fy, 45)
+    if (!rest) stroke(x + s * 4, y + 5, fx, fy - 1, 2, 3)
+    oval(fx, fy, wallFeet ? 3 : 2, 1, 3)
+    box(fx - 1, fy - 1, 4, 1, 2)
+    dot(fx + 1, fy + 1, 4)
+  }
+
+  // A single curved contour joins the cheeks to a low, broad rump.
+  const widths = [8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 12, 12, 12, 12, 12, 12, 11, 11, 10, 8, 6]
+  widths.forEach((v, j) => {
+    const yy = y - 11 + j
+    const r =
+      v +
+      (sit || tuck >= 3 ? 1 : 0) -
+      (wall || overhead || transfer ? 2 : 0) -
+      (dangling && j >= 18 ? 2 : 0)
+    const a = x + Math.round((lean * j) / 22) - r
+    box(a, yy, r * 2 + 1, 1, 3)
+    if (j < 20) box(a + 2, yy, r * 2 - 2, 1, 2)
+    if (j > 15 && j < 20) box(a + 2, yy, j - 15, 1, 3)
+  })
+  if (!overhead) {
+    box(x - 10, y - 2, 4, 2, 5)
+    box(x - 11, y + 2, 4, 2, 5)
+  }
+  // Fold the ears towards the crown between the two load-bearing arms.
   for (const side of [-1, 1]) {
     const a = hx + side * 6,
       b = hy - 5
-    const spread = hang ? 10 : wall && side > 0 ? 2 : running ? (side < 0 ? 12 : 6) : side < 0 ? 8 : 5
-    const top = hang ? 5 : running ? (side < 0 ? 4 : 9) : side < 0 ? 10 : 12
-    const u = a + side * spread + (running ? -2 : 0) + Math.sign(wave)
-    const v = Math.max(1, b - top + (side < 0 ? bob : -bob) + (look ? side * 2 : 0))
-    const dx = u - a,
-      dy = v - b
-    for (let i = 0; i <= 12; i++) {
-      const r = i > 10 ? 0 : i > 8 ? 1 : i < 2 ? 1 : 2
-      const cx = a + Math.round((dx * i) / 12),
-        cy = b + Math.round((dy * i) / 12)
-      oval(cx, cy, r, r, i >= 7 ? 6 : 2)
-      if (i < 7) dot(cx - 1, cy, 3)
+    let u = a + side * (side < 0 ? 8 : 5),
+      v = b - (side < 0 ? 10 : 12)
+    if (wall || transfer || overhead) {
+      const f = overhead ? 1 : transfer ? turnFrame / 7 : 0
+      u = a + side * Math.round((side < 0 ? 8 : 2) * (1 - f) - f * 2)
+      v = b - Math.round(10 + 2 * f)
+    }
+    if (jump) {
+      u -= Math.max(0, 7 - i)
+      v += Math.max(0, 6 - i * 2)
+    }
+    if (perk) u -= Math.floor((3 - i) * 1.5)
+    if (accent === 1 && side < 0) v += 2
+    if (twitch && side < 0) {
+      u -= [0, 1, 3, 0, 3, 1, 0, 0][i]
+      v += [0, 2, 5, 0, 6, 2, 0, 0][i]
+    }
+    if (look) v += side * 2
+    v = Math.max(1, v + (side < 0 ? bob : -bob) + Math.floor(tuck / 2))
+    u += Math.sign(wave)
+    for (let n = 0; n <= 12; n++) {
+      const r = n > 10 ? 0 : n > 8 ? 1 : n < 2 ? 1 : 2
+      const cx = a + Math.round(((u - a) * n) / 12),
+        cy = Math.max(1 + r, b + Math.round(((v - b) * n) / 12))
+      oval(cx, cy, r, r, n >= 7 ? 6 : 2)
+      if (n < 7) dot(cx - 1, cy, 3)
     }
   }
   const spans = [6, 8, 9, 10, 10, 11, 11, 11, 12, 12, 12, 11, 10, 9, 7, 5]
-  spans.forEach((r, i) => {
-    const yy = hy + i - 7
+  spans.forEach((r, j) => {
+    const yy = hy + j - 7
     box(hx - r, yy, 2 * r + 1, 1, 3)
-    if (i < 14) box(hx - r + (i > 5 ? 2 : 1), yy, 2 * r - (i > 9 ? 2 : 1), 1, 2)
+    box(hx - r + (j > 5 ? 2 : 1), yy, 2 * r - (j > 9 ? 2 : 1), 1, 2)
   })
   box(hx - 5, hy - 6, 7, 1, 7)
   box(hx - 7, hy - 5, 3, 1, 7)
-  const glance = look ? Math.sign(wave) * 2 : 0
-  const face = hx + (wall ? 2 : 1) + glance
+  const glance = perk
+    ? 4 - i
+    : look
+      ? Math.sign(wave) * 2
+      : overhead
+        ? -1
+        : wall || jump || transfer
+          ? 2
+          : 1
+  const face = hx + glance
   const closed =
-    pose === 'Blinking' ? ms % 900 < 310 : party || (landing && part === 1) || (sit && bob === 1)
+    pose === 'Blinking'
+      ? i === 2 || i === 3
+      : party ||
+        (land && i === 4) ||
+        (sit && bob === 1) ||
+        (wash && i > 0 && i < 7) ||
+        (yawn && i > 1 && i < 6) ||
+        (spark && i === 3)
   for (const side of [-1, 1]) {
     const ex = face + side * 5,
-      ey = hy
+      ey = hy + (peek && i >= 2 && i <= 5 ? 2 : 0)
     const cheek = hx + side * 9
     oval(cheek, hy + 4, 2, 2, 10)
     oval(cheek, hy + 3, 2, 2, 9)
     box(cheek - 1, hy + 2, 2, 1, 12)
-    if (closed) {
+    if (closed || accent === 2) {
       box(ex - 1, ey, 3, 1, 1)
       dot(ex - 2, ey + 1, 1)
       dot(ex + 2, ey + 1, 1)
@@ -257,7 +395,11 @@ export function sprite(pose: Pose, ms: number, leftWall = false) {
     }
   }
   box(face, hy + 1, 2, 1, 1)
-  if (party || jump || running || pose === 'Idle' || hang) {
+  if (yawn && i > 0 && i < 7) {
+    const r = [0, 1, 2, 3, 3, 2, 1, 0][i]
+    oval(face, hy + 5, r, r, 11)
+    box(face - 1, hy + 4 + r, 3, 1, 12)
+  } else if (party || jump || pose === 'Idle' || hang || spark) {
     box(face - 2, hy + 3, 5, 2, 11)
     box(face - 1, hy + 5, 3, 1, 11)
     box(face - 1, hy + 4, 3, 1, 12)
@@ -268,56 +410,87 @@ export function sprite(pose: Pose, ms: number, leftWall = false) {
     box(face + 1, hy + 4, 2, 1, 1)
   }
   flush()
-  if (wall) paw(x + 3, y + 1, 44, y - 1 - (grip ? bob : Math.round(step * 0.65)))
-  else if (hang) {
-    // Redraw fingertips in front of the ears.
-    for (const side of [-1, 1]) {
-      const px = 25 + side * 9 + (crossing ? side * step : 0)
-      const py = 3 + (crossing ? Math.max(0, side * wave) * 2 : 0)
-      oval(px, py, 3, 2, 2)
-      box(px - 1, py - 1, 3, 1, 7)
-      flush()
+  if (!overhead && !(transfer && turnFrame >= 3)) {
+    if (wall || transfer || (jump && i >= 3) || (land && i < 4)) {
+      const front: Point = jump
+        ? [40 + Math.min(i - 3, 4), [35, 32, 29, 28, 29][i - 3]]
+        : land
+          ? ([
+              [44, 29],
+              [42, 31],
+              [38, 33],
+              [34, 35],
+            ][i] as Point)
+          : transfer
+            ? [44, 29 - turnFrame * 2]
+            : [grip ? 44 : 44 - Math.max(0, wave), y - 2 - (grip ? bob : Math.round(step * 0.75))]
+      reachPaw(x + 3, y + 1, front)
+    } else
+      for (const side of [-1, 1]) {
+        const up = party || (look && side === 1) || spark
+        const a = perk ? x + side * 5 + 3 * (3 - i) : jump ? x + 5 + side * 4 : x + side * (up ? 10 : 7)
+        const b = perk ? 35 - i : jump ? y + 2 : y - 2 + tuck
+        const px = perk
+          ? a + 3 - i
+          : wash
+            ? x + side * 5
+            : jump
+              ? x + 8 + side * 4
+              : up
+                ? x + side * 14
+                : x + side * 5
+        const py = perk
+          ? [44, 41, 38, 35][i]
+          : wash
+            ? hy + [10, 6, 1, 4, 0, 3, 6, 10][i]
+            : jump
+              ? 42
+              : up
+                ? y - 5 - side * wave
+                : b + 3 + bob
+        stroke(a, b, px, py, 2, 2)
+        oval(px, py, 2, 2, 2)
+        box(px - 1, py + 2, 3, 1, 3)
+        dot(px + 1, py + 1, 4)
+        flush(up ? 1 : 4)
+        if (!up && !wash) {
+          oval(a, b, 2, 2, 2)
+          flush(0)
+        }
+      }
+  }
+  if (party || (spark && i > 0 && i < 7)) {
+    for (const s of [-1, 1]) {
+      const a = party ? (s < 0 ? 6 : 42) : hx + s * (15 + bob * 2),
+        b = party ? 9 + wave * s : hy + 3 + wave * s
+      box(a - 2, b, 5, 1, 14)
+      box(a, b - 2, 1, 5, 14)
+      dot(a, b, 13)
+      if (spark) {
+        dot(a + 2, b - 3, 4)
+        dot(a - 3, b + 1, 4)
+      }
     }
-  } else
-    for (const side of [-1, 1]) {
-      const a = x + side * 6,
-        b = y - 1
-      if (party || jump) paw(a, b, x + side * 13, y - 6 - wave * side)
-      else if (running) paw(a, b, x + side * 7 - side * step, y + 1 - side * wave)
-      else if (look && side === 1) paw(a, b, x + 10, y - 4 - bob)
-      else paw(a, b, x + side * (sit ? 3 : 4), y + 3 + bob)
-    }
-  if (party || (running && wave !== 0)) {
-    const a = party ? 6 : 5,
-      b = party ? 7 + bob * 3 : 43 - bob
-    box(a - 2, b, 5, 1, party ? 14 : 8)
-    box(a, b - 2, 1, 5, party ? 14 : 8)
-    if (party) {
-      box(40, 11 - wave, 5, 1, 14)
-      box(42, 9 - wave, 1, 5, 14)
-    }
-    flush(false)
+    flush(0)
   }
   return out
 }
-
-// Rasterize each distinct pose only once per renderer.
 const atlas = new Map<string, ImageData>()
-export function frameKey(pose: Pose, ms: number, leftWall: boolean) {
-  const phase =
-    pose === 'Jumping' || pose === 'Landing'
-      ? Math.floor((ms % 400) / 100)
-      : pose === 'Blinking'
-        ? Number(ms % 900 < 310)
-        : 0
-  return [pose, Math.floor(ms / cadence(pose)) % 8, phase, +leftWall].join(':')
+export function frameKey(pose: Pose, ms: number, leftWall: boolean, accent = 0) {
+  return [pose, frameAt(pose, ms), +leftWall, accent].join(':')
 }
-export function paint(ctx: CanvasRenderingContext2D, pose: Pose, tick: number, leftWall: boolean) {
-  const key = frameKey(pose, tick, leftWall)
+export function paint(
+  ctx: CanvasRenderingContext2D,
+  pose: Pose,
+  tick: number,
+  leftWall = false,
+  accent = 0,
+) {
+  const key = frameKey(pose, tick, leftWall, accent)
   let image = atlas.get(key)
   if (!image) {
     image = ctx.createImageData(cell, cell)
-    new Uint32Array(image.data.buffer).set(sprite(pose, tick, leftWall))
+    new Uint32Array(image.data.buffer).set(sprite(pose, tick, leftWall, accent))
     atlas.set(key, image)
   }
   ctx.imageSmoothingEnabled = false

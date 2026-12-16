@@ -1,7 +1,7 @@
 import { app, BrowserWindow, ipcMain, screen, session, type Display } from 'electron'
 import { join } from 'node:path'
 import { mkdirSync } from 'node:fs'
-import { initial, update, type Command, type Session } from '../src/session'
+import { initial, update, read, celebrateMs, exitMs, type Command, type Session } from '../src/session'
 
 const home = join(__dirname, '..')
 const profile = join(home, '.local', 'profile')
@@ -14,6 +14,7 @@ let panel: BrowserWindow
 let overlay: BrowserWindow
 let state: Session
 let ready = false
+let handoff: ReturnType<typeof setTimeout> | undefined
 const displays = () =>
   screen.getAllDisplays().map((d: Display, i) => ({
     id: d.id,
@@ -28,7 +29,14 @@ function sync() {
   for (const window of [panel, overlay]) {
     if (!window.isDestroyed()) window.webContents.send('snapshot', snapshot)
   }
-  if (!state.visible) overlay.hide()
+  clearTimeout(handoff)
+  const now = Date.now()
+  const t = read(state, now)
+  if (state.since !== null && !t.returned) {
+    const wait = t.leaving ? exitMs - t.elapsed : t.duration + celebrateMs - t.elapsed
+    handoff = setTimeout(sync, Math.ceil(wait))
+  }
+  if (!state.visible || t.leaving || t.returned) overlay.hide()
   else if (ready) {
     if (!overlay.isVisible()) overlay.showInactive()
     if (!overlay.isAlwaysOnTop()) overlay.setAlwaysOnTop(true, 'pop-up-menu')
@@ -37,7 +45,7 @@ function sync() {
 
 function layoutPanel() {
   const area = screen.getDisplayMatching(panel.getBounds()).workArea
-  const height = Math.min(state.mode ? 774 : 656, area.height - 12)
+  const height = Math.min(state.mode ? 870 : 708, area.height - 12)
   const width = Math.min(436, area.width)
   const { x, y } = panel.getBounds()
   panel.setBounds({
@@ -78,7 +86,7 @@ function setup() {
     title: 'PokéFocus',
     icon: join(home, 'art', 'icon.png'),
     width: 436,
-    height: Math.min(656, display.workArea.height - 12),
+    height: Math.min(708, display.workArea.height - 12),
     show: false,
     resizable: false,
     maximizable: false,
@@ -118,15 +126,16 @@ function setup() {
   }
   panel.on('closed', () => app.quit())
   panel.once('ready-to-show', () => panel.show())
-  overlay.once('ready-to-show', () => {
-    ready = true
-    layout()
-  })
   screen.on('display-added', layout)
   screen.on('display-removed', layout)
   screen.on('display-metrics-changed', layout)
   ipcMain.on('ready', (event) => {
-    if (event.sender === panel.webContents || event.sender === overlay.webContents) sync()
+    // At launch the canvas is empty until the garden handoff. Its IPC
+    // subscription is a reliable readiness signal even before first paint.
+    if (event.sender === overlay.webContents) {
+      ready = true
+      layout()
+    } else if (event.sender === panel.webContents) sync()
   })
   ipcMain.on('command', (event, c: Command) => {
     if (event.sender !== panel.webContents || event.senderFrame !== panel.webContents.mainFrame) return

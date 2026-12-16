@@ -20,11 +20,14 @@ async function smoke() {
   const area = screen.getPrimaryDisplay().workArea
   console.log('Work area and overlay', area, overlay.getBounds())
   assert.deepEqual(overlay.getBounds(), area)
-  assert(overlay.isAlwaysOnTop() && !overlay.isFocusable() && overlay.isVisible() && !overlay.isFocused())
+  assert(!overlay.isFocusable() && !overlay.isVisible() && !overlay.isFocused())
   assert(panel.isVisible())
   // Interactive check: place the Desktop pet switch under opaque sprite pixels.
   if (process.argv.includes('--click-test')) {
     panel.setPosition(area.x, area.y + area.height - panel.getBounds().height)
+    dispatch({ type: 'visibility' })
+    await wait(400)
+    assert(overlay.isVisible() && overlay.isAlwaysOnTop(), 'Pet must be visible before the click')
     console.log('Click the switch through Pikachu within 60 seconds.')
     for (let i = 0; i < 600 && overlay.isVisible(); i++) await wait(100)
     assert(!overlay.isVisible(), 'The switch must hide the pet.')
@@ -41,11 +44,30 @@ async function smoke() {
   await savePanel('test-mode')
   dispatch({ type: 'start' })
   const start = Date.now()
+  await wait(240)
+  await savePanel('leaving')
+  assert(!overlay.isVisible())
+  // Windows may return the panel's last painted frame while minimized.
+  // Only collect the in-session garden screenshot with the panel open.
+  const afterExit = process.argv.includes('--after-exit')
+  if (afterExit) {
+    await wait(680)
+    assert(overlay.isVisible())
+    await savePanel('sleeping')
+  }
   dispatch({ type: 'minimize' })
   const visited = new Set<string>()
-  for (const ms of [900, 2100, 3000, 4200, 5500, 7000, 7900, 9100, 10400]) {
+  for (const ms of [afterExit ? 1450 : 900, 2100, 3000, 4200, 5500, 7000, 7900, 9100, 10400]) {
     await wait(Math.max(0, start + ms - Date.now()))
-    assert(panel.isMinimized() && overlay.isAlwaysOnTop() && overlay.isVisible() && !overlay.isFocused())
+    assert.deepEqual(
+      {
+        minimized: panel.isMinimized(),
+        top: overlay.isAlwaysOnTop(),
+        visible: overlay.isVisible(),
+        focused: overlay.isFocused(),
+      },
+      { minimized: true, top: true, visible: true, focused: false },
+    )
     const image = await overlay.capturePage()
     const { width: w, height: h } = image.getSize()
     const data = image.toBitmap()
@@ -77,10 +99,17 @@ async function smoke() {
     if (ms > 10000) assert(x0 < margin && y1 > h - margin, 'back at bottom left')
   }
   assert.equal(visited.size, 4)
+  await wait(2200)
+  assert(!overlay.isVisible())
+  panel.restore()
+  await wait(550)
+  await savePanel('returned')
+  dispatch({ type: 'visibility' })
+  assert(overlay.isVisible())
   dispatch({ type: 'end' })
   assert(!overlay.isVisible())
   dispatch({ type: 'reset' })
-  assert(overlay.isVisible())
+  assert(!overlay.isVisible())
   console.log('Minimized lap, alpha, four edges, end and reset passed.')
 }
 smoke()

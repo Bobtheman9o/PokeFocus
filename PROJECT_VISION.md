@@ -4,6 +4,8 @@ PokéFocus is a cozy Windows 11 study companion. The reward for concentrating is
 
 ## Two connected places
 
+Milestone 1.5 establishes the connection visually. Pikachu leaves the sleeping Snorlax in the meadow, completes a desktop lap and returns after celebrating. Users can also invite Pikachu onto the desktop without a timer. The reward and collection features below remain long-term goals.
+
 **The desktop** gives the user a quiet sense of time. A small animated companion traces the inside of one display’s usable perimeter. It starts at the lower left, runs right, jumps to the wall, climbs, swings across the top, descends the left wall, lands and celebrates. Its route represents elapsed time. The pace varies naturally with short rests, blinks and curious looks. Different companions can have their own ways of travelling. The pet never takes typing focus or intercepts clicks. The user controls its size, screen and visibility.
 
 **The garden** is a peaceful patch of pixel-art woodland where Snorlax sleeps, eats berries and gradually grows larger. Long-term growth is permanent. The garden should show the accumulated results of many study sessions through Snorlax, visiting creatures, decorations and changing light. Day and night, subtle sound effects and optional ambient music can make the space feel lived in.

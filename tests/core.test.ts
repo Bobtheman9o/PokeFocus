@@ -46,7 +46,7 @@ test('input validation, monitor changes, visibility, reset and end', () => {
   const end = change(moved, { type: 'end' }, 502)
   assert(!end.visible && read(end, 600).elapsed === 0)
   const reset = change(end, { type: 'reset' })
-  assert(reset.visible && reset.minutes === 17 && reset.monitor === 2)
+  assert(!reset.visible && !reset.fromGarden && reset.minutes === 17 && reset.monitor === 2)
 })
 test('test lap slider holds position, all manual animations loop, start releases preview', () => {
   for (const value of [10, 30, 60]) {
@@ -101,9 +101,9 @@ test('short lap follows the required pose order, left grab is mirrored', () => {
     'Jumping',
     'Grabbing',
     'Climbing',
-    'Hanging',
+    'Ceiling grab',
     'Traversing',
-    'Grabbing',
+    'Wall turn',
     'Descending',
     'Landing',
     'Celebrating',
@@ -123,7 +123,7 @@ test('natural rests vary and stay within one stride of the clock', () => {
       }
       assert.equal(previous, 1200)
     }
-  for (const name of ['Sitting', 'Looking', 'Blinking', 'Running', 'Grabbing', 'Hanging'])
+  for (const name of ['Sitting', 'Looking', 'Blinking', 'Walking', 'Running', 'Grabbing', 'Hanging'])
     assert(poses.has(name))
 })
 test('each action has multiple pixel frames and transparent margins, cache keys are consistent', () => {
