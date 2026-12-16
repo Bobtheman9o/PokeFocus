@@ -1,0 +1,34 @@
+{
+  "name": "pokefocus",
+  "productName": "PokéFocus",
+  "version": "0.1.0",
+  "private": true,
+  "main": "build/main.cjs",
+  "scripts": {
+    "build": "tsc --noEmit && vite build && esbuild desktop/main.ts desktop/preload.ts --bundle --platform=node --format=cjs --external:electron --outdir=build --out-extension:.js=.cjs",
+    "start": "npm run build && electron .",
+    "test": "tsx --test tests/*.test.ts",
+    "sheet": "tsx tools/sheet.ts",
+    "smoke": "npm run build && esbuild tests/smoke.ts --bundle --platform=node --format=cjs --external:electron --outfile=build/smoke.cjs && electron build/smoke.cjs"
+  },
+  "dependencies": {
+    "@fontsource/jersey-10": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "@fontsource/press-start-2p": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "electron": "^45.7.0",
+    "esbuild": "^0.28.2",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4"
+  }
+}

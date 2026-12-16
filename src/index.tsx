@@ -1,0 +1,354 @@
+import { createRoot } from 'react-dom/client'
+import { useEffect, useRef, useState } from 'react'
+import { actions, read, type Pose, type Snapshot } from './session'
+import { cell, locate } from './route'
+import { frameKey, paint } from './pikachu'
+import { meadow } from './meadow'
+import '@fontsource/jersey-10/latin-400.css'
+import '@fontsource/press-start-2p/latin-400.css'
+import '@fontsource/nunito/latin-800.css'
+import './panel.css'
+
+const desktop = location.hash === '#overlay'
+const { send, watch } = window.companion
+const monitorOf = ({ session, monitors }: Snapshot) =>
+  monitors.find((m) => m.id === session.monitor) ?? monitors[0]
+
+function Sprite() {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const el = canvas.current!,
+      ctx = el.getContext('2d')!
+    let snapshot: Snapshot | undefined,
+      raf = 0,
+      last = '',
+      pos = '',
+      next = 0
+    const off = watch((data) => {
+      snapshot = data
+      next = 0
+      last = ''
+    })
+    function render(ts: number) {
+      raf = requestAnimationFrame(render)
+      if (!snapshot || ts < next) return
+      const { session: s } = snapshot
+      if (desktop && !s.visible) return
+      const now = Date.now()
+      const m = monitorOf(snapshot)
+      const dpi = window.devicePixelRatio
+      const frame = locate(s, desktop ? { ...m, width: innerWidth, height: innerHeight, dpi } : m, now)
+      const { pose, tick, x, y, scale, leftWall } = frame
+      const id = frameKey(pose, tick, leftWall)
+      if (id !== last) {
+        paint(ctx, pose, tick, leftWall)
+        last = id
+      }
+      if (desktop) {
+        const p = [x, y, scale, dpi].join(',')
+        if (p !== pos) {
+          el.style.width = el.style.height = (cell * scale) / dpi + 'px'
+          el.style.left = x / dpi + 'px'
+          el.style.top = y / dpi + 'px'
+          pos = p
+        }
+      }
+      next = ts + (desktop && read(s, now).running ? 12 : 32)
+    }
+    raf = requestAnimationFrame(render)
+    return () => {
+      off()
+      cancelAnimationFrame(raf)
+    }
+  }, [])
+  return <canvas className={desktop ? 'companion' : 'preview'} width={cell} height={cell} ref={canvas} />
+}
+
+const icons = {
+  clock:
+    'M6 1h4v2h2v1h2v2h1v5h-2v2h-2v2H5v-2H3v-2H1V6h1V4h2V3h2zM4 5v1H3v5h2v1h1v1h4v-1h1v-1h2V6h-1V5h-2V4H6v1zM7 5h2v3h2v2H7z',
+  size: 'M1 1h6v2H4v3H2V3H1zm8 0h6v5h-2V3H9zM2 10h2v3h3v2H2zm11 0h2v5H9v-2h4zM6 6h5v5H6z',
+  monitor: 'M0 2h16v10H9v1h4v2H3v-2h4v-1H0zm2 2v6h12V4z',
+  play: 'M3 1h2v1h2v1h2v1h2v2h2v1h2v2h-2v1h-2v2H9v1H7v1H5v1H3z',
+  pause: 'M3 2h4v12H3zm7 0h4v12h-4z',
+  reset: 'M1 2h2v3h1V3h2V2h6v2h2v2h1v5h-2v2h-2v1H5v-2H3v-2h3v2h5v-2h2V6h-2V4H6v1H5v1h2v2H1z',
+  end: 'M2 2h12v12H2z',
+  test: 'M2 3h12v2h1v3h1v6h-3v-1h-2v-2H5v2H3v1H0V8h1V5h1zm2 2v2H2v1h2v2h1V8h2V7H5V5zm7 1v2h2V6z',
+  close: 'M2 2h2v2h2v2h4V4h2V2h2v3h-2v2h-2v2h2v2h2v3h-2v-2h-2v-2H6v2H4v2H2v-3h2V9h2V7H4V5H2z',
+  min: 'M2 11h12v2H2z',
+  star: 'M7 0h2v4h2v2h3v1h2v2h-2v1h-3v2H9v4H7v-4H5v-2H2V9H0V7h2V6h3V4h2z',
+}
+function Icon({ name }: { name: keyof typeof icons }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" shapeRendering="crispEdges">
+      <path d={icons[name]} fill="currentColor" fillRule="evenodd" />
+    </svg>
+  )
+}
+function Ball() {
+  return (
+    <svg className="ball" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
+      <path
+        fill="#442f30"
+        d="M5 0h6v1h2v1h1v1h1v2h1v6h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2z"
+      />
+      <path fill="#f0644d" d="M5 1h6v1h2v1h1v2h1v2h-4V6H9V5H7v1H5v1H1V5h1V3h1V2h2z" />
+      <path fill="#bf493d" d="M12 3h2v2h1v2h-4V6h1z" />
+      <path
+        fill="#fffdf0"
+        d="M1 9h4v1h2v1h2v-1h2V9h4v2h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1zM7 7h2v2H7zM4 3h2v1H4v1H3V4h1z"
+      />
+      <path fill="#d2c4ae" d="M13 9h2v2h-1v2h-1v1h-2v1H5v-1h5v-1h2v-2h1z" />
+    </svg>
+  )
+}
+function Meadow() {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => meadow(ref.current!), [])
+  return (
+    <div className="scene">
+      <canvas ref={ref} width="198" height="76" />
+      <Sprite />
+    </div>
+  )
+}
+function Duration({ value, disabled }: { value: number; disabled: boolean }) {
+  const [draft, set] = useState(String(value))
+  useEffect(() => set(String(value)), [value])
+  const change = (v: number) => {
+    const minutes = Math.min(180, Math.max(1, Math.round(v)))
+    set(String(minutes))
+    send({ type: 'minutes', value: minutes })
+  }
+  return (
+    <div className="stepper">
+      <button
+        aria-label="One minute less"
+        disabled={disabled || value === 1}
+        onClick={() => change(value - 1)}
+      >
+        −
+      </button>
+      <div>
+        <input
+          aria-label="Duration in minutes"
+          type="text"
+          inputMode="numeric"
+          maxLength={3}
+          value={draft}
+          disabled={disabled}
+          onFocus={(e) => e.target.select()}
+          onChange={(e) => {
+            const text = e.target.value.replace(/\D/g, '')
+            set(text)
+            if (+text > 0 && +text <= 180) send({ type: 'minutes', value: +text })
+          }}
+          onBlur={() => change(+draft || value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur()
+          }}
+        />{' '}
+        min
+      </div>
+      <button
+        aria-label="One minute more"
+        disabled={disabled || value === 180}
+        onClick={() => change(value + 1)}
+      >
+        +
+      </button>
+    </div>
+  )
+}
+const two = (n: number) => String(n).padStart(2, '0')
+function Panel() {
+  const [data, setData] = useState<Snapshot>()
+  const [now, setNow] = useState(Date.now)
+  const [debug, toggle] = useState(false)
+  useEffect(() => {
+    const off = watch((data) => {
+      setData(data)
+      setNow(Date.now())
+    })
+    return off
+  }, [])
+  const ticking = data && (read(data.session, now).running || (!!data.session.mode && debug))
+  useEffect(() => {
+    if (!ticking) return
+    const timer = setInterval(() => setNow(Date.now()), 80)
+    return () => clearInterval(timer)
+  }, [ticking])
+  if (!data) return null
+  const { session: s, monitors } = data
+  const { running, complete, remaining, progress } = read(s, now)
+  const paused = !running && !complete && s.bank > 0
+  const test = !!s.mode
+  const label = running ? 'Pause' : paused ? 'Resume' : 'Start'
+  const mode = (value: number) => send({ type: 'mode', value })
+  return (
+    <main>
+      <header>
+        <Ball />
+        <h1>PokéFocus</h1>
+        <button title="Minimize" aria-label="Minimize" onClick={() => send({ type: 'minimize' })}>
+          <Icon name="min" />
+        </button>
+        <button title="Quit PokéFocus" aria-label="Quit PokéFocus" onClick={() => send({ type: 'quit' })}>
+          <Icon name="close" />
+        </button>
+      </header>
+      <section>
+        <Meadow />
+        <div className="timer">
+          <Icon name="star" />
+          <time>
+            {two(Math.floor(remaining / 60))}:{two(remaining % 60)}
+          </time>
+          <Icon name="star" />
+        </div>
+        <div
+          className="track"
+          role="progressbar"
+          aria-label="Session progress"
+          aria-valuenow={Math.round(progress * 100)}
+        >
+          <div style={{ width: progress * 100 + '%' }} />
+          <span style={{ left: progress * 100 + '%' }}>
+            <Ball />
+          </span>
+        </div>
+        <div className="controls">
+          <button className="primary" onClick={() => send({ type: running ? 'pause' : 'start' })}>
+            <Icon name={running ? 'pause' : 'play'} />
+            {label}
+          </button>
+          <button onClick={() => send({ type: 'reset' })}>
+            <Icon name="reset" />
+            Reset
+          </button>
+          <button
+            className="end"
+            title="End session and hide Pikachu"
+            onClick={() => send({ type: 'end' })}
+          >
+            <Icon name="end" />
+            End
+          </button>
+        </div>
+        <div className="divider" />
+        {test ? (
+          <div className="lab">
+            <div className="row">
+              <label>
+                <Icon name="clock" />
+                Test lap
+              </label>
+              <div className="group">
+                {[10, 30, 60].map((n) => (
+                  <button key={n} aria-pressed={s.mode === n} disabled={running} onClick={() => mode(n)}>
+                    {n}s
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="row">
+              <label htmlFor="seek">Position</label>
+              <input
+                id="seek"
+                type="range"
+                min="0"
+                max="1000"
+                value={Math.round(progress * 1000)}
+                onChange={(e) => send({ type: 'seek', value: +e.target.value / 1000 })}
+              />
+            </div>
+            <div className="row">
+              <label htmlFor="pose">Animation</label>
+              <select
+                id="pose"
+                value={s.preview || ''}
+                onChange={(e) => send({ type: 'preview', value: (e.target.value as Pose) || null })}
+              >
+                <option value="">Follow route</option>
+                {actions.map((p) => (
+                  <option key={p}>{p}</option>
+                ))}
+              </select>
+            </div>
+            <div className="debug">
+              <label>
+                <input type="checkbox" checked={debug} onChange={() => toggle(!debug)} /> Show state
+              </label>
+              {debug && (
+                <output>
+                  {locate(s, monitorOf(data), now).pose} · {(progress * 100).toFixed(1)}%
+                </output>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="row">
+            <label>
+              <Icon name="clock" />
+              Duration
+            </label>
+            <Duration value={s.minutes} disabled={running || paused} />
+          </div>
+        )}
+        <div className="row">
+          <label>
+            <Icon name="size" />
+            Pet size
+          </label>
+          <div className="group">
+            {[1, 2, 3, 4].map((n) => (
+              <button key={n} aria-pressed={s.size === n} onClick={() => send({ type: 'size', value: n })}>
+                {n}×
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="row">
+          <label htmlFor="monitor">
+            <Icon name="monitor" />
+            Monitor
+          </label>
+          <select
+            id="monitor"
+            value={s.monitor}
+            onChange={(e) => send({ type: 'monitor', value: +e.target.value })}
+          >
+            {monitors.map((m) => (
+              <option value={m.id} key={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </section>
+      <footer>
+        <button
+          className="switch"
+          role="switch"
+          aria-checked={s.visible}
+          title="Show or hide the desktop companion"
+          onClick={() => send({ type: 'visibility' })}
+        >
+          <i />
+          Desktop pet
+        </button>
+        <button
+          className="labToggle"
+          disabled={running || (!test && paused)}
+          title={running || (!test && paused) ? 'Reset or end the session to switch modes' : ''}
+          onClick={() => mode(test ? 0 : 10)}
+        >
+          <Icon name={test ? 'clock' : 'test'} />
+          {test ? 'Normal timer' : 'Test mode'}
+        </button>
+      </footer>
+    </main>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(desktop ? <Sprite /> : <Panel />)

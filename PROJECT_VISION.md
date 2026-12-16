@@ -1,0 +1,27 @@
+# PokéFocus · Product vision
+
+PokéFocus is a cozy Windows 11 study companion. The reward for concentrating is seeing a familiar creature finish a journey and bring a little more life to a garden. Studying in Chrome, Word, Google Docs or another app remains the main activity.
+
+## Two connected places
+
+**The desktop** gives the user a quiet sense of time. A small animated companion traces the inside of one display’s usable perimeter. It starts at the lower left, runs right, jumps to the wall, climbs, swings across the top, descends the left wall, lands and celebrates. Its route represents elapsed time. The pace varies naturally with short rests, blinks and curious looks. Different companions can have their own ways of travelling. The pet never takes typing focus or intercepts clicks. The user controls its size, screen and visibility.
+
+**The garden** is a peaceful patch of pixel-art woodland where Snorlax sleeps, eats berries and gradually grows larger. Long-term growth is permanent. The garden should show the accumulated results of many study sessions through Snorlax, visiting creatures, decorations and changing light. Day and night, subtle sound effects and optional ambient music can make the space feel lived in.
+
+## The long-term loop
+
+1. Choose a subject and task, select a companion and choose a timer or saved routine.
+2. Study while the companion makes one complete lap per phase. A routine might use 3 minutes of preparation, 17 minutes of focus, 5 minutes of review and a 5-minute break. Phase names, lengths and order belong to the user.
+3. At the end of the session, the companion collects a basket of berries, leaves the desktop and appears in the garden carrying the same basket to Snorlax. This handoff is the central reward moment.
+4. Feed Snorlax, watch the eating animation and see gradual growth. Collect creatures, incubate eggs through study, choose future companions and decorate the garden.
+5. Check progress by subject, task, day or week. Use study statistics, daily and weekly goals and a local history to plan the next session.
+
+## Art direction
+
+Use the supplied [Pikachu portrait](art/pikachu-reference.webp) for the first companion’s yellow silhouette, tipped ears, bright cheeks, cheerful expression and lightning tail. The [Snorlax clearing](art/garden-reference.webp) guides the future garden’s palette, scale, dappled grass, flowers, trees and quiet atmosphere. Both originals are preserved in their supplied WebP format.
+
+Aim for the feel of a handheld pixel-art RPG. Pair crisp pixel typography with legible labels, small illustrated scenes, soft cream surfaces, earthy outlines, tactile buttons and pastel greens. Keep the interaction calm. Avoid visual clutter, glass effects, neon gradients and generic dashboard layouts.
+
+## Foundation
+
+Keep the experience local, offline and lightweight. Isolate timekeeping, route geometry, character animation, presentation and storage so new phases and creatures can reuse them. Future SQLite saves should hold routines, progress and study history locally. Plan Windows packaging with Electron Builder after the prototype is stable. The [roadmap](ROADMAP.md) distinguishes working features from this longer-term design.
