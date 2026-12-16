@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite'
+import { canFeed, harvest, type Pantry } from '../src/rewards'
 import { mkdirSync, readdirSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { initial, read, styles, type Session } from '../src/session'
@@ -48,6 +49,17 @@ const schema = [
      kind TEXT NOT NULL, name TEXT NOT NULL, planned_ms INTEGER NOT NULL, elapsed_ms INTEGER NOT NULL,
      status TEXT NOT NULL CHECK(status IN ('completed','ended')), PRIMARY KEY(run_id,ordinal)
    )`,
+  `CREATE TABLE garden (
+     id INTEGER PRIMARY KEY CHECK(id=1), berries INTEGER NOT NULL CHECK(berries>=0),
+     eaten INTEGER NOT NULL CHECK(eaten>=0), minutes INTEGER NOT NULL CHECK(minutes>=0),
+     revision INTEGER NOT NULL DEFAULT 0
+   );
+   INSERT INTO garden VALUES (1,0,0,0,0);
+   CREATE TABLE harvests (
+     run_id TEXT PRIMARY KEY REFERENCES runs(id), eligible INTEGER NOT NULL,
+     amount INTEGER NOT NULL, seen INTEGER NOT NULL DEFAULT 0
+   );
+   CREATE INDEX unseen ON harvests(seen) WHERE seen=0`,
 ]
 
 // Only the main process owns this connection. The library blob preserves
@@ -133,10 +145,43 @@ export class Saves {
   save(library?: Library, point?: Checkpoint) {
     if (point?.session.mode) throw Error('Test sessions cannot be saved')
     if (!point && !library) return
+    let award = 0
     this.transaction(() => {
       if (library) this.writeLibrary(library)
-      if (point) this.record(point)
+      if (point) award = this.record(point)
     })
+    return award
+  }
+  pantry(): Pantry {
+    const row = this.db
+      .prepare(
+        'SELECT *, (SELECT coalesce(sum(amount),0) FROM harvests WHERE seen=0) AS pending FROM garden WHERE id=1',
+      )
+      .get()!
+    return {
+      berries: Number(row.berries),
+      minutes: Number(row.minutes),
+      eaten: Number(row.eaten),
+      revision: Number(row.revision),
+      pending: Number(row.pending),
+    }
+  }
+  acknowledge(revision: number) {
+    this.transaction(() => {
+      if (this.pantry().revision === revision) this.db.exec('UPDATE harvests SET seen=1 WHERE seen=0')
+    })
+  }
+  feed(count: number, revision: number) {
+    let accepted = false
+    this.transaction(() => {
+      if (!canFeed(this.pantry(), count, revision)) return
+      this.db
+        .prepare('UPDATE garden SET berries=berries-?, eaten=eaten+?, revision=revision+1 WHERE id=1')
+        .run(count, count)
+      this.db.exec('UPDATE harvests SET seen=1 WHERE seen=0')
+      accepted = true
+    })
+    return accepted
   }
   private record({ run, session: s, now, end }: Checkpoint) {
     const t = read(s, now)
@@ -154,7 +199,7 @@ export class Saves {
       Math.min(t.totalDuration, t.totalElapsed),
       status,
     )
-    if (!result.changes) return
+    if (!result.changes) return 0
     // Resolve every crossed boundary, including those missed during a late
     // callback. A finished phase is immutable across resets and restarts.
     const phases = s.routine?.phases ?? [{ kind: 'Focus', name: 'Timer', minutes: s.minutes }]
@@ -168,6 +213,16 @@ export class Saves {
         ms = p.minutes * 60000
       insert.run(run.id, i, p.kind, p.name, ms, done ? ms : t.elapsed, done ? 'completed' : 'ended')
     }
+    if (!t.complete) return 0
+    // Only the transition into completed qualifies. Historical terminal
+    // rows cannot pass the upsert above, even after a schema upgrade.
+    const { amount, minutes, eligible } = harvest(s, this.pantry().minutes)
+    if (!eligible) return 0
+    this.db.prepare('INSERT INTO harvests VALUES(?,?,?,?)').run(run.id, eligible, amount, amount ? 0 : 1)
+    this.db
+      .prepare('UPDATE garden SET minutes=?, berries=berries+?,revision=revision+1 WHERE id=1')
+      .run(minutes, amount)
+    return amount
   }
   backup(kind: 'migration' | 'save' = 'save') {
     const folder = join(this.directory, 'backups')

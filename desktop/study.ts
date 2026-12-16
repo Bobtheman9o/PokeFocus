@@ -10,6 +10,8 @@ import {
 } from '../src/session'
 import { copyRoutine, validRoutine, type Library } from '../src/routines'
 import { Saves, type Run } from './storage'
+import { GardenState } from './garden'
+import { desktopMs, scene, tripAge } from '../src/rewards'
 
 function idle(l: Library): Session {
   const { minutes, size, monitor, style } = l
@@ -44,12 +46,14 @@ function edit(l: Library, c: Command): Library {
 }
 
 export class Study {
+  garden: GardenState
   session: Session
   library: Library
   private run: Run | null
   recovery: boolean
   error: string | null = null
   constructor(private saves: Saves) {
+    this.garden = new GardenState(saves)
     const { library, pending } = saves.load()
     this.library = library
     this.session = pending?.session ?? idle(library)
@@ -58,6 +62,7 @@ export class Study {
   }
   snapshot(monitors: Monitor[]): Snapshot {
     return {
+      garden: this.session.mode ? this.garden.lab : this.garden.real,
       session: this.session,
       monitors,
       library: this.library,
@@ -75,8 +80,15 @@ export class Study {
   }
   checkpoint(now: number) {
     if (!this.run || this.recovery) return
-    this.saves.save(undefined, { run: this.run, session: this.session, now })
-    if (read(this.session, now).complete) this.run = null
+    const amount = this.saves.save(undefined, { run: this.run, session: this.session, now })
+    if (read(this.session, now).complete) {
+      this.garden.earned(amount ?? 0, now)
+      this.run = null
+    }
+  }
+  replay(now: number) {
+    if (!this.run && !this.session.mode && (!this.session.visible || read(this.session, now).returned))
+      this.garden.replay(now)
   }
   dispatch(c: Command, now: number, monitors: Monitor[]) {
     if (!c || typeof c !== 'object') return
@@ -98,9 +110,27 @@ export class Study {
       return
     }
     if (t.complete && this.run) this.checkpoint(now)
+    if (c.type === 'demo' || c.type === 'seen' || c.type === 'feed') {
+      if (c.type === 'demo') {
+        if (!s.mode || t.running) return
+        if (c.action === 'open') this.session = update(s, { type: 'end' }, now, monitors)
+      }
+      this.garden.command(c, now, !!s.mode)
+      return
+    }
     if (c.type === 'mode' && this.run) return
-    const next = update(s, c, now, monitors)
+    const pickup = tripAge(this.garden.real.trip, now) < desktopMs
+    // The usual celebration ends earlier than pickup. During this extra
+    // second the visibility switch still controls the current desktop pet.
+    const next =
+      pickup && t.complete && c.type === 'visibility'
+        ? { ...s, visible: !s.visible }
+        : update(s, c, now, monitors)
     if (s.mode || next.mode) {
+      if (s.mode !== next.mode) {
+        this.garden.lab = scene()
+        this.garden.real.trip = null
+      }
       this.session = next.mode ? next : idle(l)
       return
     }
@@ -109,6 +139,7 @@ export class Study {
       if (changed !== l) {
         this.saves.save(changed)
         this.library = changed
+        this.garden.real.trip = null
         this.session = { ...idle(changed), monitor: s.monitor, visible: s.visible && !t.complete }
         return
       }
@@ -134,6 +165,8 @@ export class Study {
       run ? { run, now, session: ending ? s : session, end: ending } : undefined,
     )
     this.session = session
+    if (['start', 'end', 'reset', 'minutes'].includes(c.type) || (c.type === 'visibility' && !pickup))
+      this.garden.real.trip = null
     this.library = library
     this.run = ending ? null : run
   }

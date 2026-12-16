@@ -4,6 +4,7 @@ import { mkdirSync } from 'node:fs'
 import { read, celebrateMs, exitMs, type Command } from '../src/session'
 import { Study } from './study'
 import { Saves } from './storage'
+import { desktopMs, tripAge } from '../src/rewards'
 
 const home = join(__dirname, '..')
 let panel: BrowserWindow
@@ -45,12 +46,17 @@ function sync() {
   clearTimeout(handoff)
   const now = Date.now()
   const t = read(state, now)
-  if (state.since !== null && !t.returned) {
-    const wait = t.leaving
-      ? exitMs - t.elapsed
-      : t.complete
-        ? t.duration + celebrateMs - t.elapsed
-        : t.duration - t.elapsed
+  const { trip, demo } = view.garden
+  const travel = tripAge(trip, now)
+  const carrying = travel < desktopMs
+  if (carrying || (state.since !== null && !t.returned)) {
+    const wait = carrying
+      ? (desktopMs - travel) / trip!.rate
+      : t.leaving
+        ? exitMs - t.elapsed
+        : t.complete
+          ? t.duration + celebrateMs - t.elapsed
+          : t.duration - t.elapsed
     handoff = setTimeout(
       () => {
         persist(() => study.checkpoint(Date.now()))
@@ -59,7 +65,7 @@ function sync() {
       Math.max(1, Math.ceil(wait)),
     )
   }
-  if (!state.visible || t.leaving || t.returned) overlay.hide()
+  if (carrying ? !demo && !state.visible : !state.visible || t.leaving || t.returned) overlay.hide()
   else if (ready) {
     if (!overlay.isVisible()) overlay.showInactive()
     if (!overlay.isAlwaysOnTop()) overlay.setAlwaysOnTop(true, 'pop-up-menu')
@@ -192,7 +198,15 @@ function setup(root: string) {
     win.webContents.on('render-process-gone', () => app.quit())
   }
   panel.on('closed', () => app.quit())
-  panel.once('ready-to-show', () => panel.show())
+  function showDelivery() {
+    study.replay(Date.now())
+    sync()
+  }
+  panel.once('ready-to-show', () => {
+    panel.show()
+    showDelivery()
+  })
+  panel.on('restore', showDelivery)
   screen.on('display-added', layout)
   screen.on('display-removed', layout)
   screen.on('display-metrics-changed', layout)

@@ -1,4 +1,5 @@
 import { actions, type Pose } from './clips'
+import type { GardenCommand, Scene } from './rewards'
 import { demoRoutine, type Library, type Routine } from './routines'
 export { actions, type Pose }
 export const modes = [0, 10, 30, 40, 60] as const
@@ -30,6 +31,7 @@ export interface Session {
   scrubbing: boolean
 }
 export interface Snapshot {
+  garden: Scene
   session: Session
   monitors: Monitor[]
   library: Library
@@ -38,6 +40,7 @@ export interface Snapshot {
   error: string | null
 }
 export type Command =
+  | GardenCommand
   | { type: 'tab'; value: Library['tab'] }
   | { type: 'selectRoutine' | 'deleteRoutine'; value: string }
   | { type: 'saveRoutine'; value: Routine }

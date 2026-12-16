@@ -1,6 +1,6 @@
 # PokéFocus
 
-A small Windows study timer with a pixel-art Pikachu. Use one timer for a single lap or plan a routine with one lap per phase.
+A Windows study timer with a pixel-art Pikachu. Finish a timer or routine to bring berries home to a sleeping Snorlax.
 
 ## Open the app
 
@@ -9,6 +9,28 @@ A small Windows study timer with a pixel-art Pikachu. Use one timer for a single
 3. A black window may flash briefly. Look for Pikachu beside a sleeping Snorlax in the meadow.
 
 The app is already set up on this computer and works offline. Keep the launcher in its folder. To put it on the desktop, right-click the launcher and choose **Show more options → Send to → Desktop (create shortcut)**.
+
+## Bring home your first basket
+
+1. Pick **Timer**, set **25 min** and choose **Start**. Finish the countdown to earn five berries. Pikachu celebrates, scoops up a basket and carries it to the clearing. You can minimize the panel or hide the desktop pet and still earn the full amount.
+2. Select **Visit garden** or **Garden**. Choose **Feed one** or click the basket to give Snorlax one berry. The second button shows how many berries you can give together, up to five. You can also save them for later.
+3. Give Snorlax five berries to see the first stretch and size change. The five sizes start at **0, 5, 30, 120 and 360** berries eaten. Snorlax never shrinks and keeps enjoying berries after reaching full size.
+
+The little portraits show the next handful. All seven colors share one count. The garden works during a run too. Check the phase and time below the clearing, then select that clock or the original tab to go back.
+
+### How short sessions count
+
+Each five study minutes earns a berry. A completed three-minute timer leaves **3 / 5 min** in the garden. Complete another two minutes for the berry, even after restarting the app. A 17-minute timer gives three berries and saves two minutes.
+
+Routines pay once at the very end. Preparation, Focus and Review count, regardless of their names. Breaks, pauses and repeated attempts add no time to the reward. Finish the starter routine for five berries. Ending early or discarding earns nothing. You keep all previous progress. Old completed sessions stay in your history and the new basket starts empty.
+
+If you miss the arrival, look for the delivery message in the preview. The garden can replay a delivery without adding the berries again. Feeding is saved as soon as the bite begins. If your timer finishes mid-bite, the reward is saved right away and Pikachu waits for Snorlax to finish.
+
+### Try the animations now
+
+Open **Test mode → Garden demo** with the test timer stopped. Try **Deliver +5**, then **Feed 5**. Pick a size or choose **Grow** for a stretch. Toggle **½ speed** before starting an animation. **Reset** gives you a fresh practice basket. **Back** leaves the demo. These berries and sizes are temporary.
+
+[Watch the short loop](art/garden-preview.gif) or [inspect the pose sheet and berry designs](art/garden-review.png). The blue strip in the loop stands in for your desktop. You can also see the [Garden demo](art/garden-demo.png) and [compact layout](art/garden-compact.png).
 
 ## Start a study routine
 
@@ -73,7 +95,7 @@ PokéFocus saves on changes, phase transitions and normal quit. During a run it 
 
 ### Find your saves or restore a backup
 
-Open **.local → data** in the PokéFocus folder. The **study.sqlite** file holds routines, preferences, interrupted runs and completed or ended sessions and phases. A monitor that is disconnected falls back to the primary display. Test settings are temporary. The app works offline. This project is in a OneDrive folder, so your own Windows sync settings may also apply to these files.
+Open **.local → data** in the PokéFocus folder. The **study.sqlite** file holds routines, preferences, interrupted runs, session and phase history, your basket, partial minutes, unseen deliveries and lifetime berries eaten. A monitor that is disconnected falls back to the primary display. Test settings are temporary. The app works offline. This project is in a OneDrive folder, so your own Windows sync settings may also apply to these files.
 
 After changes, quitting normally keeps the latest three verified **save-** copies under **.local → data → backups**. Separate **migration-** copies protect older databases before upgrades. To return to an earlier save, close PokéFocus first. Rename the entire **data** folder to an unused name such as **data-old**, then create a fresh **data** folder. Copy your chosen backup from **data-old → backups** into the new folder and name the copy **study.sqlite**. Reopen PokéFocus. Keep **data-old** until you have checked your routines and progress. Restoring goes back to the time of that backup.
 
@@ -81,7 +103,8 @@ After changes, quitting normally keeps the latest three verified **save-** copie
 
 - If the panel is missing, double-click the launcher again. It brings the existing panel forward.
 - If Pikachu is missing, check **Desktop pet** and **Monitor**, or use **Reset**.
-- Feeding, growth, sound, a visible history screen and an installer are future work.
+- If feeding is dimmed, wait for the delivery or bite to finish and check your berry count.
+- Sound, a visible history screen and an installer are future work.
 - If you move to a new computer or remove project files, the first setup may need internet and Node.js. If the launcher shows an error, share a screenshot of that window with your developer.
 
 See [the product vision](PROJECT_VISION.md) and [the roadmap](ROADMAP.md) for what comes next.

@@ -1,160 +1,209 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { meadow } from './meadow'
-import { resting } from './route'
-import { paint } from './pikachu'
-import { period } from './clips'
-import { read, exitMs, celebrateMs, type Session } from './session'
+import { clearing, clearingHeight } from './clearing'
+import { fruitIcon } from './harvestArt'
+import { read, type Session, type Snapshot, celebrateMs, exitMs } from './session'
+import { clock } from './routines'
+import {
+  batch,
+  busy,
+  desktopMs,
+  grew,
+  growth,
+  mealEnd,
+  minutesPerBerry,
+  stage,
+  tripAge,
+  type Scene,
+} from './rewards'
 
-// The supplied clearing shows Snorlax reclining diagonally, with cream
-// soles in the foreground. Anchor the feet and breathe through the belly.
-function sleeper(g: CanvasRenderingContext2D, now: number) {
-  function box(x: number, y: number, w: number, h: number, c: string) {
-    g.fillStyle = c
-    g.fillRect(x, y, w, h)
-  }
-  function oval(x: number, y: number, w: number, h: number, c: string) {
-    for (let i = -h; i <= h; i++) {
-      const n = Math.round(w * Math.sqrt(1 - (i / (h + 0.15)) ** 2))
-      box(x - n, y + i, n * 2 + 1, 1, c)
-    }
-  }
-  const line = '#2f3852',
-    shade = '#434e74',
-    blue = '#537193',
-    lit = '#749aaf'
-  const cream = '#fff3cd',
-    light = '#fff9df',
-    tan = '#e7c39f'
-  const breath = [0, 0, 1, 1, 2, 2, 3, 3, 3, 2, 2, 1, 1, 0, 0, 0][Math.floor(now / 295) % 16]
-  const dream = Math.floor(now / 220) % 62
-  const head = 22 - (breath === 3 ? 1 : 0)
-  oval(85, 62, 43, 6, '#9cc960')
-  oval(85, 61, 36, 6, '#729f60')
-  oval(84, 58, 32, 8, '#588764')
-  // Ears, one tucked paw and the far shoulder
-  oval(102, head, 15, 12, line)
-  for (let i = 0; i < 9; i++) {
-    box(95 - Math.floor(i / 2), head - 15 + i, i + 1, 1, line)
-    box(116 - i, head - 10 + i, 5 + i, 1, line)
-  }
-  oval(102, head, 14, 11, blue)
-  box(95, head - 13, 2, 5, blue)
-  box(114, head - 9, 6, 6, blue)
-  oval(101, head + 1, 12, 8, cream)
-  oval(95, head - 2, 5, 4, light)
-  oval(106, head + 1, 5, 4, light)
-  box(99, head - 7, 4, 2, blue)
-  box(100, head - 5, 2, 1, blue)
-  for (const [x, y] of [
-    [95, head - 2],
-    [106, head + 1],
-  ]) {
-    box(x - 1, y, 2, 1, line)
-    box(x + 1, y + 1, 2, 1, line)
-  }
-  box(97, head + 2, 3, 1, line)
-  box(100, head + 3, 5, 1, line)
-  box(98, head + 3, 1, 1, 'white')
-  box(103, head + 4, 1, 1, 'white')
-  // Outstretched arm, fingers and claws
-  const twitch = dream === 10 || dream === 11 ? 2 : 0
-  for (let i = 0; i < 20; i++) {
-    const y = 40 + Math.round(i * 0.71) - Math.floor((twitch * i) / 19)
-    const r = 9 - Math.floor(i / 4)
-    oval(105 + i, y, 4, r, line)
-  }
-  for (let i = 0; i < 20; i++) {
-    const y = 40 + Math.round(i * 0.71) - Math.floor((twitch * i) / 19)
-    const r = 8 - Math.floor(i / 4)
-    oval(105 + i, y, 3, r, shade)
-    oval(105 + i, y - 2, 2, r - 2, blue)
-  }
-  for (let i = 0; i < 3; i++) box(120 + i * 3, 58 - Math.abs(i - 1) - twitch, 2, 1, light)
-  oval(82, 45, 33, 20, line)
-  oval(82, 44, 32, 20, shade)
-  oval(83, 41, 31, 18, blue)
-  oval(81, 41 - breath, 29, 15, lit)
-  oval(81, 41 - breath, 27, 14, tan)
-  oval(81, 40 - breath, 26, 13, cream)
-  oval(80, 38 - breath, 23, 11, light)
-  for (const [x, y, r] of [
-    [48, 54, 7],
-    [86, 60, 8],
-  ]) {
-    oval(x, y, r + 1, 10, line)
-    oval(x, y, r, 9, tan)
-    oval(x, y - 1, r - 1, 8, cream)
-    oval(x - 1, y + 2, r - 3, 6, '#bc785c')
-    oval(x - 2, y + 2, r - 4, 5, '#ce9270')
-    for (let i = -1; i <= 1; i++) {
-      const a = x + i * 4,
-        b = y - 11 + Math.abs(i)
-      box(a - 1, b, 3, 4, line)
-      box(a, b + 1, 1, 3, light)
-    }
-  }
-  for (let i = 0; i < 3; i++) {
-    const age = (now + 9500 - i * 760) % 9500
-    if (age > 3300) continue
-    const x = 123 + Math.floor(age / 260) + i * 2
-    const y = 19 - Math.floor(age / 166)
-    if (y < 2) continue
-    const r = age > 1450 ? 5 : 3
-    for (const dy of [1, 0]) {
-      const c = dy ? light : line
-      box(x, y + dy, r, 1, c)
-      box(x, y + r - 1 + dy, r, 1, c)
-      for (let j = 1; j < r - 1; j++) box(x + r - 1 - j, y + j + dy, 1, 1, c)
-    }
-  }
-}
+const { send } = window.companion
+const berries = (n: number) => n + (n === 1 ? ' berry' : ' berries')
 
-export function Garden({ session }: { session: Session }) {
+type Props = { session: Session; garden: Scene; visit?: () => void; wide?: boolean; children?: ReactNode }
+export function Garden({ session, garden, visit, wide = false, children }: Props) {
   const bg = useRef<HTMLCanvasElement>(null)
   const fg = useRef<HTMLCanvasElement>(null)
-  useEffect(() => meadow(bg.current!), [])
+  const height = wide ? clearingHeight : 76
+  useEffect(() => meadow(bg.current!.getContext('2d')!, wide), [wide])
   useEffect(() => {
-    const g = fg.current!.getContext('2d')!
-    const hero = document.createElement('canvas')
-    hero.width = hero.height = 48
-    const ctx = hero.getContext('2d')!
-    let timer = 0
+    const ctx = fg.current!.getContext('2d')!
+    let timer: number
     function draw() {
       const now = Date.now(),
         t = read(session, now)
-      const age = t.elapsed - t.duration - celebrateMs
-      const coming = t.returned && age < exitMs
-      const home = !session.visible && !t.running && !session.bank && !session.scrubbing && !t.complete
-      g.clearRect(0, 0, 198, 76)
-      sleeper(g, now)
-      if (home || t.leaving || t.returned) {
-        const away = t.leaving ? t.elapsed / exitMs : coming ? 1 - age / exitMs : 0
-        const x = 126 + Math.round(76 * away)
-        const move = t.leaving || coming
-        const clip = resting(now)
-        if (move) paint(ctx, 'Running', ((t.leaving ? t.elapsed : age) * period('Running') * 1.9) / exitMs)
-        else paint(ctx, clip.pose, clip.tick)
-        g.save()
-        g.translate(x, 19)
-        g.fillStyle = '#85b459'
-        g.fillRect(7, 46, 34, 2)
-        g.fillRect(11, 45, 26, 4)
-        if (!t.leaving) {
-          g.translate(48, 0)
-          g.scale(-1, 1)
-        }
-        g.drawImage(hero, 0, 0)
-        g.restore()
-      }
-      timer = window.setTimeout(draw, coming || t.leaving ? 28 : 85)
+      ctx.clearRect(0, 0, 198, height)
+      clearing(ctx, session, garden, now, wide)
+      const fast =
+        busy(garden, now) || t.leaving || (t.returned && t.elapsed - t.duration < celebrateMs + exitMs)
+      timer = window.setTimeout(draw, fast ? 35 : 90)
     }
     draw()
-    return () => window.clearTimeout(timer)
-  }, [session])
+    return () => clearTimeout(timer)
+  }, [session, garden, wide, height])
+  const pending = garden.pantry.pending
   return (
-    <div className="scene" aria-label="Snorlax's meadow">
-      <canvas ref={bg} width="198" height="76" />
-      <canvas ref={fg} width="198" height="76" />
+    <div className={'scene' + (wide ? ' fullGarden' : '')}>
+      <canvas ref={bg} width={198} height={height} aria-hidden="true" />
+      <canvas ref={fg} width={198} height={height} aria-label="Snorlax resting in the garden" />
+      {visit && (
+        <button
+          className="basketTarget"
+          title="Visit garden"
+          aria-label="Visit the berry basket"
+          onClick={visit}
+        />
+      )}
+      {visit && pending > 0 && (
+        <button className="arrival" onClick={visit}>
+          +{berries(pending)}
+          <span>Visit garden ›</span>
+        </button>
+      )}
+      {children}
+    </div>
+  )
+}
+
+function Fruit({ seed }: { seed: number }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const ctx = ref.current!.getContext('2d')!
+    ctx.clearRect(0, 0, 16, 16)
+    fruitIcon(ctx, 0, 0, seed)
+  }, [seed])
+  return <canvas aria-hidden="true" width={16} height={16} ref={ref} />
+}
+
+export function GardenView({ data, now, back }: { data: Snapshot; now: number; back: () => void }) {
+  const { garden: g, session: s } = data
+  const { pantry: p, meal, trip, demo } = g
+  const { revision, pending, eaten } = p
+  const i = stage(eaten),
+    goal = growth[i + 1]
+  const waiting = busy(g, now)
+  const locked = waiting || !p.berries
+  const count = Math.min(batch, p.berries)
+  const feed = (count: number) => send({ type: 'feed', count, revision, demo })
+  const t = read(s, now)
+  const action = (action: 'stage' | 'grow' | 'reset' | 'deliver' | 'back' | 'speed', index?: number) =>
+    send({ type: 'demo', action, index })
+  const eating = meal && now < mealEnd(meal)
+  const message = eating
+    ? grew(meal) && now - meal.start > 3150 / meal.rate
+      ? 'Snorlax grew!'
+      : 'Munching · ' + berries(meal.count)
+    : waiting && trip
+      ? tripAge(trip, now) < desktopMs
+        ? 'Pikachu is on the way!'
+        : '+' + berries(trip.amount) + ' delivered!'
+      : pending
+        ? '+' + berries(pending) + ' in the basket!'
+        : ''
+  useEffect(() => {
+    if (!pending || waiting || demo) return
+    function acknowledge() {
+      if (document.visibilityState === 'visible') send({ type: 'seen', revision })
+    }
+    const timer = setTimeout(acknowledge, 2200)
+    return () => clearTimeout(timer)
+  }, [pending, revision, waiting, demo])
+  const needed = minutesPerBerry - p.minutes
+  return (
+    <div className="orchard">
+      {demo && (
+        <div className="demoHead">
+          <button onClick={() => action('back')}>‹ Back</button>Garden demo <small>Practice only</small>
+        </div>
+      )}
+      <Garden session={s} garden={g} wide>
+        <button
+          className="basketTarget"
+          disabled={locked}
+          onClick={() => feed(1)}
+          title="Feed one berry"
+          aria-label="Feed one berry from the basket"
+        />
+        {!!message && (
+          <div className="gardenMessage" role="status">
+            {message}
+          </div>
+        )}
+      </Garden>
+      {data.active && (
+        <button className="livePhase" onClick={back}>
+          <span>
+            {t.running ? '' : 'Paused · '}
+            {s.routine?.phases[t.phaseIndex].name || 'Timer'}
+          </span>{' '}
+          {clock(t.remaining)} ‹
+        </button>
+      )}
+      <div className="harvestLine">
+        <strong>
+          <span className="fruitRow">
+            {Array.from({ length: p.berries >= 1000 ? 2 : count || 1 }, (_, n) => (
+              <Fruit key={n} seed={p.berries ? eaten + n : 0} />
+            ))}
+          </span>
+          {berries(p.berries)}
+        </strong>
+        <div>
+          {p.minutes} / {minutesPerBerry} min to next berry
+        </div>
+      </div>
+      <div className="feedRow">
+        <button className="primary" disabled={locked} onClick={() => feed(1)}>
+          Feed one
+        </button>
+        <button disabled={locked || count <= 1} onClick={() => feed(count)}>
+          {count > 1 ? 'Feed ' + count : 'Feed up to ' + batch}
+        </button>
+      </div>
+      <div className="growth">
+        <div>
+          <strong>Snorlax · Size {i + 1}</strong>
+          <span>{eaten} eaten</span>
+        </div>
+        <progress aria-label="Lifetime berries toward next size" value={goal ? eaten : 1} max={goal || 1} />
+        <div className="nextSize">
+          {goal ? berries(goal - eaten) + ' to size ' + (i + 2) : 'Fully grown! Always room for berries.'}
+        </div>
+      </div>
+      {demo ? (
+        <div className="demoControls">
+          <div className="group">
+            {growth.map((v, k) => (
+              <button key={v} disabled={waiting} aria-pressed={i === k} onClick={() => action('stage', k)}>
+                Size {k + 1}
+              </button>
+            ))}
+          </div>
+          <div>
+            <button disabled={waiting} onClick={() => action('deliver')}>
+              Deliver +{batch}
+            </button>
+            <button disabled={waiting || !goal} onClick={() => action('grow')}>
+              Grow
+            </button>
+            <button aria-pressed={g.slow} disabled={waiting} onClick={() => action('speed')}>
+              ½ speed
+            </button>
+            <button onClick={() => action('reset')}>Reset</button>
+          </div>
+        </div>
+      ) : (
+        <p className="earnHint">
+          {p.berries
+            ? 'Earn a berry every ' + minutesPerBerry + ' study minutes.'
+            : 'Complete ' +
+              needed +
+              ' more study minute' +
+              (needed === 1 ? '' : 's') +
+              ' to earn a berry.'}{' '}
+          Breaks don’t count.
+        </p>
+      )}
     </div>
   )
 }

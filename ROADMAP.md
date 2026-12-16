@@ -41,13 +41,15 @@
 - [x] Isolated 40-second Routine test. Checked all four edges on each of four live laps while minimized, one final hide, and click-through on the Windows desktop. Checked a custom routine across a clean quit, restart, automatic phase change, reset, forced test-process interruption and discard.
 - [x] Simulated the full 30-minute schedule and delayed callbacks. Tested transaction failure, migration and restoration on disposable data. Checked the editor in a reduced 436 × 548 window. Physical multi-monitor checks and longer soak tests remain open under milestone 1.
 
-Future growth and rewards can use the stable run and phase IDs. This milestone records outcomes without awarding items or storing progression.
+The local checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. Keep a version 2 database copy with that build if rolling back.
 
 ## 3 · Garden and rewards
 
-- [ ] Expand the sleeping meadow into an interactive woodland garden with feeding animations.
-- [ ] Connect session completion to a berry basket pickup, desktop exit and garden arrival. Award each basket once.
-- [ ] Add feeding and permanent Snorlax growth.
+- [x] Expanded the timer meadow into a woodland clearing. The two views share the same characters, basket and growth. A running timer stays accessible from the garden.
+- [x] Added a [woven basket pickup and delivery](art/garden-preview.gif), seven pixel berry designs, a shared inventory, a five-minute reward with carryover, and saved delivery summaries.
+- [x] Added voluntary feeding, a [sleepy bite, happy stretch and five sizes](art/garden-review.png). The Garden demo has separate practice berries, stage selection, growth and half speed.
+- [x] Tested a five-minute Windows timer while minimized with four berries already in a disposable profile. Earned one, restored the panel, fed five, crossed the first threshold and verified the save after relaunch. Checked click-through, the complete handoff, all five sizes and a reduced 436 × 548 panel. Used nearly complete recovery fixtures for hidden-pet and immediate-restart checks.
+- [x] Simulated the longer plans, interrupted sessions, migration and restoration, duplicate callbacks, failed writes, mid-bite completion and lifetime totals past 360. Physical multi-monitor, unusual DPI and long sleep/wake sessions remain open.
 
 ## 4 · Collection and personalization
 

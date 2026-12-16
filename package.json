@@ -9,6 +9,7 @@
     "start": "npm run build && electron .",
     "test": "tsx --test tests/*.test.ts",
     "sheet": "tsx tools/sheet.ts",
+    "garden-sheet": "tsx tools/garden-sheet.ts",
     "smoke": "npm run build && esbuild tests/smoke.ts --bundle --platform=node --format=cjs --external:electron --outfile=build/smoke.cjs && electron build/smoke.cjs"
   },
   "dependencies": {

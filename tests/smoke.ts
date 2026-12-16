@@ -6,12 +6,27 @@ import { strict as assert } from 'node:assert'
 import { setTimeout as wait } from 'node:timers/promises'
 import { writeFileSync, mkdtempSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { read } from '../src/session'
+import { initial, read } from '../src/session'
+import { Saves } from '../desktop/storage'
 import { geometry } from '../src/route'
 
 const local = join(__dirname, '..', '.local')
 mkdirSync(local, { recursive: true })
-launch(mkdtempSync(join(local, 'smoke-')))
+const profile = mkdtempSync(join(local, 'smoke-'))
+const hidden = process.argv.includes('--hidden')
+const restart = process.argv.includes('--restart')
+if (hidden || restart) {
+  // These optional smoke runs exercise real recovery and window timing
+  // with just two seconds left on a disposable five-minute plan.
+  const saves = new Saves(join(profile, 'data'), 1)
+  saves.save(undefined, {
+    run: { id: 'almost-done', startedAt: 0 },
+    session: { ...initial(1), bank: 298000, minutes: 5 },
+    now: 298000,
+  })
+  saves.close()
+}
+launch(profile)
 
 async function smoke() {
   await app.whenReady()
@@ -43,6 +58,33 @@ async function smoke() {
   async function savePanel(file: string) {
     const pic = await panel.capturePage()
     writeFileSync(join(__dirname, '..', '.local', file + '.png'), pic.toPNG())
+  }
+  if (hidden || restart) {
+    assert(snapshot().recovery)
+    dispatch({ type: 'recover' })
+    if (hidden) dispatch({ type: 'visibility' })
+    assert.equal(overlay.isVisible(), !hidden)
+    await wait(2290)
+    assert.equal(snapshot().garden.pantry.berries, 1)
+    assert.equal(overlay.isVisible(), !hidden)
+    if (restart) {
+      dispatch({ type: 'start' })
+      assert(snapshot().active && read(snapshot().session, Date.now()).running)
+      assert.equal(snapshot().garden.trip, null)
+      await wait(3400)
+      assert(overlay.isVisible() && snapshot().active)
+      dispatch({ type: 'end' })
+    } else {
+      await wait(1600)
+      assert(!overlay.isVisible())
+      await wait(2000)
+      assert(!overlay.isVisible())
+      await savePanel('hidden-delivery')
+    }
+    assert.equal(snapshot().garden.pantry.pending, 1)
+    assert.equal(snapshot().garden.pantry.berries, 1)
+    console.log(hidden ? 'Hidden reward delivery passed' : 'Immediate restart passed')
+    return
   }
   await savePanel('panel')
   dispatch({ type: 'tab', value: 'routines' })
@@ -170,6 +212,45 @@ async function smoke() {
   await wait(450)
   await savePanel('routine-complete')
   console.log('One final garden return passed')
+  dispatch({ type: 'demo', action: 'open' })
+  await wait(250)
+  await savePanel('garden-demo')
+  dispatch({ type: 'demo', action: 'deliver' })
+  const trip = snapshot().garden.trip!
+  const during = async (ms: number) => wait(Math.max(0, trip.start + ms - Date.now()))
+  await during(1580)
+  assert(overlay.isVisible() && !overlay.isFocusable() && overlay.isAlwaysOnTop())
+  const pickup = await overlay.capturePage({
+    x: 0,
+    y: area.height - 48 * scale,
+    width: 64 * scale,
+    height: 48 * scale,
+  })
+  const pixels = pickup.toBitmap()
+  assert(pixels.some((v, i) => i % 4 === 3 && v > 0))
+  assert(pixels.some((v, i) => i % 4 === 3 && v === 0))
+  writeFileSync(join(local, 'basket-pickup.png'), pickup.toPNG())
+  await during(2410)
+  assert(overlay.isVisible())
+  await during(3920)
+  assert(!overlay.isVisible())
+  await savePanel('garden-arrival')
+  const feed = { type: 'feed', count: 5, demo: true, revision: snapshot().garden.pantry.revision } as const
+  dispatch(feed)
+  assert.equal(snapshot().garden.pantry.eaten, 0)
+  await during(5740)
+  dispatch(feed)
+  dispatch(feed)
+  assert.equal(snapshot().garden.pantry.eaten, 5)
+  await wait(1260)
+  await savePanel('garden-feed')
+  await wait(2810)
+  await savePanel('garden-growth')
+  dispatch({ type: 'demo', action: 'back' })
+  dispatch({ type: 'mode', value: 0 })
+  assert.equal(snapshot().garden.pantry.berries, 0)
+  assert.equal(snapshot().garden.pantry.eaten, 0)
+  console.log('Desktop pickup, garden arrival, feeding, growth and demo isolation passed')
 }
 smoke()
   .then(() => app.quit())

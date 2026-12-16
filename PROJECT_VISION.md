@@ -4,11 +4,11 @@ PokéFocus is a cozy Windows 11 study companion. The reward for concentrating is
 
 ## Two connected places
 
-Pikachu leaves the sleeping Snorlax in the meadow, completes one desktop lap for each phase and returns after celebrating. Milestone 2 adds saved routines and interrupted-session recovery. Users can also invite Pikachu onto the desktop without a timer. The reward and collection features below remain long-term goals.
+Pikachu leaves the sleeping Snorlax in the meadow, completes one desktop lap for each phase and brings home berries after the last lap. Saved routines, interrupted-session recovery, the garden and permanent growth are available now. Users can also invite Pikachu onto the desktop without a timer.
 
 **The desktop** gives the user a quiet sense of time. A small animated companion traces the inside of one display’s usable perimeter. It starts at the lower left, runs right, jumps to the wall, climbs, swings across the top, descends the left wall, lands and celebrates. Its route represents elapsed time. The pace varies naturally with short rests, blinks and curious looks. Different companions can have their own ways of travelling. The pet never takes typing focus or intercepts clicks. The user controls its size, screen and visibility.
 
-**The garden** is a peaceful patch of pixel-art woodland where Snorlax sleeps, eats berries and gradually grows larger. Long-term growth is permanent. The garden should show the accumulated results of many study sessions through Snorlax, visiting creatures, decorations and changing light. Day and night, subtle sound effects and optional ambient music can make the space feel lived in.
+**The garden** is a peaceful patch of pixel-art woodland where Snorlax sleeps, eats berries and gradually grows larger. Each five minutes of completed study earns a berry, with short sessions carrying forward. Growth comes from choosing to feed Snorlax. The first 25-minute timer can produce a visible change, and the final size takes 360 berries. There is no penalty for time away. The [berry shapes](art/berry-reference.png) and [pixel palette](art/berry-pixels.png) guide a mixed basket with a single total. Visiting creatures, decorations, changing light and optional ambient music are future ideas.
 
 ## The long-term loop
 
@@ -28,4 +28,4 @@ Aim for the feel of a handheld pixel-art RPG. Pair crisp pixel typography with l
 
 ## Foundation
 
-Keep the experience local, offline and lightweight. Isolate timekeeping, route geometry, character animation, presentation and storage so new phases and creatures can reuse them. SQLite stores preferences, routines, current progress and session outcomes locally. Plan Windows packaging with Electron Builder after the prototype is stable. The [roadmap](ROADMAP.md) distinguishes working features from this longer-term design.
+Keep the experience local, offline and lightweight. Isolate timekeeping, route geometry, character animation, presentation and storage so new phases and creatures can reuse them. SQLite stores preferences, routines, current progress, session outcomes and the berry ledger locally. Animation playback can be interrupted without changing a reward. Plan Windows packaging with Electron Builder after the prototype is stable. The [roadmap](ROADMAP.md) distinguishes working features from this longer-term design.

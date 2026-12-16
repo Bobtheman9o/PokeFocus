@@ -308,7 +308,7 @@ export function Recovery({ data }: { data: Snapshot }) {
   const t = read(s, 0)
   return (
     <section className="recovery">
-      <Garden session={initial(s.monitor)} />
+      <Garden session={initial(s.monitor)} garden={data.garden} />
       <h2>Welcome back!</h2>
       <p>Your session is paused.</p>
       <h3>{s.routine?.name ?? 'Single timer'}</h3>

@@ -1,0 +1,278 @@
+.scene.fullGarden > canvas:first-child {
+  height: auto;
+}
+.viewers,
+.demoControls > div,
+.demoHead,
+.harvestLine,
+.growth > div,
+.feedRow,
+.harvestLine strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.viewers button,
+.feedRow button,
+.demoControls button {
+  flex: 1;
+}
+.scene .basketTarget {
+  position: absolute;
+  left: 60%;
+  width: 15%;
+  height: 31%;
+  bottom: 7%;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+.fullGarden .basketTarget {
+  height: 14%;
+  bottom: 23%;
+}
+.basketTarget:hover:enabled,
+.basketTarget:focus-visible {
+  outline: 2px dashed #fff8cc;
+  box-shadow: 0 0 0 3px #68402488;
+}
+.arrival,
+.gardenMessage {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  top: 10px;
+  font-size: 23px;
+  background: #fff2c8;
+  color: #523637;
+  height: 32px;
+}
+.arrival {
+  top: 5px;
+  left: 5px;
+  translate: none;
+  font-size: 22px;
+  height: 45px;
+  padding: 2px 8px 5px;
+  flex-direction: column;
+  gap: 0;
+  line-height: 18px;
+}
+.arrival span {
+  font-size: 19px;
+  color: #7a422d;
+}
+.gardenMessage {
+  font: 26px/1 'Jersey 10';
+  white-space: nowrap;
+  padding: 2px 15px;
+  border: 2px solid;
+  border-radius: 4px;
+  box-shadow: 0 3px #5c452999;
+}
+.livePhase {
+  width: 100%;
+  margin-top: 8px;
+  height: 32px;
+  font-size: 23px;
+  --fill: #cceded;
+  --shade: #87c5bf;
+}
+.livePhase span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.harvestLine {
+  height: 51px;
+  font-size: 14px;
+  padding: 0 3px;
+}
+.harvestLine strong,
+.growth strong,
+.demoHead {
+  font: 400 29px/1 'Jersey 10';
+}
+.harvestLine canvas {
+  width: 32px;
+}
+.fruitRow {
+  display: flex;
+  align-items: center;
+  min-width: 32px;
+}
+.fruitRow canvas + canvas {
+  margin-left: -10px;
+}
+.fruitRow canvas:nth-child(even) {
+  transform: translateY(-3px);
+}
+.harvestLine strong {
+  font-size: 26px;
+  white-space: nowrap;
+  min-width: 0;
+}
+.harvestLine > div {
+  flex: none;
+}
+@media (max-width: 425px) {
+  .fruitRow canvas + canvas {
+    margin-left: -16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gardenMessage,
+  .arrival {
+    animation: appear 0.32s ease-out;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+    65% {
+      transform: translateY(2px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+.feedRow button {
+  height: 43px;
+}
+.feedRow .primary {
+  --fill: #a3df8b;
+  --shade: #68ad64;
+}
+.growth {
+  margin-top: 16px;
+  border: 2px solid #a4774d;
+  border-radius: 6px;
+  padding: 8px 12px;
+  background: #fffae8;
+  box-shadow: inset 0 3px #efdbb3;
+}
+.growth progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 15px;
+  margin: 6px 0;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.growth progress::-webkit-progress-bar {
+  background: #e8d4a9;
+  box-shadow: inset 0 2px #dbbd95;
+}
+.growth progress::-webkit-progress-value {
+  background: repeating-linear-gradient(90deg, #89d786 0 13px, #78c476 13px 15px);
+  box-shadow: inset 0 3px #c2f596;
+}
+.nextSize,
+.earnHint {
+  font-size: 14px;
+  color: #74543b;
+}
+.earnHint {
+  margin: 10px 0 16px;
+  text-align: center;
+  text-wrap: balance;
+}
+.demoHead {
+  height: 46px;
+  margin-bottom: 8px;
+}
+.demoHead small {
+  font: 800 14px Nunito;
+}
+.demoControls > div {
+  margin-top: 14px;
+}
+.demoControls button {
+  font-size: 22px;
+  padding: 0 6px 3px;
+}
+.demoControls button[aria-pressed='true'] {
+  --fill: var(--leaf);
+  --shade: #6caf69;
+}
+@media (max-height: 700px) {
+  .fullGarden {
+    height: clamp(208px, calc(100vh - 338px), 360px);
+  }
+  .scene.fullGarden > canvas:first-child,
+  .scene.fullGarden > canvas + canvas {
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 70%;
+  }
+  .fullGarden .basketTarget {
+    bottom: 19%;
+    height: 48px;
+  }
+  .harvestLine {
+    height: 39px;
+  }
+  .growth {
+    margin-top: 10px;
+    padding-block: 4px;
+  }
+  .feedRow button {
+    height: 36px;
+  }
+  .earnHint {
+    margin-top: 6px;
+  }
+}
+@media (max-height: 650px) {
+  .gardenMessage {
+    top: 4px;
+    left: 4px;
+    translate: none;
+    font-size: 19px;
+    height: 24px;
+    padding: 0 6px;
+  }
+  .growth .nextSize,
+  .earnHint {
+    font-size: 13px;
+  }
+  .growth strong {
+    font-size: 24px;
+  }
+  .growth progress {
+    margin: 4px 0;
+  }
+  .modeTabs {
+    margin-bottom: 8px;
+  }
+  .demoControls > div {
+    margin-top: 8px;
+  }
+}
+
+@media (max-height: 590px) {
+  main:has(.demoHead) header {
+    height: 41px;
+  }
+  .demoHead {
+    height: 35px;
+    margin-bottom: 5px;
+  }
+  .demoHead button,
+  .demoControls button {
+    height: 31px;
+  }
+  .demoControls > div {
+    margin-top: 7px;
+  }
+  .orchard:has(.demoHead) .growth {
+    padding-block: 3px;
+    margin-top: 8px;
+  }
+}

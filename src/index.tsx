@@ -1,9 +1,11 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState } from 'react'
 import { actions, read, styles, type Style, type Pose, type Snapshot } from './session'
-import { cell, locate } from './route'
+import { cell, locate, geometry } from './route'
+import { pickupFrame } from './harvestArt'
+import { busy, desktopMs, tripAge } from './rewards'
 import { frameKey, paint } from './pikachu'
-import { Garden } from './Garden'
+import { Garden, GardenView } from './Garden'
 import { clock, type Routine } from './routines'
 import { Editor, PhaseLine, Recovery, RoutinePicker } from './RoutineViews'
 import { Viewer } from './Viewer'
@@ -12,6 +14,7 @@ import '@fontsource/press-start-2p/latin-400.css'
 import '@fontsource/nunito/latin-800.css'
 import './panel.css'
 import './routines.css'
+import './garden.css'
 
 const desktop = location.hash === '#overlay'
 const { send, watch } = window.companion
@@ -39,13 +42,32 @@ function Sprite() {
       const { session: s } = snapshot
       const now = Date.now()
       const { running, leaving, returned } = read(s, now)
+      const { trip, demo } = snapshot.garden
+      const age = tripAge(trip, now)
+      const m = monitorOf(snapshot)
+      const dpi = window.devicePixelRatio
+      const viewport = { ...m, width: innerWidth, height: innerHeight, dpi }
+      if (trip && age < desktopMs && (demo || s.visible)) {
+        const { h, scale } = geometry(viewport, s.size)
+        if (el.width !== 64) el.width = 64
+        el.style.width = (64 * scale) / dpi + 'px'
+        el.style.height = (cell * scale) / dpi + 'px'
+        el.style.left = '0'
+        el.style.top = h / dpi + 'px'
+        ctx.clearRect(0, 0, 64, cell)
+        pickupFrame(ctx, Math.max(0, age), trip.amount, trip.first)
+        next = ts + 30
+        return
+      }
+      if (el.width !== cell) {
+        el.width = cell
+        pos = last = ''
+      }
       if (!s.visible || leaving || returned) {
         next = ts + 100
         return
       }
-      const m = monitorOf(snapshot)
-      const dpi = window.devicePixelRatio
-      const frame = locate(s, { ...m, width: innerWidth, height: innerHeight, dpi }, now)
+      const frame = locate(s, viewport, now)
       const { pose, tick, x, y, scale, leftWall } = frame
       const id = frameKey(pose, tick, leftWall, frame.accent)
       if (id !== last) {
@@ -162,6 +184,7 @@ function Panel() {
   const [debug, toggle] = useState(false)
   const [draft, edit] = useState<Routine | null>(null)
   const [viewer, show] = useState(false)
+  const [gardenOpen, visit] = useState(false)
   useEffect(() => {
     const off = watch((data) => {
       setData(data)
@@ -169,7 +192,8 @@ function Panel() {
     })
     return off
   }, [])
-  const ticking = data && (read(data.session, now).running || (!!data.session.mode && debug))
+  const ticking =
+    data && (read(data.session, now).running || busy(data.garden, now) || (!!data.session.mode && debug))
   useEffect(() => {
     if (!ticking) return
     const timer = setInterval(() => setNow(Date.now()), 80)
@@ -183,6 +207,11 @@ function Panel() {
   const test = !!s.mode
   const routines = !test && data.library.tab === 'routines'
   const locked = running || (!test && data.active)
+  const inGarden = gardenOpen || data.garden.demo
+  function choose(tab: 'timer' | 'routines') {
+    visit(false)
+    if (data?.library.tab !== tab) send({ type: 'tab', value: tab })
+  }
   const label = running
     ? 'Pause'
     : complete && s.routine
@@ -220,197 +249,226 @@ function Panel() {
             {!test && (
               <div className="group modeTabs">
                 <button
-                  disabled={locked}
-                  aria-pressed={!routines}
-                  onClick={() => send({ type: 'tab', value: 'timer' })}
+                  disabled={locked && routines}
+                  aria-pressed={!inGarden && !routines}
+                  onClick={() => choose('timer')}
                 >
                   Timer
                 </button>
                 <button
-                  disabled={locked}
-                  aria-pressed={routines}
-                  onClick={() => send({ type: 'tab', value: 'routines' })}
+                  disabled={locked && !routines}
+                  aria-pressed={!inGarden && routines}
+                  onClick={() => choose('routines')}
                 >
                   Routines
                 </button>
+                <button aria-pressed={inGarden} onClick={() => visit(true)}>
+                  Garden
+                </button>
               </div>
             )}
-            <Garden session={s} />
-            {s.routine && <PhaseLine routine={s.routine} time={time} />}
-            {(!routines || s.routine) && (
+            {inGarden ? (
+              <GardenView data={data} now={now} back={() => visit(false)} />
+            ) : (
               <>
-                <div className="timer">
-                  <Icon name="star" />
-                  <time>{clock(remaining)}</time>
-                  <Icon name="star" />
-                </div>
-                <div
-                  className="track"
-                  role="progressbar"
-                  aria-label="Lap progress"
-                  aria-valuenow={Math.round(progress * 100)}
-                >
-                  <div style={{ width: progress * 100 + '%' }} />
-                  <span style={{ left: progress * 100 + '%' }}>
-                    <Ball />
-                  </span>
-                </div>
-                <div className="controls">
-                  <button
-                    className="primary"
-                    onClick={(e) => {
-                      if (e.detail < 2) send({ type: running ? 'pause' : 'start' })
-                    }}
-                  >
-                    <Icon name={running ? 'pause' : 'play'} />
-                    {label}
-                  </button>
-                  <button onClick={() => send({ type: 'reset' })}>
-                    <Icon name="reset" />
-                    Reset
-                  </button>
-                  <button
-                    className="end"
-                    title="End session and hide Pikachu"
-                    onClick={() => send({ type: 'end' })}
-                  >
-                    <Icon name="end" />
-                    End
-                  </button>
-                </div>
-                <div className="divider" />
-              </>
-            )}
-            {test ? (
-              <div className="lab">
-                <div className="group labModes" aria-label="Test lap">
-                  {[10, 30, 60, 40].map((n) => (
-                    <button key={n} aria-pressed={s.mode === n} disabled={running} onClick={() => mode(n)}>
-                      {n === 40 ? 'Routine test' : n + 's'}
-                    </button>
-                  ))}
-                </div>
+                <Garden session={s} garden={data.garden} visit={test ? undefined : () => visit(true)} />
+                {s.routine && <PhaseLine routine={s.routine} time={time} />}
+                {(!routines || s.routine) && (
+                  <>
+                    <div className="timer">
+                      <Icon name="star" />
+                      <time>{clock(remaining)}</time>
+                      <Icon name="star" />
+                    </div>
+                    <div
+                      className="track"
+                      role="progressbar"
+                      aria-label="Lap progress"
+                      aria-valuenow={Math.round(progress * 100)}
+                    >
+                      <div style={{ width: progress * 100 + '%' }} />
+                      <span style={{ left: progress * 100 + '%' }}>
+                        <Ball />
+                      </span>
+                    </div>
+                    <div className="controls">
+                      <button
+                        className="primary"
+                        onClick={(e) => {
+                          if (e.detail < 2) send({ type: running ? 'pause' : 'start' })
+                        }}
+                      >
+                        <Icon name={running ? 'pause' : 'play'} />
+                        {label}
+                      </button>
+                      <button onClick={() => send({ type: 'reset' })}>
+                        <Icon name="reset" />
+                        Reset
+                      </button>
+                      <button
+                        className="end"
+                        title="End session and hide Pikachu"
+                        onClick={() => send({ type: 'end' })}
+                      >
+                        <Icon name="end" />
+                        End
+                      </button>
+                    </div>
+                    <div className="divider" />
+                  </>
+                )}
+                {test ? (
+                  <div className="lab">
+                    <div className="group labModes" aria-label="Test lap">
+                      {[10, 30, 60, 40].map((n) => (
+                        <button
+                          key={n}
+                          aria-pressed={s.mode === n}
+                          disabled={running}
+                          onClick={() => mode(n)}
+                        >
+                          {n === 40 ? 'Routine test' : n + 's'}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="row">
+                      <label htmlFor="seek">Position</label>
+                      <input
+                        id="seek"
+                        type="range"
+                        min="0"
+                        max="1000"
+                        value={Math.min(1000, Math.round((time.totalElapsed / time.totalDuration) * 1000))}
+                        onChange={(e) => send({ type: 'seek', value: +e.target.value / 1000 })}
+                      />
+                    </div>
+                    <div className="row">
+                      <label htmlFor="pose">Animation</label>
+                      <select
+                        id="pose"
+                        value={s.preview || ''}
+                        onChange={(e) => send({ type: 'preview', value: (e.target.value as Pose) || null })}
+                      >
+                        <option value="">Follow route</option>
+                        {actions.map((p) => (
+                          <option key={p}>{p}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="viewers">
+                      <button className="openViewer" onClick={() => show(true)}>
+                        Animation viewer ›
+                      </button>
+                      <button
+                        className="openViewer"
+                        disabled={running}
+                        onClick={() => send({ type: 'demo', action: 'open' })}
+                      >
+                        Garden demo ›
+                      </button>
+                    </div>
+                    <div className="debug">
+                      <label>
+                        <input type="checkbox" checked={debug} onChange={() => toggle(!debug)} /> Show state
+                      </label>
+                      {debug && (
+                        <output>
+                          {locate(s, monitorOf(data), now).pose} · {(progress * 100).toFixed(1)}%
+                        </output>
+                      )}
+                    </div>
+                  </div>
+                ) : routines ? (
+                  <RoutinePicker data={data} phaseIndex={time.phaseIndex} open={edit} />
+                ) : (
+                  <div className="row">
+                    <label>
+                      <Icon name="clock" />
+                      Duration
+                    </label>
+                    <Duration value={s.minutes} disabled={running || paused} />
+                  </div>
+                )}
                 <div className="row">
-                  <label htmlFor="seek">Position</label>
-                  <input
-                    id="seek"
-                    type="range"
-                    min="0"
-                    max="1000"
-                    value={Math.min(1000, Math.round((time.totalElapsed / time.totalDuration) * 1000))}
-                    onChange={(e) => send({ type: 'seek', value: +e.target.value / 1000 })}
-                  />
-                </div>
-                <div className="row">
-                  <label htmlFor="pose">Animation</label>
+                  <label htmlFor="style">
+                    <Icon name="play" />
+                    Movement
+                  </label>
                   <select
-                    id="pose"
-                    value={s.preview || ''}
-                    onChange={(e) => send({ type: 'preview', value: (e.target.value as Pose) || null })}
+                    id="style"
+                    disabled={locked || paused}
+                    value={s.style}
+                    onChange={(e) => send({ type: 'style', value: e.target.value as Style })}
                   >
-                    <option value="">Follow route</option>
-                    {actions.map((p) => (
-                      <option key={p}>{p}</option>
+                    {styles.map((v) => (
+                      <option key={v}>{v}</option>
                     ))}
                   </select>
                 </div>
-                <button className="openViewer" onClick={() => show(true)}>
-                  Animation viewer ›
-                </button>
-                <div className="debug">
+                <div className="row">
                   <label>
-                    <input type="checkbox" checked={debug} onChange={() => toggle(!debug)} /> Show state
+                    <Icon name="size" />
+                    Pet size
                   </label>
-                  {debug && (
-                    <output>
-                      {locate(s, monitorOf(data), now).pose} · {(progress * 100).toFixed(1)}%
-                    </output>
-                  )}
+                  <div className="group">
+                    {[1, 2, 3, 4].map((n) => (
+                      <button
+                        key={n}
+                        aria-pressed={s.size === n}
+                        onClick={() => send({ type: 'size', value: n })}
+                      >
+                        {n}×
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ) : routines ? (
-              <RoutinePicker data={data} phaseIndex={time.phaseIndex} open={edit} />
-            ) : (
-              <div className="row">
-                <label>
-                  <Icon name="clock" />
-                  Duration
-                </label>
-                <Duration value={s.minutes} disabled={running || paused} />
-              </div>
-            )}
-            <div className="row">
-              <label htmlFor="style">
-                <Icon name="play" />
-                Movement
-              </label>
-              <select
-                id="style"
-                disabled={locked || paused}
-                value={s.style}
-                onChange={(e) => send({ type: 'style', value: e.target.value as Style })}
-              >
-                {styles.map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
-            </div>
-            <div className="row">
-              <label>
-                <Icon name="size" />
-                Pet size
-              </label>
-              <div className="group">
-                {[1, 2, 3, 4].map((n) => (
-                  <button
-                    key={n}
-                    aria-pressed={s.size === n}
-                    onClick={() => send({ type: 'size', value: n })}
+                <div className="row">
+                  <label htmlFor="monitor">
+                    <Icon name="monitor" />
+                    Monitor
+                  </label>
+                  <select
+                    id="monitor"
+                    value={s.monitor}
+                    onChange={(e) => send({ type: 'monitor', value: +e.target.value })}
                   >
-                    {n}×
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="row">
-              <label htmlFor="monitor">
-                <Icon name="monitor" />
-                Monitor
-              </label>
-              <select
-                id="monitor"
-                value={s.monitor}
-                onChange={(e) => send({ type: 'monitor', value: +e.target.value })}
-              >
-                {monitors.map((m) => (
-                  <option value={m.id} key={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+                    {monitors.map((m) => (
+                      <option value={m.id} key={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </>
+            )}
           </section>
-          <footer>
-            <button
-              className="switch"
-              role="switch"
-              aria-checked={s.visible && !read(s, now).returned}
-              title="Show or hide the desktop companion"
-              onClick={() => send({ type: 'visibility' })}
-            >
-              <i />
-              Desktop pet
-            </button>
-            <button
-              className="labToggle"
-              disabled={locked}
-              title={locked ? 'End the session to switch modes' : ''}
-              onClick={() => mode(test ? 0 : 10)}
-            >
-              <Icon name={test ? 'clock' : 'test'} />
-              {test ? (data.library.tab === 'routines' ? 'Back to routines' : 'Normal timer') : 'Test mode'}
-            </button>
-          </footer>
+          {!inGarden && (
+            <footer>
+              <button
+                className="switch"
+                role="switch"
+                aria-checked={s.visible && (!time.returned || tripAge(data.garden.trip, now) < desktopMs)}
+                title="Show or hide the desktop companion"
+                onClick={() => send({ type: 'visibility' })}
+              >
+                <i />
+                Desktop pet
+              </button>
+              <button
+                className="labToggle"
+                disabled={locked}
+                title={locked ? 'End the session to switch modes' : ''}
+                onClick={() => mode(test ? 0 : 10)}
+              >
+                <Icon name={test ? 'clock' : 'test'} />
+                {test
+                  ? data.library.tab === 'routines'
+                    ? 'Back to routines'
+                    : 'Normal timer'
+                  : 'Test mode'}
+              </button>
+            </footer>
+          )}
         </>
       )}
     </main>
