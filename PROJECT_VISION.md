@@ -20,7 +20,9 @@ Milestone 1.5 establishes the connection visually. Pikachu leaves the sleeping S
 
 ## Art direction
 
-Use the supplied [Pikachu portrait](art/pikachu-reference.webp) for the first companion’s yellow silhouette, tipped ears, bright cheeks, cheerful expression and lightning tail. The [Snorlax clearing](art/garden-reference.webp) guides the future garden’s palette, scale, dappled grass, flowers, trees and quiet atmosphere. Both originals are preserved in their supplied WebP format.
+Use the supplied [Pikachu portrait](art/pikachu-reference.webp) for the first companion’s yellow silhouette, tipped ears, bright cheeks, cheerful expression and lightning tail. Use the [running reference](art/running-reference.png) for the low side profile, swept ears and rounded haunches. Frame 9 of the [run](art/running-preview.gif) shows this pose as Pikachu lands on a forepaw. The walk and hop share the same profile.
+
+The [Snorlax clearing](art/garden-reference.webp) guides the garden’s palette, scale, dappled grass, flowers, trees and quiet atmosphere.
 
 Aim for the feel of a handheld pixel-art RPG. Pair crisp pixel typography with legible labels, small illustrated scenes, soft cream surfaces, earthy outlines, tactile buttons and pastel greens. Keep the interaction calm. Avoid visual clutter, glass effects, neon gradients and generic dashboard layouts.
 
