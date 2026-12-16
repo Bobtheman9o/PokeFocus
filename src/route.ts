@@ -168,7 +168,7 @@ export function locate(s: Session, monitor: Monitor, now: number): Frame {
   // The garden run-out is part of the timer. Repay its 640 ms on the
   // ground before the first corner. The other three edges need no offset.
   const floorMs = (t.duration * w) / perimeter
-  const exit = s.fromGarden ? Math.min(exitMs, floorMs * 0.75) : 0
+  const exit = s.fromGarden && t.phaseIndex === 0 ? Math.min(exitMs, floorMs * 0.75) : 0
   const along =
     t.elapsed < floorMs ? w * clamp((t.elapsed - exit) / (floorMs - exit)) : t.progress * perimeter
   const edge = along < w ? 0 : along < w + h ? 1 : along < 2 * w + h ? 2 : 3

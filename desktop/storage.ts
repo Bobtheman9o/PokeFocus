@@ -1,0 +1,200 @@
+import { DatabaseSync } from 'node:sqlite'
+import { mkdirSync, readdirSync, unlinkSync } from 'node:fs'
+import { join } from 'node:path'
+import { initial, read, styles, type Session } from '../src/session'
+import { starter, validMinutes, validRoutine, type Library, type Routine } from '../src/routines'
+
+export type Run = { id: string; startedAt: number }
+type Checkpoint = { run: Run; session: Session; now: number; end?: boolean }
+
+export function firstLibrary(monitor: number): Library {
+  return {
+    routines: [structuredClone(starter)],
+    selected: starter.id,
+    tab: 'timer',
+    minutes: 25,
+    style: 'Natural',
+    size: 2,
+    monitor,
+  }
+}
+
+function validate(l: Library) {
+  if (
+    !l ||
+    !Array.isArray(l.routines) ||
+    !l.routines.every(validRoutine) ||
+    new Set(l.routines.map((r) => r.id)).size !== l.routines.length ||
+    (l.routines.length ? !l.routines.some((r) => r.id === l.selected) : l.selected !== null) ||
+    !['timer', 'routines'].includes(l.tab) ||
+    !validMinutes(l.minutes) ||
+    !styles.includes(l.style) ||
+    ![1, 2, 3, 4].includes(l.size) ||
+    !Number.isSafeInteger(l.monitor)
+  )
+    throw Error('Invalid saved preferences or routines')
+}
+
+const schema = [
+  'CREATE TABLE library (id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL)',
+  `CREATE TABLE runs (
+     id TEXT PRIMARY KEY, started_at INTEGER NOT NULL, updated_at INTEGER NOT NULL,
+     plan TEXT NOT NULL, elapsed_ms INTEGER NOT NULL,
+     status TEXT NOT NULL CHECK(status IN ('active','completed','ended'))
+   );
+   CREATE UNIQUE INDEX one_active ON runs(status) WHERE status='active';
+   CREATE TABLE phases (
+     run_id TEXT NOT NULL REFERENCES runs(id), ordinal INTEGER NOT NULL,
+     kind TEXT NOT NULL, name TEXT NOT NULL, planned_ms INTEGER NOT NULL, elapsed_ms INTEGER NOT NULL,
+     status TEXT NOT NULL CHECK(status IN ('completed','ended')), PRIMARY KEY(run_id,ordinal)
+   )`,
+]
+
+// Only the main process owns this connection. The library blob preserves
+// user ordering. An independent plan on each run survives edits and deletion.
+export class Saves {
+  private db: DatabaseSync
+  private dirty = false
+  constructor(
+    private directory: string,
+    monitor: number,
+  ) {
+    mkdirSync(directory, { recursive: true })
+    this.db = new DatabaseSync(join(directory, 'study.sqlite'))
+    try {
+      this.db.exec('PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL; PRAGMA busy_timeout=1000')
+      const row = this.db.prepare('PRAGMA user_version').get()!
+      const v = Number(row.user_version)
+      if (v > schema.length) throw Error('Newer save version')
+      if (v < schema.length) {
+        if (v || this.db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table'").get())
+          this.backup('migration')
+        this.transaction(() => {
+          for (let index = v; index < schema.length; index++) {
+            this.db.exec(schema[index])
+            if (index === 0) this.writeLibrary(firstLibrary(monitor))
+            this.db.exec('PRAGMA user_version=' + (index + 1))
+          }
+          this.load()
+        })
+      }
+    } catch (error) {
+      this.db.close()
+      throw error
+    }
+  }
+  private transaction(work: () => void) {
+    this.db.exec('BEGIN IMMEDIATE')
+    try {
+      work()
+      this.db.exec('COMMIT')
+      this.dirty = true
+    } catch (error) {
+      this.db.exec('ROLLBACK')
+      throw error
+    }
+  }
+  private writeLibrary(l: Library) {
+    validate(l)
+    this.db
+      .prepare('INSERT INTO library VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data')
+      .run(JSON.stringify(l))
+  }
+  load() {
+    const library: Library = JSON.parse(
+      String(this.db.prepare('SELECT data FROM library WHERE id=1').get()?.data),
+    )
+    validate(library)
+    const row = this.db.prepare("SELECT * FROM runs WHERE status='active'").get()
+    if (!row) return { library, pending: null }
+    const plan: { minutes: number; routine: Routine | null; fromGarden: boolean } = JSON.parse(
+      String(row.plan),
+    )
+    if (
+      !validMinutes(plan.minutes) ||
+      (plan.routine !== null && !validRoutine(plan.routine)) ||
+      typeof plan.fromGarden !== 'boolean'
+    )
+      throw Error('Invalid saved plan')
+    const bank = Number(row.elapsed_ms)
+    const session = {
+      ...initial(library.monitor),
+      size: library.size,
+      style: library.style,
+      bank,
+      routine: plan.routine,
+      minutes: plan.minutes,
+      fromGarden: plan.fromGarden,
+    }
+    if (!Number.isSafeInteger(bank) || bank < 0 || read(session, 0).complete)
+      throw Error('Invalid saved progress')
+    return { library, pending: { session, run: { id: String(row.id), startedAt: Number(row.started_at) } } }
+  }
+  save(library?: Library, point?: Checkpoint) {
+    if (point?.session.mode) throw Error('Test sessions cannot be saved')
+    if (!point && !library) return
+    this.transaction(() => {
+      if (library) this.writeLibrary(library)
+      if (point) this.record(point)
+    })
+  }
+  private record({ run, session: s, now, end }: Checkpoint) {
+    const t = read(s, now)
+    const status = t.complete ? 'completed' : end ? 'ended' : 'active'
+    const plan = JSON.stringify({ minutes: s.minutes, routine: s.routine, fromGarden: s.fromGarden })
+    const write = this.db
+      .prepare(`INSERT INTO runs(id,started_at,updated_at,plan,elapsed_ms,status) VALUES(?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET updated_at=excluded.updated_at,elapsed_ms=excluded.elapsed_ms,
+      plan=excluded.plan,status=excluded.status WHERE runs.status='active'`)
+    const result = write.run(
+      run.id,
+      run.startedAt,
+      now,
+      plan,
+      Math.min(t.totalDuration, t.totalElapsed),
+      status,
+    )
+    if (!result.changes) return
+    // Resolve every crossed boundary, including those missed during a late
+    // callback. A finished phase is immutable across resets and restarts.
+    const phases = s.routine?.phases ?? [{ kind: 'Focus', name: 'Timer', minutes: s.minutes }]
+    const insert = this.db.prepare(
+      'INSERT INTO phases VALUES(?,?,?,?,?,?,?) ON CONFLICT(run_id,ordinal) DO NOTHING',
+    )
+    for (let i = 0; i <= t.phaseIndex; i++) {
+      const done = i < t.phaseIndex || t.complete
+      if (!done && !end) break
+      const p = phases[i],
+        ms = p.minutes * 60000
+      insert.run(run.id, i, p.kind, p.name, ms, done ? ms : t.elapsed, done ? 'completed' : 'ended')
+    }
+  }
+  backup(kind: 'migration' | 'save' = 'save') {
+    const folder = join(this.directory, 'backups')
+    mkdirSync(folder, { recursive: true })
+    const file = join(folder, kind + '-' + Date.now() + '-' + crypto.randomUUID() + '.sqlite')
+    this.db.prepare('VACUUM INTO ?').run(file)
+    const check = new DatabaseSync(file, { readOnly: true })
+    try {
+      if (check.prepare('PRAGMA quick_check').get()?.quick_check !== 'ok')
+        throw Error('Backup verification failed')
+    } finally {
+      check.close()
+    }
+    if (kind === 'save') {
+      this.dirty = false
+      const files = readdirSync(folder)
+        .filter((n) => /^save-\d+-[a-f0-9-]+\.sqlite$/.test(n))
+        .sort()
+      for (const old of files.slice(0, -3)) unlinkSync(join(folder, old))
+    }
+    return file
+  }
+  close() {
+    try {
+      if (this.dirty) this.backup()
+    } finally {
+      this.db.close()
+    }
+  }
+}

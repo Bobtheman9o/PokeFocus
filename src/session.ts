@@ -1,6 +1,7 @@
 import { actions, type Pose } from './clips'
+import { demoRoutine, type Library, type Routine } from './routines'
 export { actions, type Pose }
-export const modes = [0, 10, 30, 60] as const
+export const modes = [0, 10, 30, 40, 60] as const
 export const styles = ['Continuous', 'Natural', 'Energetic'] as const
 export type Style = (typeof styles)[number]
 export const exitMs = 640
@@ -14,6 +15,7 @@ export interface Monitor {
   dpi: number
 }
 export interface Session {
+  routine: Routine | null
   style: Style
   fromGarden: boolean
   minutes: number
@@ -30,8 +32,16 @@ export interface Session {
 export interface Snapshot {
   session: Session
   monitors: Monitor[]
+  library: Library
+  recovery: boolean
+  active: boolean
+  error: string | null
 }
 export type Command =
+  | { type: 'tab'; value: Library['tab'] }
+  | { type: 'selectRoutine' | 'deleteRoutine'; value: string }
+  | { type: 'saveRoutine'; value: Routine }
+  | { type: 'recover' | 'discard' }
   | { type: 'style'; value: Style }
   | { type: 'start' | 'pause' | 'reset' | 'end' | 'visibility' | 'minimize' | 'quit' }
   | { type: 'minutes' | 'size' | 'monitor' | 'seek' | 'mode'; value: number }
@@ -39,6 +49,7 @@ export type Command =
 
 export function initial(monitor: number): Session {
   return {
+    routine: null,
     style: 'Natural',
     fromGarden: false,
     minutes: 25,
@@ -55,13 +66,36 @@ export function initial(monitor: number): Session {
 }
 
 export function read(s: Session, now: number) {
-  const duration = (s.mode || s.minutes * 60) * 1000
-  const elapsed = s.bank + (s.since === null ? 0 : Math.max(0, now - s.since))
-  const complete = elapsed >= duration
+  // The bank covers the entire run. Derive the lap from absolute time, even
+  // if the renderer or the main process misses multiple boundaries.
+  const totalElapsed = s.bank + (s.since === null ? 0 : Math.max(0, now - s.since))
+  const phases = s.routine?.phases
+  let phaseIndex = 0,
+    phaseStart = 0,
+    duration = (s.mode || s.minutes * 60) * 1000,
+    totalDuration = 0
+  if (phases) {
+    for (const [index, p] of phases.entries()) {
+      const ms = s.mode === 40 ? 10000 : p.minutes * 60000
+      if (totalElapsed >= totalDuration) {
+        phaseIndex = index
+        phaseStart = totalDuration
+        duration = ms
+      }
+      totalDuration += ms
+    }
+  } else totalDuration = duration
+  const elapsed = totalElapsed - phaseStart
+  const complete = totalElapsed >= totalDuration
   const running = s.since !== null && !complete
-  const leaving = s.fromGarden && elapsed < exitMs
-  const returned = !s.scrubbing && elapsed >= duration + celebrateMs
+  const leaving = s.fromGarden && totalElapsed < exitMs
+  const returned = !s.scrubbing && totalElapsed >= totalDuration + celebrateMs
   return {
+    phaseIndex,
+    phaseStart,
+    totalDuration,
+    totalElapsed,
+    totalRemaining: Math.ceil(Math.max(0, totalDuration - totalElapsed) / 1000),
     duration,
     elapsed,
     complete,
@@ -89,10 +123,13 @@ export function update(s: Session, c: Command, now: number, monitors: Monitor[])
             visible: true,
           }
     case 'pause':
-      return t.running ? { ...s, bank: t.elapsed, since: null } : s
+      return t.running ? { ...s, bank: t.totalElapsed, since: null } : s
     case 'end':
       return { ...reset, visible: false }
     case 'reset':
+      if (s.routine && !t.complete && !s.scrubbing && (s.since !== null || s.bank)) {
+        return { ...reset, bank: t.phaseStart, visible: s.visible && (t.phaseIndex > 0 || !s.fromGarden) }
+      }
       return { ...reset, visible: s.visible && !s.fromGarden && !t.returned && !s.scrubbing }
     case 'visibility':
       return t.returned ? { ...reset, visible: true } : { ...s, visible: !s.visible }
@@ -106,7 +143,7 @@ export function update(s: Session, c: Command, now: number, monitors: Monitor[])
       return monitors.some((m) => m.id === c.value) ? { ...s, monitor: c.value } : s
     case 'mode':
       return !t.running && modes.includes(c.value as Mode)
-        ? { ...reset, mode: c.value as Mode, visible: false }
+        ? { ...reset, mode: c.value as Mode, routine: c.value === 40 ? demoRoutine : null, visible: false }
         : s
     case 'minutes':
       return !s.mode &&
@@ -121,7 +158,7 @@ export function update(s: Session, c: Command, now: number, monitors: Monitor[])
       return s.mode && Number.isFinite(c.value)
         ? {
             ...reset,
-            bank: t.duration * Math.max(0, Math.min(1, c.value)),
+            bank: t.totalDuration * Math.max(0, Math.min(1, c.value)),
             scrubbing: true,
             visible: true,
             previewSince: now,
@@ -133,7 +170,7 @@ export function update(s: Session, c: Command, now: number, monitors: Monitor[])
             ...reset,
             preview: c.value,
             previewSince: now,
-            bank: Math.min(t.elapsed, t.duration),
+            bank: Math.min(t.totalElapsed, t.totalDuration),
             since: null,
             scrubbing: true,
             visible: true,

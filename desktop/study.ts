@@ -1,0 +1,140 @@
+import { randomUUID } from 'node:crypto'
+import {
+  initial,
+  read,
+  update,
+  type Command,
+  type Monitor,
+  type Session,
+  type Snapshot,
+} from '../src/session'
+import { copyRoutine, validRoutine, type Library } from '../src/routines'
+import { Saves, type Run } from './storage'
+
+function idle(l: Library): Session {
+  const { minutes, size, monitor, style } = l
+  const routine = l.tab === 'routines' ? (l.routines.find((r) => r.id === l.selected) ?? null) : null
+  return { ...initial(monitor), minutes, size, style, routine }
+}
+
+function edit(l: Library, c: Command): Library {
+  const list = l.routines
+  switch (c.type) {
+    case 'tab':
+      if (c.value === 'timer' || c.value === 'routines') return { ...l, tab: c.value }
+      break
+    case 'selectRoutine':
+      if (list.some((r) => r.id === c.value)) return { ...l, selected: c.value }
+      break
+    case 'saveRoutine': {
+      if (!validRoutine(c.value)) break
+      const r = copyRoutine(c.value)
+      const routines = list.some((v) => v.id === r.id)
+        ? list.map((v) => (v.id === r.id ? r : v))
+        : [...list, r]
+      return { ...l, routines, tab: 'routines', selected: r.id }
+    }
+    case 'deleteRoutine': {
+      if (c.value !== l.selected) break
+      const routines = list.filter((r) => r.id !== c.value)
+      return { ...l, routines, selected: routines[0]?.id ?? null }
+    }
+  }
+  return l
+}
+
+export class Study {
+  session: Session
+  library: Library
+  private run: Run | null
+  recovery: boolean
+  error: string | null = null
+  constructor(private saves: Saves) {
+    const { library, pending } = saves.load()
+    this.library = library
+    this.session = pending?.session ?? idle(library)
+    this.run = pending?.run ?? null
+    this.recovery = !!pending
+  }
+  snapshot(monitors: Monitor[]): Snapshot {
+    return {
+      session: this.session,
+      monitors,
+      library: this.library,
+      active: !!this.run,
+      recovery: this.recovery,
+      error: this.error,
+    }
+  }
+  // Display fallback is temporary. Only an explicit user selection writes
+  // a new preferred monitor.
+  display(monitors: Monitor[], primary: number) {
+    const desired = this.session.mode ? this.session.monitor : this.library.monitor
+    const monitor = monitors.some((m) => m.id === desired) ? desired : primary
+    this.session = { ...this.session, monitor }
+  }
+  checkpoint(now: number) {
+    if (!this.run || this.recovery) return
+    this.saves.save(undefined, { run: this.run, session: this.session, now })
+    if (read(this.session, now).complete) this.run = null
+  }
+  dispatch(c: Command, now: number, monitors: Monitor[]) {
+    if (!c || typeof c !== 'object') return
+    const s = this.session,
+      l = this.library,
+      t = read(s, now)
+    if (this.recovery) {
+      if (!this.run || (c.type !== 'recover' && c.type !== 'discard')) return
+      if (c.type === 'discard') {
+        this.saves.save(undefined, { run: this.run, session: s, now, end: true })
+        this.run = null
+        this.session = { ...idle(l), monitor: s.monitor }
+      } else {
+        const resumed = update(s, { type: 'start' }, now, monitors)
+        this.saves.save(undefined, { run: this.run, session: resumed, now })
+        this.session = resumed
+      }
+      this.recovery = false
+      return
+    }
+    if (t.complete && this.run) this.checkpoint(now)
+    if (c.type === 'mode' && this.run) return
+    const next = update(s, c, now, monitors)
+    if (s.mode || next.mode) {
+      this.session = next.mode ? next : idle(l)
+      return
+    }
+    if (!this.run) {
+      const changed = edit(l, c)
+      if (changed !== l) {
+        this.saves.save(changed)
+        this.library = changed
+        this.session = { ...idle(changed), monitor: s.monitor, visible: s.visible && !t.complete }
+        return
+      }
+    }
+    if (next === s) return
+    if (c.type === 'minutes' && (this.run || l.tab !== 'timer')) return
+    if (c.type === 'style' && this.run) return
+    if (c.type === 'start' && l.tab === 'routines' && !s.routine) return
+    const library =
+      c.type === 'monitor' || c.type === 'minutes' || c.type === 'size' || c.type === 'style'
+        ? { ...l, [c.type]: next[c.type] }
+        : l
+    const ending = c.type === 'end' || (c.type === 'reset' && !s.routine)
+    const run = c.type === 'start' && !this.run ? { id: randomUUID(), startedAt: now } : this.run
+    const session =
+      c.type === 'start' && !this.run && next.routine
+        ? { ...next, routine: copyRoutine(next.routine) }
+        : next
+    // Publish only committed state. Ending a run retains the last position,
+    // even though the panel has already calculated its reset state.
+    this.saves.save(
+      library === l ? undefined : library,
+      run ? { run, now, session: ending ? s : session, end: ending } : undefined,
+    )
+    this.session = session
+    this.library = library
+    this.run = ending ? null : run
+  }
+}

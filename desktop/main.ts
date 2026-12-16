@@ -1,18 +1,15 @@
-import { app, BrowserWindow, ipcMain, screen, session, type Display } from 'electron'
+import { app, dialog, BrowserWindow, ipcMain, screen, session, type Display } from 'electron'
 import { join } from 'node:path'
 import { mkdirSync } from 'node:fs'
-import { initial, update, read, celebrateMs, exitMs, type Command, type Session } from '../src/session'
+import { read, celebrateMs, exitMs, type Command } from '../src/session'
+import { Study } from './study'
+import { Saves } from './storage'
 
 const home = join(__dirname, '..')
-const profile = join(home, '.local', 'profile')
-mkdirSync(profile, { recursive: true })
-app.setPath('userData', profile)
-app.setAppUserModelId('Pokefocus.Companion')
-app.setName('PokéFocus')
-
 let panel: BrowserWindow
 let overlay: BrowserWindow
-let state: Session
+let study: Study
+let saves: Saves
 let ready = false
 let handoff: ReturnType<typeof setTimeout> | undefined
 const displays = () =>
@@ -24,17 +21,43 @@ const displays = () =>
     dpi: d.scaleFactor,
   }))
 
+export function snapshot() {
+  return study.snapshot(displays())
+}
+
+function persist(work: () => void) {
+  try {
+    work()
+    study.error = null
+  } catch (error) {
+    console.error(error)
+    study.error =
+      'Could not save. Check free space and folder access, then try again. Your previous save is intact.'
+  }
+}
+
 function sync() {
-  const snapshot = { session: state, monitors: displays() }
+  const view = snapshot()
+  const state = view.session
   for (const window of [panel, overlay]) {
-    if (!window.isDestroyed()) window.webContents.send('snapshot', snapshot)
+    if (!window.isDestroyed()) window.webContents.send('snapshot', view)
   }
   clearTimeout(handoff)
   const now = Date.now()
   const t = read(state, now)
   if (state.since !== null && !t.returned) {
-    const wait = t.leaving ? exitMs - t.elapsed : t.duration + celebrateMs - t.elapsed
-    handoff = setTimeout(sync, Math.ceil(wait))
+    const wait = t.leaving
+      ? exitMs - t.elapsed
+      : t.complete
+        ? t.duration + celebrateMs - t.elapsed
+        : t.duration - t.elapsed
+    handoff = setTimeout(
+      () => {
+        persist(() => study.checkpoint(Date.now()))
+        sync()
+      },
+      Math.max(1, Math.ceil(wait)),
+    )
   }
   if (!state.visible || t.leaving || t.returned) overlay.hide()
   else if (ready) {
@@ -45,7 +68,11 @@ function sync() {
 
 function layoutPanel() {
   const area = screen.getDisplayMatching(panel.getBounds()).workArea
-  const height = Math.min(state.mode ? 870 : 708, area.height - 12)
+  const { session, library } = study
+  const height = Math.min(
+    session.mode === 40 ? 898 : session.mode ? 870 : library.tab === 'routines' ? 864 : 758,
+    area.height - 12,
+  )
   const width = Math.min(436, area.width)
   const { x, y } = panel.getBounds()
   panel.setBounds({
@@ -56,8 +83,9 @@ function layoutPanel() {
   })
 }
 function layout() {
-  const display = screen.getAllDisplays().find((d) => d.id === state.monitor) || screen.getPrimaryDisplay()
-  state = { ...state, monitor: display.id }
+  study.display(displays(), screen.getPrimaryDisplay().id)
+  const display =
+    screen.getAllDisplays().find((d) => d.id === study.session.monitor) || screen.getPrimaryDisplay()
   overlay.setBounds(display.workArea)
   layoutPanel()
   sync()
@@ -65,15 +93,54 @@ function layout() {
 export function dispatch(c: Command) {
   if (c?.type === 'minimize') return panel.minimize()
   if (c?.type === 'quit') return app.quit()
-  const old = state
-  state = update(state, c, Date.now(), displays())
-  if (old.monitor !== state.monitor || !!old.mode !== !!state.mode) layout()
+  const old = study.session,
+    tab = study.library.tab
+  persist(() => study.dispatch(c, Date.now(), displays()))
+  if (old.mode !== study.session.mode || tab !== study.library.tab || old.monitor !== study.session.monitor)
+    layout()
   else sync()
 }
 
-function setup() {
+function setup(root: string) {
   const display = screen.getPrimaryDisplay()
-  state = initial(display.id)
+  try {
+    saves = new Saves(join(root, 'data'), display.id)
+    study = new Study(saves)
+    study.display(displays(), display.id)
+  } catch (e) {
+    console.error(e)
+    dialog.showErrorBox(
+      'PokéFocus could not open your saves',
+      'Check folder access and free space. Existing data was not reset. See README.md for backup recovery.',
+    )
+    app.quit()
+    return
+  }
+  const autosave = setInterval(() => {
+    if (study.session.since === null || study.session.mode) return
+    const before = study.error
+    const active = snapshot().active
+    if (!active) return
+    persist(() => study.checkpoint(Date.now()))
+    if (study.error !== before || !snapshot().active) sync()
+  }, 5000)
+  app.once('will-quit', () => {
+    clearTimeout(handoff)
+    clearInterval(autosave)
+    try {
+      try {
+        study.checkpoint(Date.now())
+      } finally {
+        saves.close()
+      }
+    } catch (e) {
+      console.error(e)
+      dialog.showErrorBox(
+        'PokéFocus save warning',
+        'Could not finish saving or backing up. Reopen to check the last saved position. See README.md for recovery.',
+      )
+    }
+  })
   const webPreferences = {
     preload: join(__dirname, 'preload.cjs'),
     contextIsolation: true,
@@ -86,7 +153,7 @@ function setup() {
     title: 'PokéFocus',
     icon: join(home, 'art', 'icon.png'),
     width: 436,
-    height: Math.min(708, display.workArea.height - 12),
+    height: Math.min(758, display.workArea.height - 12),
     show: false,
     resizable: false,
     maximizable: false,
@@ -145,12 +212,19 @@ function setup() {
   void overlay.loadFile(file, { hash: 'overlay' })
   void panel.loadFile(file)
 }
-if (!app.requestSingleInstanceLock()) app.quit()
-else {
-  app.on('second-instance', () => {
-    if (!panel || panel.isDestroyed()) return
-    if (panel.isMinimized()) panel.restore()
-    panel.focus()
-  })
-  app.whenReady().then(setup)
+export function launch(root: string) {
+  const profile = join(root, 'profile')
+  mkdirSync(profile, { recursive: true })
+  app.setPath('userData', profile)
+  app.setAppUserModelId('Pokefocus.Companion')
+  app.setName('PokéFocus')
+  if (!app.requestSingleInstanceLock()) app.quit()
+  else {
+    app.on('second-instance', () => {
+      if (!panel || panel.isDestroyed()) return
+      if (panel.isMinimized()) panel.restore()
+      panel.focus()
+    })
+    app.whenReady().then(() => setup(root))
+  }
 }

@@ -5,7 +5,7 @@
   "private": true,
   "main": "build/main.cjs",
   "scripts": {
-    "build": "tsc --noEmit && vite build && esbuild desktop/main.ts desktop/preload.ts --bundle --platform=node --format=cjs --external:electron --outdir=build --out-extension:.js=.cjs",
+    "build": "tsc --noEmit && vite build && esbuild main=desktop/start.ts desktop/preload.ts --bundle --platform=node --format=cjs --external:electron --outdir=build --out-extension:.js=.cjs",
     "start": "npm run build && electron .",
     "test": "tsx --test tests/*.test.ts",
     "sheet": "tsx tools/sheet.ts",

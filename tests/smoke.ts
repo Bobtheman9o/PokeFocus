@@ -1,11 +1,17 @@
 // Standalone integration runner. It samples our own Chromium surfaces only.
 // This entry point and its diagnostics are never included in the launcher.
-import { dispatch } from '../desktop/main'
+import { dispatch, launch, snapshot } from '../desktop/main'
 import { app, BrowserWindow, screen } from 'electron'
 import { strict as assert } from 'node:assert'
 import { setTimeout as wait } from 'node:timers/promises'
-import { writeFileSync } from 'node:fs'
+import { writeFileSync, mkdtempSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { read } from '../src/session'
+import { geometry } from '../src/route'
+
+const local = join(__dirname, '..', '.local')
+mkdirSync(local, { recursive: true })
+launch(mkdtempSync(join(local, 'smoke-')))
 
 async function smoke() {
   await app.whenReady()
@@ -39,6 +45,10 @@ async function smoke() {
     writeFileSync(join(__dirname, '..', '.local', file + '.png'), pic.toPNG())
   }
   await savePanel('panel')
+  dispatch({ type: 'tab', value: 'routines' })
+  await wait(230)
+  await savePanel('routines')
+  dispatch({ type: 'tab', value: 'timer' })
   dispatch({ type: 'mode', value: 10 })
   await wait(400)
   await savePanel('test-mode')
@@ -111,6 +121,55 @@ async function smoke() {
   dispatch({ type: 'reset' })
   assert(!overlay.isVisible())
   console.log('Minimized lap, alpha, four edges, end and reset passed.')
+  dispatch({ type: 'mode', value: 40 })
+  await wait(300)
+  await savePanel('routine-test')
+  dispatch({ type: 'start' })
+  const began = snapshot().session.since!
+  const until = async (ms: number) => wait(Math.max(0, began + ms - Date.now()))
+  await until(230)
+  assert(!overlay.isVisible())
+  dispatch({ type: 'minimize' })
+  let hides = 0
+  overlay.on('hide', () => hides++)
+  const view = snapshot()
+  const monitor = view.monitors.find((m) => m.id === view.session.monitor)!
+  const { w, h, perimeter, scale } = geometry(monitor, view.session.size)
+  const midpoints = [w / 2, w + h / 2, w + h + w / 2, perimeter - h / 2]
+  for (let lap = 0; lap < 4; lap++) {
+    for (const [edge, distance] of midpoints.entries()) {
+      await until(lap * 10000 + Math.max(900, (10000 * distance) / perimeter))
+      const t = read(snapshot().session, Date.now())
+      assert.equal(t.phaseIndex, lap)
+      assert(t.running && !t.leaving && panel.isMinimized() && overlay.isVisible() && !overlay.isFocused())
+      const image = await overlay.capturePage()
+      const width = image.getSize().width
+      const rgba = image.toBitmap()
+      let n = 0,
+        x = 0,
+        y = 0
+      for (let j = 3; j < rgba.length; j += 4)
+        if (rgba[j]) {
+          n++
+          x += (j >> 2) % width
+          y += Math.floor((j >> 2) / width)
+        }
+      assert(n > 100)
+      const inset = [Math.abs(y / n - h), Math.abs(x / n - w), y / n, x / n][edge]
+      assert(inset <= 48 * scale, 'Expected the pet on edge ' + edge)
+    }
+    console.log('Routine lap', lap + 1, 'all four edges passed')
+  }
+  await until(40400)
+  assert(overlay.isVisible() && read(snapshot().session, Date.now()).complete)
+  assert.equal(hides, 0)
+  await until(42800)
+  assert(!overlay.isVisible())
+  assert.equal(hides, 1)
+  panel.restore()
+  await wait(450)
+  await savePanel('routine-complete')
+  console.log('One final garden return passed')
 }
 smoke()
   .then(() => app.quit())

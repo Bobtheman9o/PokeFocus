@@ -33,10 +33,15 @@
 
 - [ ] Collect owner feedback on the walk cadence, grip transitions and how often the quiet gestures occur. Fast test laps cap the animation rate for readability, so foot contact can slide at high speeds.
 
-## 2 · Routines and local saves
+## 2 · Routines and local saves — implemented
 
-- [ ] Add reusable preparation, focus, review and break phases with custom names, durations and ordering. One phase equals one lap.
-- [ ] Introduce SQLite, migrations and local backups for preferences, routines, sessions and progression.
+- [x] [Reusable routines](art/routines.png) with custom phase names, types, durations and order. The editable Study Session runs for 3, 17, 5 and 5 minutes. Single timers remain available.
+- [x] Each phase gets one lap, with the initial exit inside the first phase and [one celebration and return](art/routine-complete.png) after the last. Reset preserves earlier laps.
+- [x] Local SQLite preferences, ordered routines, run snapshots and completed or ended phase records. Added schema migrations, verified rolling backups and paused recovery with Resume or Discard.
+- [x] Isolated 40-second Routine test. Checked all four edges on each of four live laps while minimized, one final hide, and click-through on the Windows desktop. Checked a custom routine across a clean quit, restart, automatic phase change, reset, forced test-process interruption and discard.
+- [x] Simulated the full 30-minute schedule and delayed callbacks. Tested transaction failure, migration and restoration on disposable data. Checked the editor in a reduced 436 × 548 window. Physical multi-monitor checks and longer soak tests remain open under milestone 1.
+
+Future growth and rewards can use the stable run and phase IDs. This milestone records outcomes without awarding items or storing progression.
 
 ## 3 · Garden and rewards
 

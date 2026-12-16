@@ -1,0 +1,293 @@
+.modeTabs {
+  margin-bottom: 12px;
+}
+.labModes {
+  margin: 4px 0;
+}
+.labModes button:last-child {
+  flex: 1.65;
+}
+.modeTabs button[aria-pressed='true']:disabled,
+.labModes button[aria-pressed='true']:disabled {
+  opacity: 1;
+}
+[data-kind='Preparation'] {
+  --phase: #a6e2d5;
+}
+[data-kind='Focus'] {
+  --phase: #b6e698;
+}
+[data-kind='Review'] {
+  --phase: #ffd782;
+}
+[data-kind='Break'] {
+  --phase: #f7b696;
+}
+.phaseLine {
+  margin: 10px 0 0;
+  padding-left: 10px;
+  border-left: 7px solid var(--phase);
+}
+.phaseLine > div,
+.editorHelp,
+.phaseTop,
+.phaseFields,
+.phaseStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.phaseLine strong,
+.phaseLine span:first-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phaseLine strong,
+.empty strong,
+.recovery h2,
+.editorHelp strong {
+  font:
+    400 29px/1 'Jersey 10',
+    Nunito,
+    sans-serif;
+}
+.phaseLine > div > span:last-child {
+  flex-shrink: 0;
+}
+.phaseLine > div:last-child {
+  color: #785232;
+  font-size: 15px;
+}
+.phaseLine > div:first-child span {
+  background: var(--phase);
+  border: 2px solid;
+  border-radius: 4px;
+  padding: 0 7px;
+  font-size: 14px;
+}
+.phaseLine + .timer {
+  height: 71px;
+}
+.routineActions,
+.phaseStrip {
+  margin: 2px 0 6px;
+}
+.routineActions button {
+  font-size: 22px;
+  height: 35px;
+}
+.routineActions button:nth-child(3) {
+  flex: 1.35;
+}
+.phaseStrip {
+  height: 35px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.phaseStrip span {
+  background: var(--phase);
+  border: 2px solid;
+  border-radius: 4px;
+  padding: 3px 6px;
+  flex: 1;
+  text-align: center;
+}
+.confirmDelete {
+  min-height: 88px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  padding-top: 5px;
+}
+.confirmDelete .group {
+  margin: 8px 0;
+}
+.empty,
+.recovery {
+  text-align: center;
+}
+.empty {
+  margin: 18px 0;
+}
+.empty p {
+  margin: 8px 0 15px;
+}
+.empty button {
+  width: 100%;
+}
+.recovery h2 {
+  margin: 30px 0 5px;
+  font-size: 40px;
+}
+.recovery h3 {
+  margin: 22px 0 12px;
+  overflow-wrap: anywhere;
+}
+.recovery p {
+  margin: 4px auto 26px;
+  color: #745032;
+  max-width: 330px;
+}
+.recovery .controls {
+  margin-bottom: 20px;
+}
+.recovery .phaseLine {
+  text-align: left;
+}
+.saveError {
+  background: #ffc9a9;
+  margin: 0 12px 10px;
+  padding: 10px;
+  border: 2px solid;
+  position: sticky;
+  top: 6px;
+  z-index: 5;
+}
+.editor input {
+  background: #fffcef;
+  border: 2px solid var(--outline);
+  border-radius: 4px;
+  box-shadow: inset 0 2px #f4e3bf;
+  cursor: text;
+  height: 38px;
+  min-width: 0;
+  padding: 2px 8px;
+  font: inherit;
+}
+.editor {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 72px);
+  min-height: 410px;
+}
+.editor form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.editor .viewTitle {
+  margin: 5px 0 12px;
+}
+.nameLabel {
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.nameLabel input,
+.phaseName,
+.phaseTop select {
+  flex: 1;
+}
+.phaseList {
+  display: grid;
+  gap: 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 2px 0;
+}
+.phaseEdit {
+  padding: 9px 10px;
+  background: #ffedc5;
+  border: 2px solid #dcb271;
+  border-radius: 5px;
+}
+.phaseTop {
+  margin-bottom: 7px;
+}
+.phaseTop button {
+  font:
+    800 21px Nunito,
+    sans-serif;
+  width: 36px;
+  height: 34px;
+  padding: 0 2px 3px;
+}
+.phaseTop button:last-child,
+.confirmDelete button.end {
+  --fill: #ffbfa2;
+  --shade: #ec9878;
+}
+.phaseFields label {
+  gap: 6px;
+}
+.phaseFields label input {
+  width: 58px;
+  text-align: center;
+}
+.lapNumber {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  background: var(--phase);
+  border: 2px solid;
+  border-radius: 4px;
+}
+.addPhase {
+  flex-shrink: 0;
+  width: 100%;
+  margin: 10px 0 6px;
+  --fill: #fffcef;
+  --shade: #f0d7a5;
+}
+.editorFoot {
+  padding: 12px 0 15px;
+  background: var(--butter);
+  border-top: 2px dashed #cb9a5d;
+}
+.editorHelp {
+  margin-bottom: 12px;
+}
+.editorHelp span {
+  font-size: 15px;
+}
+.editorHelp strong {
+  font-size: 25px;
+}
+@media (max-height: 850px) {
+  main:has(.phaseLine) .row {
+    height: 46px;
+  }
+  main:has(.phaseLine) .divider {
+    margin: 13px 0 5px;
+  }
+  main:has(.phaseLine) .track {
+    margin-bottom: 17px;
+  }
+}
+@media (max-height: 780px) {
+  main:has(.phaseLine) .scene > canvas:first-child {
+    height: 112px;
+  }
+  main:has(.phaseLine) .timer {
+    height: 62px;
+  }
+  main:has(.phaseLine) .row {
+    height: 44px;
+  }
+  main:has(.phaseLine) header {
+    height: 49px;
+  }
+}
+
+main:has(.lab):has(.phaseLine) .row {
+  height: 46px;
+}
+main:has(.lab):has(.phaseLine) footer {
+  margin-top: 5px;
+}
+main:has(.lab):has(.phaseLine) .divider {
+  margin: 14px 0 6px;
+}
+
+.phaseStrip span {
+  white-space: nowrap;
+  opacity: 0.72;
+}
+.phaseStrip [aria-current] {
+  opacity: 1;
+  box-shadow: inset 0 -3px #55332055;
+}
+.editorFoot {
+  margin-top: 8px;
+}

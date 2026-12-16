@@ -4,11 +4,14 @@ import { actions, read, styles, type Style, type Pose, type Snapshot } from './s
 import { cell, locate } from './route'
 import { frameKey, paint } from './pikachu'
 import { Garden } from './Garden'
+import { clock, type Routine } from './routines'
+import { Editor, PhaseLine, Recovery, RoutinePicker } from './RoutineViews'
 import { Viewer } from './Viewer'
 import '@fontsource/jersey-10/latin-400.css'
 import '@fontsource/press-start-2p/latin-400.css'
 import '@fontsource/nunito/latin-800.css'
 import './panel.css'
+import './routines.css'
 
 const desktop = location.hash === '#overlay'
 const { send, watch } = window.companion
@@ -153,11 +156,11 @@ function Duration({ value, disabled }: { value: number; disabled: boolean }) {
     </div>
   )
 }
-const two = (n: number) => String(n).padStart(2, '0')
 function Panel() {
   const [data, setData] = useState<Snapshot>()
   const [now, setNow] = useState(Date.now)
   const [debug, toggle] = useState(false)
+  const [draft, edit] = useState<Routine | null>(null)
   const [viewer, show] = useState(false)
   useEffect(() => {
     const off = watch((data) => {
@@ -174,10 +177,19 @@ function Panel() {
   }, [ticking])
   if (!data) return null
   const { session: s, monitors } = data
-  const { running, complete, remaining, progress } = read(s, now)
+  const time = read(s, now)
+  const { running, complete, remaining, progress } = time
   const paused = !running && !complete && s.bank > 0
   const test = !!s.mode
-  const label = running ? 'Pause' : paused ? 'Resume' : 'Start'
+  const routines = !test && data.library.tab === 'routines'
+  const locked = running || (!test && data.active)
+  const label = running
+    ? 'Pause'
+    : complete && s.routine
+      ? 'Run again'
+      : paused && (!s.routine || time.elapsed > 0)
+        ? 'Resume'
+        : 'Start'
   const mode = (value: number) => send({ type: 'mode', value })
   return (
     <main>
@@ -191,68 +203,92 @@ function Panel() {
           <Icon name="close" />
         </button>
       </header>
-      {viewer ? (
+      {data.error && (
+        <div className="saveError" role="alert">
+          {data.error}
+        </div>
+      )}
+      {data.recovery ? (
+        <Recovery data={data} />
+      ) : draft ? (
+        <Editor data={data} draft={draft} close={() => edit(null)} />
+      ) : viewer ? (
         <Viewer data={data} close={() => show(false)} />
       ) : (
         <>
           <section>
+            {!test && (
+              <div className="group modeTabs">
+                <button
+                  disabled={locked}
+                  aria-pressed={!routines}
+                  onClick={() => send({ type: 'tab', value: 'timer' })}
+                >
+                  Timer
+                </button>
+                <button
+                  disabled={locked}
+                  aria-pressed={routines}
+                  onClick={() => send({ type: 'tab', value: 'routines' })}
+                >
+                  Routines
+                </button>
+              </div>
+            )}
             <Garden session={s} />
-            <div className="timer">
-              <Icon name="star" />
-              <time>
-                {two(Math.floor(remaining / 60))}:{two(remaining % 60)}
-              </time>
-              <Icon name="star" />
-            </div>
-            <div
-              className="track"
-              role="progressbar"
-              aria-label="Session progress"
-              aria-valuenow={Math.round(progress * 100)}
-            >
-              <div style={{ width: progress * 100 + '%' }} />
-              <span style={{ left: progress * 100 + '%' }}>
-                <Ball />
-              </span>
-            </div>
-            <div className="controls">
-              <button className="primary" onClick={() => send({ type: running ? 'pause' : 'start' })}>
-                <Icon name={running ? 'pause' : 'play'} />
-                {label}
-              </button>
-              <button onClick={() => send({ type: 'reset' })}>
-                <Icon name="reset" />
-                Reset
-              </button>
-              <button
-                className="end"
-                title="End session and hide Pikachu"
-                onClick={() => send({ type: 'end' })}
-              >
-                <Icon name="end" />
-                End
-              </button>
-            </div>
-            <div className="divider" />
+            {s.routine && <PhaseLine routine={s.routine} time={time} />}
+            {(!routines || s.routine) && (
+              <>
+                <div className="timer">
+                  <Icon name="star" />
+                  <time>{clock(remaining)}</time>
+                  <Icon name="star" />
+                </div>
+                <div
+                  className="track"
+                  role="progressbar"
+                  aria-label="Lap progress"
+                  aria-valuenow={Math.round(progress * 100)}
+                >
+                  <div style={{ width: progress * 100 + '%' }} />
+                  <span style={{ left: progress * 100 + '%' }}>
+                    <Ball />
+                  </span>
+                </div>
+                <div className="controls">
+                  <button
+                    className="primary"
+                    onClick={(e) => {
+                      if (e.detail < 2) send({ type: running ? 'pause' : 'start' })
+                    }}
+                  >
+                    <Icon name={running ? 'pause' : 'play'} />
+                    {label}
+                  </button>
+                  <button onClick={() => send({ type: 'reset' })}>
+                    <Icon name="reset" />
+                    Reset
+                  </button>
+                  <button
+                    className="end"
+                    title="End session and hide Pikachu"
+                    onClick={() => send({ type: 'end' })}
+                  >
+                    <Icon name="end" />
+                    End
+                  </button>
+                </div>
+                <div className="divider" />
+              </>
+            )}
             {test ? (
               <div className="lab">
-                <div className="row">
-                  <label>
-                    <Icon name="clock" />
-                    Test lap
-                  </label>
-                  <div className="group">
-                    {[10, 30, 60].map((n) => (
-                      <button
-                        key={n}
-                        aria-pressed={s.mode === n}
-                        disabled={running}
-                        onClick={() => mode(n)}
-                      >
-                        {n}s
-                      </button>
-                    ))}
-                  </div>
+                <div className="group labModes" aria-label="Test lap">
+                  {[10, 30, 60, 40].map((n) => (
+                    <button key={n} aria-pressed={s.mode === n} disabled={running} onClick={() => mode(n)}>
+                      {n === 40 ? 'Routine test' : n + 's'}
+                    </button>
+                  ))}
                 </div>
                 <div className="row">
                   <label htmlFor="seek">Position</label>
@@ -261,7 +297,7 @@ function Panel() {
                     type="range"
                     min="0"
                     max="1000"
-                    value={Math.round(progress * 1000)}
+                    value={Math.min(1000, Math.round((time.totalElapsed / time.totalDuration) * 1000))}
                     onChange={(e) => send({ type: 'seek', value: +e.target.value / 1000 })}
                   />
                 </div>
@@ -292,6 +328,8 @@ function Panel() {
                   )}
                 </div>
               </div>
+            ) : routines ? (
+              <RoutinePicker data={data} phaseIndex={time.phaseIndex} open={edit} />
             ) : (
               <div className="row">
                 <label>
@@ -308,7 +346,7 @@ function Panel() {
               </label>
               <select
                 id="style"
-                disabled={running || paused}
+                disabled={locked || paused}
                 value={s.style}
                 onChange={(e) => send({ type: 'style', value: e.target.value as Style })}
               >
@@ -365,12 +403,12 @@ function Panel() {
             </button>
             <button
               className="labToggle"
-              disabled={running || (!test && paused)}
-              title={running || (!test && paused) ? 'Reset or end the session to switch modes' : ''}
+              disabled={locked}
+              title={locked ? 'End the session to switch modes' : ''}
               onClick={() => mode(test ? 0 : 10)}
             >
               <Icon name={test ? 'clock' : 'test'} />
-              {test ? 'Normal timer' : 'Test mode'}
+              {test ? (data.library.tab === 'routines' ? 'Back to routines' : 'Normal timer') : 'Test mode'}
             </button>
           </footer>
         </>

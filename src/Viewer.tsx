@@ -47,6 +47,7 @@ function Pacing({
   const s = {
     ...data.session,
     mode: 0 as const,
+    routine: null,
     minutes,
     style,
     since: 0,

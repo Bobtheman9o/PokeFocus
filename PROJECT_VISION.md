@@ -4,7 +4,7 @@ PokéFocus is a cozy Windows 11 study companion. The reward for concentrating is
 
 ## Two connected places
 
-Milestone 1.5 establishes the connection visually. Pikachu leaves the sleeping Snorlax in the meadow, completes a desktop lap and returns after celebrating. Users can also invite Pikachu onto the desktop without a timer. The reward and collection features below remain long-term goals.
+Pikachu leaves the sleeping Snorlax in the meadow, completes one desktop lap for each phase and returns after celebrating. Milestone 2 adds saved routines and interrupted-session recovery. Users can also invite Pikachu onto the desktop without a timer. The reward and collection features below remain long-term goals.
 
 **The desktop** gives the user a quiet sense of time. A small animated companion traces the inside of one display’s usable perimeter. It starts at the lower left, runs right, jumps to the wall, climbs, swings across the top, descends the left wall, lands and celebrates. Its route represents elapsed time. The pace varies naturally with short rests, blinks and curious looks. Different companions can have their own ways of travelling. The pet never takes typing focus or intercepts clicks. The user controls its size, screen and visibility.
 
@@ -28,4 +28,4 @@ Aim for the feel of a handheld pixel-art RPG. Pair crisp pixel typography with l
 
 ## Foundation
 
-Keep the experience local, offline and lightweight. Isolate timekeeping, route geometry, character animation, presentation and storage so new phases and creatures can reuse them. Future SQLite saves should hold routines, progress and study history locally. Plan Windows packaging with Electron Builder after the prototype is stable. The [roadmap](ROADMAP.md) distinguishes working features from this longer-term design.
+Keep the experience local, offline and lightweight. Isolate timekeeping, route geometry, character animation, presentation and storage so new phases and creatures can reuse them. SQLite stores preferences, routines, current progress and session outcomes locally. Plan Windows packaging with Electron Builder after the prototype is stable. The [roadmap](ROADMAP.md) distinguishes working features from this longer-term design.
