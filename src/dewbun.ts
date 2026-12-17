@@ -42,8 +42,11 @@ export function dewbun(pose: Pose, i: number, left = false, accent = 0, carry = 
   const stride = run ? [0, 2, 4, 4, 2, 0, -2, -4, -4, -2][i] : beat
   const landing = pose === 'Landing' ? [0, 1, 2, 3, 3, 2, 1, 0][i] : 0
   const dip = landing + (pose === 'Sitting' ? 2 : 0)
-  const lift =
-    happy || air
+  const greet = accent === 3 || accent === 8,
+    held = accent === 6
+  const lift = held
+    ? 4
+    : happy || air || (accent === 8 && !onWall && !hanging)
       ? spring
       : run
         ? [1, 0, 1, 3, 3, 1, 0, 1, 2, 2][i]
@@ -55,7 +58,7 @@ export function dewbun(pose: Pose, i: number, left = false, accent = 0, carry = 
   const rx = 14 + dip + (run ? 1 : 0),
     ry = 13 - dip
   const look = onWall ? 4 : ground ? 4 : pose === 'Looking' ? beat : 0
-  const face = carry ? cx + 1 : cx + look
+  const face = carry ? cx + 1 : cx + (accent === 7 ? beat : accent === 5 ? -2 : look)
   // Cloud tail, alternating contact feet, and back paws.
   const tx = onWall ? 10 : 7,
     ty = cy + 3 + beat
@@ -92,7 +95,14 @@ export function dewbun(pose: Pose, i: number, left = false, accent = 0, carry = 
       y = cy - 10
     const sway = pose === 'Ear twitch' ? beat * 2 : beat > 0 ? 1 : 0
     const ex = ground ? cx - 20 + (d > 0 ? 15 : 0) : x + d * (9 + sway)
-    const ey = Math.max(2, y - (ground && d < 0 ? 6 : 11) + (d === 1 ? -1 : 1) + Math.abs(beat))
+    const ey = Math.max(
+      2,
+      y -
+        (ground && d < 0 ? 6 : 11) +
+        (d === 1 ? -1 : 1) +
+        Math.abs(beat) +
+        (held || accent === 4 || accent === 5 ? 4 + d * beat : 0),
+    )
     const m = Math.round((x + ex) / 2),
       v = Math.round((y + ey) / 2)
     if (ground && d < 0) {
@@ -146,7 +156,7 @@ export function dewbun(pose: Pose, i: number, left = false, accent = 0, carry = 
   if (hanging) {
     for (const d of [-1, 1]) {
       const x = cx + d * 11 + beat,
-        y = pose === 'Traversing' && d * beat < 0 ? 6 : 3
+        y = greet && d === -1 ? 17 + beat : pose === 'Traversing' && d * beat < 0 ? 6 : 3
       stroke(cx + d * 10, cy - 5, x, y, 2, 3)
       oval(x, y, 3, 2, 5)
       box(x - 2, y - 1, 4, 1, 7)
@@ -169,7 +179,11 @@ export function dewbun(pose: Pose, i: number, left = false, accent = 0, carry = 
     box(face + d * 9 - 1, cheek + 2, 2, 1, 16)
     const x = face + d * 5,
       y = cheek
-    if (happy || pose === 'Washing' || pose === 'Yawning') {
+    if (accent === 5) {
+      box(x - 2, y, 5, 1, 1)
+      dot(x + 2 * d, y - 1, 1)
+      dot(x, y + 1, 1)
+    } else if (happy || pose === 'Washing' || pose === 'Yawning' || accent === 4 || accent === 8) {
       box(x - 1, y - 1, 3, 1, 1)
       dot(x - 2, y, 1)
       dot(x + 2, y, 1)
@@ -183,7 +197,7 @@ export function dewbun(pose: Pose, i: number, left = false, accent = 0, carry = 
   }
   box(face - 1, cheek + 1, 3, 1, 17)
   dot(face, cheek + 2, 17)
-  if (happy || pose === 'Yawning') {
+  if (happy || pose === 'Yawning' || held || accent === 7) {
     oval(face, cheek + 4, 2, 2, 17)
     box(face - 1, cheek + 4, 3, 2, 14)
   } else {
@@ -207,15 +221,29 @@ export function dewbun(pose: Pose, i: number, left = false, accent = 0, carry = 
   if (!hanging && !carry)
     for (const d of [-1, 1]) {
       const wash = pose === 'Washing'
-      const x = onWall ? 43 : wash ? cx + d * 5 : happy ? cx + d * 15 : cx + d * 10 + stride
-      const y = onWall
-        ? cy + d * 6 + beat
-        : wash
-          ? cy + beat + 1
-          : happy
-            ? cy - 1 - beat
-            : cy + 7 + (ground ? d * beat : 0)
-      stroke(cx + (onWall ? 11 : d * 10), cy + (onWall ? d * 4 : 6), x, y, 2, 3)
+      const waving = greet && d === -1 && i > 0 && i < 7
+      const x = waving
+        ? cx - 16 + beat
+        : onWall
+          ? 43
+          : wash
+            ? cx + d * 5
+            : happy
+              ? cx + d * 15
+              : cx + d * 10 + stride
+      const y = waving
+        ? cy - 3 + beat * 2
+        : held
+          ? cy + 11
+          : onWall
+            ? cy + d * 6 + beat
+            : wash
+              ? cy + beat + 1
+              : happy
+                ? cy - 1 - beat
+                : cy + 7 + (ground ? d * beat : 0)
+      const brace = onWall && !waving
+      stroke(cx + (brace ? 11 : d * 10), cy + (brace ? d * 4 : 6), x, y, 2, 3)
       oval(x, y, 3, 2, 4)
       box(x - 2, y - 1, 3, 1, 6)
       flush()

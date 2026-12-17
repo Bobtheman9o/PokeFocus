@@ -46,7 +46,10 @@ export function motion(id: FriendId, pose: Pose, i: number, flip: boolean, accen
   const happy = pose === 'Celebrating' || pose === 'Sparks'
   const wash = pose === 'Washing',
     yawn = pose === 'Yawning'
-  const leap = pose === 'Jumping' || pose === 'Hopping' || pose === 'Celebrating'
+  const greet = accent === 3 || accent === 8
+  const held = accent === 6
+  const leap =
+    pose === 'Jumping' || pose === 'Hopping' || pose === 'Celebrating' || (accent === 8 && !roof && !wall)
   const beat =
     run || pose === 'Traversing' ? [0, 1, 2, 2, 1, 0, -1, -2, -2, -1][i] : [0, 1, 2, 1, 0, -1, -2, -1][i]
   const moving = walk || wall || pose === 'Traversing'
@@ -64,17 +67,19 @@ export function motion(id: FriendId, pose: Pose, i: number, flip: boolean, accen
   const bob = !walk && !leap && beat > 0 ? 1 : 0
   const head = pose === 'Looking down' ? 2 : pose === 'Perking up' ? 3 - i : 0
   const eye =
-    happy || wash
-      ? 'smile'
-      : accent === 2 || yawn || (pose === 'Idle' && i === 6) || (pose === 'Blinking' && i < 3)
-        ? 'blink'
-        : 'open'
-  const look = pose === 'Looking' ? beat : 0
+    held || accent === 5 || accent === 7
+      ? 'react'
+      : happy || wash || accent === 4 || accent === 8 || (accent === 3 && i === 4)
+        ? 'smile'
+        : accent === 2 || yawn || (pose === 'Idle' && i === 6) || (pose === 'Blinking' && i < 3)
+          ? 'blink'
+          : 'open'
+  const look = accent === 5 ? -2 : pose === 'Looking' || accent === 7 || held ? beat : 0
   const x = wall ? 29 : roof ? 22 + Math.sign(beat) : 23
-  const y = (roof ? 30 : wall ? 30 : 34) + Math.min(2, dip) - rise
+  const y = (roof ? 30 : wall ? 30 : 34) + Math.min(2, dip) - rise - (held ? 4 : 0)
   const yHead = y + bob + head + (run ? 2 : 0) - (carry ? 3 : 0)
   const floor = wall ? 39 : roof ? 43 : 46 - (leap ? rise : Math.max(0, rise - 1))
-  const twitch = pose === 'Ear twitch' ? beat : accent === 1 ? 2 : 0
+  const twitch = accent === 4 || held ? beat + 2 : pose === 'Ear twitch' ? beat : accent === 1 ? 2 : 0
   const mirror =
     flip ||
     turn ||
@@ -85,6 +90,9 @@ export function motion(id: FriendId, pose: Pose, i: number, flip: boolean, accen
     (pose === 'Landing' && i < 4)
   const pen = pixels(mirror, palette(id))
   return {
+    accent,
+    greet,
+    held,
     id,
     pen,
     i,
@@ -133,6 +141,19 @@ export function at(p: Ink, x: number, y: number) {
 
 export function eye(m: Motion, x: number, y: number, width = 2, height = 4) {
   const { box, oval, dot } = at(m.pen, x, y)
+  if (m.accent === 5) {
+    box(-width, 0, width * 2 + 1, 1, 1)
+    box(0, 1, 2, 1, 1)
+    box(-width, -1, 2, 1, 1)
+    dot(-width, -2, 1)
+    return
+  }
+  if (m.held || m.accent === 7) {
+    oval(0, 0, width, height, 11)
+    oval(0, 0, Math.max(1, width - 1), 2, 1)
+    dot(0, -1, 11)
+    return
+  }
   if (m.eye !== 'open') {
     const arc = m.eye === 'smile' ? 1 : 0
     box(-width + 1, -arc, width * 2 - 1, 1, 1)

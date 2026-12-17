@@ -1,3 +1,4 @@
+import type { Lab, Preferences } from './touch'
 import { actions, type Pose } from './clips'
 import type { Settings } from './environment'
 import type { BookAction, Collection, PracticeAction } from './collection'
@@ -33,6 +34,7 @@ export interface Session {
   scrubbing: boolean
 }
 export interface Snapshot {
+  lab?: Lab
   settings: Settings
   productiveMinutes: number
   collection: Collection
@@ -45,6 +47,8 @@ export interface Snapshot {
   error: string | null
 }
 export type Command =
+  | { type: 'lab'; value: Lab | null; replay?: boolean }
+  | { type: 'touch'; value: Preferences }
   | { type: 'environment'; value: Settings }
   | { type: 'photo'; pixels: Uint8ClampedArray }
   | BookAction

@@ -1,0 +1,290 @@
+.pawPad {
+  width: 100vw;
+  height: 100vh;
+  background: rgba(255, 215, 119, 0.008);
+  cursor: grab;
+  touch-action: none;
+}
+.pawPad:active {
+  cursor: grabbing;
+}
+.petFx,
+.speech {
+  position: fixed;
+  pointer-events: none;
+}
+.petFx {
+  display: none;
+}
+.speech {
+  --angle: 0deg;
+  --slide: 4px;
+  opacity: 0;
+  transform: translateY(var(--slide));
+  transition:
+    opacity 120ms,
+    transform 120ms steps(3);
+  width: 12.4em;
+  max-width: 95vw;
+  background: #fff5d9;
+  color: #49312c;
+  font:
+    800 14px/1.26 Nunito,
+    sans-serif;
+  text-align: center;
+  padding: 9px 10px 11px;
+  overflow-wrap: anywhere;
+  box-shadow:
+    inset 0 3px #fffdf3,
+    inset 0 -3px #f4d296,
+    3px 0 #49312c,
+    -3px 0 #49312c,
+    0 3px #49312c,
+    0 -3px #49312c,
+    4px 5px #36192750;
+}
+.speech[data-size='Small'] {
+  font-size: 12px;
+}
+.speech[data-size='Large'] {
+  font-size: 17px;
+}
+.speech[data-edge='1'] {
+  --angle: -90deg;
+}
+.speech[data-edge='2'] {
+  --angle: 180deg;
+  --slide: -4px;
+}
+.speech[data-edge='3'] {
+  --angle: 90deg;
+}
+.speech.shown {
+  opacity: 1;
+  transform: none;
+}
+.speech.still {
+  transition: none;
+}
+.sayTip {
+  width: 30px;
+  height: 16px;
+  position: absolute;
+  left: var(--tip-x);
+  top: var(--tip-y);
+  margin-left: -15px;
+  transform-origin: 50% 0;
+  transform: rotate(var(--angle));
+  shape-rendering: crispEdges;
+}
+.sayTitle {
+  font:
+    400 1.57em/0.97 'Jersey 10',
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  color: #76412f;
+}
+.speech strong {
+  display: block;
+  font:
+    400 3.2em/0.91 'Jersey 10',
+    monospace;
+  margin: 1px 0 3px;
+  letter-spacing: 1px;
+  text-shadow: 0 2px #ffc777;
+}
+.timeIcon {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  vertical-align: 2px;
+  background: #ff745c;
+  box-shadow:
+    0 2px #582e29,
+    2px 0 #582e29,
+    -2px 0 #582e29,
+    0 -2px #582e29,
+    inset 3px 3px #ffbd7d;
+}
+.timeIcon.Break,
+.timeIcon.Complete,
+.timeIcon.Idle {
+  background: #75c382;
+  box-shadow:
+    0 2px #366353,
+    2px 0 #366353,
+    -2px 0 #366353,
+    0 -2px #366353,
+    inset 3px 3px #bbec79;
+}
+.timeIcon.Paused {
+  background: linear-gradient(to right, #623632 36%, transparent 36% 64%, #623632 64%);
+  box-shadow: none;
+}
+.littleTrack {
+  height: 9px;
+  background: #efd39e;
+  border: 2px solid #6c4a31;
+}
+.littleTrack i {
+  display: block;
+  height: 100%;
+  background: #79bb62;
+}
+.quick {
+  border: 4px solid #48312a;
+  background: #fff3d4;
+  box-shadow: inset 0 0 0 3px #f1c783;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 10px;
+}
+.quickHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 25px/1 'Jersey 10';
+  margin-bottom: 5px;
+}
+.quickHead b {
+  font: 31px/1 'Jersey 10';
+  color: #9e4334;
+}
+.quickHead span {
+  overflow-wrap: anywhere;
+}
+.debug:has(output) {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 44px;
+}
+.debug output {
+  width: 100%;
+  text-align: right;
+}
+.quick button {
+  font-size: 22px;
+  height: 36px;
+  margin-top: 6px;
+  width: 100%;
+  justify-content: center;
+}
+.quick .danger {
+  background: #ffaf8a;
+}
+.nextUp {
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+header .petButton,
+.debug .tryTouch {
+  font-size: 21px;
+  padding: 2px 9px;
+  width: auto;
+  height: 27px;
+  border: 2px solid #5b3c2a;
+  background: #ffd584;
+  box-shadow: inset 0 -3px #e6a862;
+  -webkit-app-region: no-drag;
+}
+header .petButton {
+  margin-right: 7px;
+  min-width: 51px;
+  justify-content: center;
+}
+.touchPanel {
+  padding: 4px 10px 24px;
+}
+.touchHeading {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 4px 0 12px;
+}
+.touchHeading small {
+  letter-spacing: 1.2px;
+  font-size: 12px;
+  color: #885338;
+}
+.touchHeading h2 {
+  font: 34px/0.96 'Jersey 10';
+  margin: 0;
+}
+.touchHeading button {
+  margin-left: auto;
+  background: #aee391;
+}
+.touchHeading canvas {
+  width: 56px;
+}
+.touchPanel button {
+  justify-content: center;
+  font-size: 23px;
+}
+.touchPanel .row {
+  min-height: 44px;
+  height: auto;
+  margin: 6px 0;
+}
+.touchPanel p {
+  font-size: 15px;
+  margin: 9px 0 13px;
+  line-height: 1.35;
+}
+.touchPanel .group button {
+  flex: 1;
+}
+.touchPanel .group {
+  width: 100%;
+}
+.touchPanel select {
+  width: 159px;
+}
+.petChecks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px 10px;
+  margin: 15px 0;
+}
+.touchPanel label {
+  font-size: 16px;
+  gap: 7px;
+}
+.touchPanel input {
+  width: 18px;
+  height: 18px;
+}
+.labControls,
+.touchHint {
+  background: #ffebbe;
+  border: 3px solid #c88d54;
+  padding: 10px 12px;
+  margin: 8px 0 16px;
+  box-shadow: inset 0 0 0 3px #fff1ca;
+}
+.touchHint strong {
+  font: 28px 'Jersey 10';
+}
+.petChoices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.petChoices button {
+  padding: 1px;
+  height: 53px;
+}
+.petChoices button[aria-pressed='true'] {
+  background: #ade394;
+}
+.labControls .row button {
+  font-size: 21px;
+}
+.labControls p {
+  margin-bottom: 3px;
+}

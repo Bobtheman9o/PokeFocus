@@ -1,6 +1,6 @@
 # PokéFocus roadmap
 
-**Current playable milestone · 4C** — [Living garden](art/environment.gif) with local save schema v5. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
+**Current playable milestone · 4D** — [Interactive desktop companions](art/interactions.gif) with local save schema v5. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
 
 Checked items describe implemented work. Open items under previous milestones are follow-up checks or ideas. The planning and distribution sections are future work.
 
@@ -81,6 +81,15 @@ The checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. Keep a 
 - [x] Add an isolated Environment demo with a 72-second day, all sizes and companions, and clean PNG export. Pause garden drawing while hidden.
 - [x] Preserve the 4B code at `milestone-4b` (`f4dd1b5`). Back up schema v4 before adding the v5 settings table. Check earlier study receipts without altering existing rewards.
 - [x] Tag the working build at `milestone-4c` (`3dadbd8`). Verify seasonal palettes, decoration clearance, photo export, hidden rendering, the muted completion chime and save migration in disposable profiles.
+
+## 4D · Interactive desktop companions — implemented
+
+- [x] Clip a separate non-activating Windows input window to opaque sprite runs. Keep speech and effects click-through and retain full Ghost mode.
+- [x] Project the current clock, next phase, routine time and idle friendship from the session and collection. Add confirmed quick controls.
+- [x] Add surface-aware greetings, individual double-click effects, petting, temporary annoyance, pickup and smooth return. Preserve the underlying route and all reward rules.
+- [x] Provide adjustable interactions and an isolated eight-companion demo with four edges and a frozen route.
+- [x] Verify typing, selection, scrolling, transparent gaps, release, hover and menu behaviour on a Windows desktop.
+- [ ] Check physical mixed-DPI displays and unplugging a monitor during a drag. Phase skipping needs explicit skipped outcomes and credit rules before it can ship.
 
 ## 5 · Study planning and reflection — planned
 

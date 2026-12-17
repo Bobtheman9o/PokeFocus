@@ -47,6 +47,7 @@ async function smoke() {
   assert(panel.isVisible())
   // Interactive check: place the Desktop pet switch under opaque sprite pixels.
   if (process.argv.includes('--click-test')) {
+    dispatch({ type: 'touch', value: { ...snapshot().settings.touch, mode: 'Ghost' } })
     panel.setTitle('Click-through test')
     panel.setPosition(area.x, area.y + area.height - panel.getBounds().height)
     dispatch({ type: 'visibility' })

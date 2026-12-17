@@ -8,8 +8,12 @@ import type { Pose } from './clips'
 function feet(m: Motion, spread = 6, size = 4) {
   const { x, y, wall, step, leap, floor, pen: p } = m
   for (const d of [1, -1]) {
-    const a = wall ? 42 : x + d * (spread + step)
-    const b = wall ? y + 8 + d * 3 - d * step : floor - 2 - (d * step < 0 ? 2 : 0)
+    const a = wall ? 42 : m.held ? x + d * (spread - 2) - m.beat : x + d * (spread + step)
+    const b = wall
+      ? y + 8 + d * 3 - d * step
+      : m.held
+        ? 42 + d * Math.sign(m.beat)
+        : floor - 2 - (d * step < 0 ? 2 : 0)
     const u = wall ? x + 5 : x + d * spread
     const c = m.id === 'snivy' ? 7 : 4
     p.stroke(u, y + 4, a, b - 1, size - 1, d > 0 ? 3 : 4)
@@ -46,7 +50,15 @@ function paws(m: Motion, shoulder = 6) {
       a = paddle ? 43 : 44
       b = y - 4 + d * 6 + step * d
     }
-    if (roof) {
+    if (m.greet && d === -1 && m.i > 0 && m.i < 7) {
+      a = x - 14 + beat
+      b = v - 4 - 2 * Math.abs(beat)
+      p.stroke(u, v, a, b, 2, 4)
+    } else if (m.held || (m.accent === 5 && !wall && !roof)) {
+      a = m.held ? u + d * 2 - beat : x - d
+      b = v + (m.held ? 8 : 4 + d)
+      p.stroke(u, v, a, b, 2, 4)
+    } else if (roof) {
       a = x + d * 14 + step
       b = 3 + (d * step < 0 ? 4 : 0)
       p.stroke(u, v, a, v - 8, 2, 3)
@@ -191,7 +203,9 @@ function bulbasaur(m: Motion) {
     for (const front of [false, true]) {
       const s = front ? 1 : -1
       const a = wall ? 42 : x + s * 9 + d * 3 + s * step * d
-      const b = wall ? y + s * 6 + d * 3 - step * d : m.floor - 2 - (d * s * step < 0 ? 3 : 0)
+      const b = wall
+        ? y + s * 6 + d * 3 - step * d
+        : m.floor - 2 - (d * s * step < 0 ? 3 : 0) - (front && d > 0 && m.greet ? 5 + beat : 0)
       p.stroke(x + s * 7 + d * 2, y + 2, a, b - 1, 3, d > 0 ? 3 : 4)
       p.oval(a, b, 3, 2, 3)
       p.box(a - 2, b - 2, 5, 3, d > 0 ? 3 : 4)
@@ -324,8 +338,9 @@ function mew(m: Motion) {
   }
   const headY = y - 12 + (m.pose === 'Looking down' ? 3 : 0)
   for (const d of [-1, 1]) {
-    const a = m.wash ? 3 + d * 4 : 4 + d * (m.happy ? 10 : 7),
-      b = m.happy ? -9 : m.wash ? -6 : -1 + beat * d
+    const salute = m.greet && d === 1
+    const a = salute ? 15 + beat : m.wash ? 3 + d * 4 : 4 + d * (m.happy ? 10 : 7),
+      b = salute ? -8 + beat : m.held ? 3 : m.happy ? -9 : m.wash ? -6 : -1 + beat * d
     line(2 + d * 2, -5, a, b, 1, 4)
     oval(a, b, 2, 1, 5)
     flush()

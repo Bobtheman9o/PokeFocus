@@ -1,7 +1,30 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { Command, Snapshot } from '../src/session'
+import type { Target, EventKind, Quick, Signal } from '../src/touch'
 
 const bridge = {
+  visit(callback: () => void) {
+    ipcRenderer.on('visit', callback)
+    return () => {
+      ipcRenderer.off('visit', callback)
+    }
+  },
+  points(callback: (s: Signal) => void) {
+    const listener = (_: unknown, s: Signal) => callback(s)
+    ipcRenderer.on('point', listener)
+    return () => {
+      ipcRenderer.off('point', listener)
+    }
+  },
+  arm(epoch: number, frame: Target | null) {
+    if (location.hash === '#overlay') ipcRenderer.send('contact', epoch, frame)
+  },
+  press(kind: EventKind, x?: number, y?: number) {
+    if (location.hash === '#contact') ipcRenderer.send('press', kind, x, y)
+  },
+  quick(action: Quick, confirmed = false) {
+    if (location.hash === '#quick') ipcRenderer.send('quick', action, confirmed)
+  },
   photoResult(callback: (file: string | null) => void) {
     const listener = (_: unknown, file: string | null) => callback(file)
     ipcRenderer.on('photo', listener)
@@ -18,7 +41,7 @@ const bridge = {
     }
   },
   send(command: Command) {
-    if (location.hash !== '#overlay') ipcRenderer.send('command', command)
+    if (!location.hash) ipcRenderer.send('command', command)
   },
 }
 contextBridge.exposeInMainWorld('companion', bridge)

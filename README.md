@@ -23,7 +23,13 @@
 
 ![Rain at sunset, fireflies and a lantern at night, and blossoms in a spring shower](art/environment.gif)
 
-**Milestone 4C · Private Windows prototype.** Start a timer and watch your companion leave Snorlax’s garden. As you work, it travels around the edge of your screen. You can click and type through the pet, minimise the panel or hide the companion entirely. The timer keeps going.
+**Milestone 4D · Private Windows prototype.** Start a timer and watch your companion leave Snorlax’s garden. As you work, it travels around the edge of your screen. Minimise the panel and hover over your friend to check the time.
+
+## Say hello on your desktop
+
+<p align="center"><img src="art/interactions.gif" width="540" alt="Hover countdown, a wave, electric sparks, petting, drag and release, and Dewbun’s greeting"></p>
+
+Click for a wave, double-click for a special greeting or stroke your companion’s head. Right-click for **Pause**, **Resume** and other quick controls. Only the visible sprite responds. You can still click through the speech bubble. Choose **Pet → Study** for a quieter lap or **Pet → Ghost** to click through everything. [Try the interaction demo](docs/USER_GUIDE.md#say-hello).
 
 ## A study session in motion
 
@@ -100,6 +106,7 @@ After the Windows setup, use `npm start` to rebuild and launch. Close an idle in
 | `npm test` | Run automated timing, pixel, environment, collection and storage tests. |
 | `npm run smoke` | Check desktop movement, routines and rewards on an interactive Windows desktop. |
 | `npm run environment-smoke` | Check layouts, photo export, visibility and muted audio on an interactive desktop. |
+| `npm run interaction-smoke` | Check the hover timer, capture cancellation, pause, resume, reset, Ghost and demo isolation on Windows. |
 | `npm run sheet` | Regenerate the Pikachu pose sheet and app icon. |
 | `npm run garden-sheet` · `npm run collection-sheet` | Render garden and hatching review sheets. |
 | `npm run roster-sheet` · `npm run environment-sheet` | Render the companion and seasonal review sheets. |
@@ -119,7 +126,8 @@ The last four sheet commands accept `-- --gif` with FFmpeg on PATH. [Development
 
 ## Roadmap and known limits
 
-- **Implemented through 4C** — desktop laps, custom routines, recovery, garden rewards, companion collection, weather, decorations and optional sound.
+- **Implemented through 4D** — desktop laps, interactive companions, custom routines, recovery, garden rewards, companion collection, weather, decorations and optional sound.
+- **Quick controls** show the next phase. Skipping remains deferred until the reward engine can exclude skipped work.
 - **Planned** — tasks, subjects, goals, history views, analytics and Windows packaging. See the [roadmap](ROADMAP.md) and [project vision](PROJECT_VISION.md).
 - **Current limits** — source-based Windows setup, local saves, northern-calendar seasons and a simulated forecast. Clock changes can affect timing. Mixed-DPI monitors, auto-hidden taskbars, long sleep/wake cycles and exclusive fullscreen apps need further physical testing.
 

@@ -1,10 +1,11 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { read, styles, type Style, type Pose, type Snapshot } from './session'
-import { cell, locate, geometry } from './route'
-import { pickupFrame } from './harvestArt'
+import { locate } from './route'
+import { DesktopPet } from './DesktopPet'
+import { ContactPad, QuickMenu, TouchPanel } from './TouchPanel'
 import { busy, desktopMs, tripAge } from './rewards'
-import { frameKey, paint, companion } from './companions'
+import { companion } from './companions'
 import { Garden, GardenView } from './Garden'
 import { clock, type Routine } from './routines'
 import { Editor, PhaseLine, Recovery, RoutinePicker } from './RoutineViews'
@@ -27,78 +28,7 @@ const { send, watch } = window.companion
 const monitorOf = ({ session, monitors }: Snapshot) =>
   monitors.find((m) => m.id === session.monitor) ?? monitors[0]
 
-function Sprite() {
-  const canvas = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    const el = canvas.current!,
-      ctx = el.getContext('2d')!
-    let snapshot: Snapshot | undefined,
-      raf = 0,
-      last = '',
-      pos = '',
-      next = 0
-    const off = watch((data) => {
-      snapshot = data
-      next = 0
-      last = ''
-    })
-    function render(ts: number) {
-      raf = requestAnimationFrame(render)
-      if (!snapshot || ts < next) return
-      const { session: s } = snapshot
-      const now = Date.now()
-      const { running, leaving, returned } = read(s, now)
-      const { trip, demo, returning } = snapshot.garden
-      const partner = returning ?? snapshot.garden.partner
-      const age = tripAge(trip, now)
-      const m = monitorOf(snapshot)
-      const dpi = window.devicePixelRatio
-      const viewport = { ...m, width: innerWidth, height: innerHeight, dpi }
-      if (trip && age < desktopMs && (demo || s.visible)) {
-        const { h, scale } = geometry(viewport, s.size)
-        if (el.width !== 64) el.width = 64
-        el.style.width = (64 * scale) / dpi + 'px'
-        el.style.height = (cell * scale) / dpi + 'px'
-        el.style.left = '0'
-        el.style.top = h / dpi + 'px'
-        ctx.clearRect(0, 0, 64, cell)
-        pickupFrame(ctx, Math.max(0, age), trip.amount, trip.first, partner)
-        next = ts + 30
-        return
-      }
-      if (el.width !== cell) {
-        el.width = cell
-        pos = last = ''
-      }
-      if (!s.visible || leaving || returned) {
-        next = ts + 100
-        return
-      }
-      const frame = locate(s, viewport, now)
-      const { pose, tick, x, y, scale, leftWall } = frame
-      const id = frameKey(partner, pose, tick, leftWall, frame.accent)
-      if (id !== last) {
-        paint(ctx, partner, pose, tick, leftWall, frame.accent)
-        last = id
-      }
-      const p = [x, y, scale, dpi].join(',')
-      if (p !== pos) {
-        el.style.width = el.style.height = (cell * scale) / dpi + 'px'
-        el.style.left = x / dpi + 'px'
-        el.style.top = y / dpi + 'px'
-        pos = p
-      }
-      next = ts + (running ? 12 : 32)
-    }
-    raf = requestAnimationFrame(render)
-    return () => {
-      off()
-      cancelAnimationFrame(raf)
-    }
-  }, [])
-  return <canvas className="companion" width={cell} height={cell} ref={canvas} />
-}
-
+import './touch.css'
 const icons = {
   clock:
     'M6 1h4v2h2v1h2v2h1v5h-2v2h-2v2H5v-2H3v-2H1V6h1V4h2V3h2zM4 5v1H3v5h2v1h1v1h4v-1h1v-1h2V6h-1V5h-2V4H6v1zM7 5h2v3h2v2H7z',
@@ -193,6 +123,18 @@ function Panel() {
   const [viewer, show] = useState(false)
   const [gardenOpen, visit] = useState(false)
   const [dex, browse] = useState(false)
+  const [touch, setTouch] = useState(false)
+  useEffect(
+    () =>
+      window.companion.visit(() => {
+        visit(true)
+        browse(false)
+        setCustom(false)
+        show(false)
+        setTouch(false)
+      }),
+    [],
+  )
   const [custom, setCustom] = useState(false)
   const [demo, setDemo] = useState<Settings | null>(null)
   const [cycle, setCycle] = useState<number>()
@@ -239,6 +181,16 @@ function Panel() {
       <header>
         <Ball />
         <h1>PokéFocus</h1>
+        {!data.lab && !data.recovery && !data.collection.discovery && (
+          <button
+            className="petButton"
+            title="Interaction settings"
+            aria-label="Interaction settings"
+            onClick={() => setTouch(!touch)}
+          >
+            {touch ? 'Back' : data.settings.touch.mode === 'Ghost' ? 'Ghost' : 'Pet'}
+          </button>
+        )}
         <button title="Minimize" aria-label="Minimize" onClick={() => send({ type: 'minimize' })}>
           <Icon name="min" />
         </button>
@@ -259,6 +211,8 @@ function Panel() {
           discovery={data.collection.discovery}
           practice={data.collection.practice}
         />
+      ) : data.lab || touch ? (
+        <TouchPanel data={data} close={() => setTouch(false)} />
       ) : custom || demo ? (
         <EnvironmentView
           data={data}
@@ -451,6 +405,23 @@ function Panel() {
                       <label>
                         <input type="checkbox" checked={debug} onChange={() => toggle(!debug)} /> Show state
                       </label>
+                      <button
+                        className="tryTouch"
+                        disabled={running}
+                        onClick={() =>
+                          send({
+                            type: 'lab',
+                            value: {
+                              id: data.garden.partner ?? data.collection.equipped,
+                              edge: 0,
+                              freeze: true,
+                              scene: 'Focus',
+                            },
+                          })
+                        }
+                      >
+                        Interaction demo
+                      </button>
                       {debug && (
                         <output>
                           {locate(s, monitorOf(data), now).pose} · {(progress * 100).toFixed(1)}%
@@ -555,4 +526,14 @@ function Panel() {
   )
 }
 
-createRoot(document.getElementById('root')!).render(desktop ? <Sprite /> : <Panel />)
+createRoot(document.getElementById('root')!).render(
+  desktop ? (
+    <DesktopPet />
+  ) : location.hash === '#contact' ? (
+    <ContactPad />
+  ) : location.hash === '#quick' ? (
+    <QuickMenu />
+  ) : (
+    <Panel />
+  ),
+)

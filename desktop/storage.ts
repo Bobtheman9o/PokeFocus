@@ -181,6 +181,8 @@ export class Saves {
     const row = this.db.prepare('SELECT settings FROM environment WHERE id=1').get()
     if (!row) return structuredClone(defaults)
     const prefs = JSON.parse(String(row.settings))
+    // Pre-4D profiles have no interaction preferences.
+    if (prefs && !Object.hasOwn(prefs, 'touch')) prefs.touch = { ...defaults.touch }
     if (!validSettings(prefs, minutes)) throw Error('Invalid environment preferences')
     return prefs
   }
