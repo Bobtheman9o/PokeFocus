@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="30" viewBox="0 0 568 30" role="img" aria-labelledby="title">
+  <title id="title">Windows 11 · Electron 45 · React 19 · TypeScript 5.9 · SQLite</title>
+  <g stroke="#46332d" stroke-width="2" shape-rendering="crispEdges">
+    <rect x="1" y="1" width="113" height="27" rx="4" fill="#ffdf91"/>
+    <rect x="123" y="1" width="113" height="27" rx="4" fill="#a5d7eb"/>
+    <rect x="245" y="1" width="92" height="27" rx="4" fill="#b9e8d7"/>
+    <rect x="346" y="1" width="132" height="27" rx="4" fill="#cecbfc"/>
+    <rect x="487" y="1" width="80" height="27" rx="4" fill="#b6e698"/>
+  </g>
+  <g font-family="Verdana, DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#302537">
+    <text x="58" y="19">Windows 11</text>
+    <text x="180" y="19">Electron 45</text>
+    <text x="291" y="19">React 19</text>
+    <text x="412" y="19">TypeScript 5.9</text>
+    <text x="527" y="19">SQLite</text>
+  </g>
+</svg>

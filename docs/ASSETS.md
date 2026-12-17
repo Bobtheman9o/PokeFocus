@@ -1,0 +1,48 @@
+# Art, audio and third-party credits
+
+[Home](../README.md) · [Product vision](../PROJECT_VISION.md) · [Contribution guidelines](../CONTRIBUTING.md)
+
+PokéFocus is an unofficial fan project with no affiliation with Nintendo, Game Freak or The Pokémon Company. Pokémon names, designs, trademarks and third-party artwork remain with their respective rights holders. Private repository access does not confer redistribution rights. The owner has not chosen an open-source licence for PokéFocus.
+
+## Reference material
+
+These images were supplied for visual guidance. The record below distinguishes reference files from the code that renders the app. The original source links and permission terms were not supplied for every image.
+
+| Material | How it was used | Source record |
+| --- | --- | --- |
+| [Pikachu portrait](../art/pikachu-reference.webp) and [running pose](../art/running-reference.png) | Colour, silhouette, expression and side-view movement | Supplied character references. [Pikachu](../src/pikachu.ts), [gaits](../src/gaits.ts) and [basket grip](../src/pikaCarry.ts) draw frames locally. |
+| [Snorlax garden](../art/garden-reference.webp) | Woodland composition, palette and sleeping pose | Supplied signed reference. The visible mark appears to read **NANDO.PX**. The original file retains the mark. Artist identity and permission terms need confirmation. |
+| [Berry chart](../art/berry-reference.png) and [pixel reference](../art/berry-pixels.png) | Fruit shapes, highlights and colours | Supplied images. [Drawing code](../src/drawing.ts) renders seven berry designs sharing one balance. |
+| Squirtle, Charmander, Bulbasaur, Snivy, Popplio and Mew | The six additional companion designs | Supplied character references. Adaptations are in [friend art](../src/friendArt.ts), [faces](../src/friendFaces.ts) and [movement](../src/friendPixels.ts). The original six input images are outside this repository. |
+
+[Dewbun](../src/dewbun.ts) is the woodland hare designed for this project. The [clearing](../src/clearing.ts), [Snorlax](../src/snorlax.ts), [eggs](../src/eggArt.ts), [environment](../src/landscape.ts) and [decorations](../src/decorations.ts) use pixel drawing routines. The desktop app uses [the generated icon](../art/icon.png). Keep that file in source control.
+
+## Previews
+
+| Generator | Tracked output |
+| --- | --- |
+| [sheet.ts](../tools/sheet.ts) | [Pose sheet](../art/animation-review.png) and [icon](../art/icon.png) |
+| [garden-sheet.ts](../tools/garden-sheet.ts) | [Growth and feeding sheet](../art/garden-review.png) and [delivery animation](../art/garden-preview.gif) |
+| [collection-sheet.ts](../tools/collection-sheet.ts) | [Egg designs](../art/collection-review.png) and [hatch animation](../art/hatching.gif) |
+| [roster-sheet.ts](../tools/roster-sheet.ts) | [Companion sheet](../art/companions.png) and [roster animation](../art/companions.gif) |
+| [environment-sheet.ts](../tools/environment-sheet.ts) | [Seasonal sheet](../art/environment-review.png) and [weather animation](../art/environment.gif) |
+
+The [running loop](../art/running-preview.gif) and panel screenshots are earlier milestone previews. Their layouts can differ from the latest build. Keep only reviewed app images with sample data. The blue strip in the garden animation represents the desktop. [Rendering commands](DEVELOPMENT.md#preview-art) use pngjs and optional local FFmpeg for the GIFs.
+
+## Fonts and sound
+
+The renderer imports Latin font files from Fontsource. Each package includes its own **SIL Open Font License 1.1** text. Retain the package notices if distributing the fonts.
+
+| Typeface | Credit from the package notice | Local notice after installation |
+| --- | --- | --- |
+| Jersey 10 | The Soft Type Project Authors, 2023 | `node_modules/@fontsource/jersey-10/LICENSE` |
+| Press Start 2P | The Press Start 2P Project Authors, 2012. Reserved Font Name “Press Start 2P” | `node_modules/@fontsource/press-start-2p/LICENSE` |
+| Nunito | The Nunito Project Authors, 2014 | `node_modules/@fontsource/nunito/LICENSE` |
+
+The [Web Audio implementation](../src/sound.ts) synthesises ambience, taps and the completion chime locally using noise, filters and scheduled tones. It contains no game music or sampled Pokémon sounds.
+
+## Software and future distribution
+
+[package.json](../package.json) lists direct dependencies. [package-lock.json](../package-lock.json) records resolved versions and package licence metadata. Electron, React, React DOM, Vite, esbuild, tsx, Prettier and pngjs use MIT terms. TypeScript uses Apache-2.0. Electron also ships separate Chromium and third-party notices.
+
+Before any public release, confirm permissions and attribution for each reference and character, review dependency notices, and obtain the owner’s decision on project licensing. Record the creator, source, permission terms, modifications and intended use of any new third-party file in this guide.

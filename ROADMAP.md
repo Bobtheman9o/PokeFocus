@@ -1,5 +1,15 @@
 # PokéFocus roadmap
 
+**Current playable milestone · 4C** — [Living garden](art/environment.gif) with local save schema v5. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
+
+Checked items describe implemented work. Open items under previous milestones are follow-up checks or ideas. The planning and distribution sections are future work.
+
+## Repository and verification
+
+- [x] Preserve the working checkpoints from `milestone-1` through `milestone-4c` and keep study data outside Git.
+- [x] Add [Windows CI](.github/workflows/windows.yml) for clean installs, builds and automated tests on main and its pull requests. Keep interactive desktop checks separate.
+- [x] Add [issue forms](.github/ISSUE_TEMPLATE/), [contributor guidance](CONTRIBUTING.md), [architecture](docs/ARCHITECTURE.md) and [asset provenance](docs/ASSETS.md).
+
 ## 1 · Desktop companion — working prototype
 
 - [x] Local Windows launcher and two Electron windows.
@@ -41,9 +51,9 @@
 - [x] Isolated 40-second Routine test. Checked all four edges on each of four live laps while minimized, one final hide, and click-through on the Windows desktop. Checked a custom routine across a clean quit, restart, automatic phase change, reset, forced test-process interruption and discard.
 - [x] Simulated the full 30-minute schedule and delayed callbacks. Tested transaction failure, migration and restoration on disposable data. Checked the editor in a reduced 436 × 548 window. Physical multi-monitor checks and longer soak tests remain open under milestone 1.
 
-The local checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. Keep a version 2 database copy with that build if rolling back.
+The checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. Keep a version 2 database copy with that build if rolling back.
 
-## 3 · Garden and rewards
+## 3 · Garden and rewards — implemented
 
 - [x] Expanded the timer meadow into a woodland clearing. The two views share the same characters, basket and growth. A running timer stays accessible from the garden.
 - [x] Added a [woven basket pickup and delivery](art/garden-preview.gif), seven pixel berry designs, a shared inventory, a five-minute reward with carryover, and saved delivery summaries.
@@ -58,24 +68,25 @@ The local checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. K
 - [x] Drew [Dewbun and five egg designs](art/collection-review.png). The first 30-minute Common egg hatches Dewbun. [Hatching](art/hatching.gif) is manual and saves before playback.
 - [x] Tested time eligibility, failed writes, repeated inputs, version 3 restoration, interrupted hatches and demo isolation with disposable profiles. Inspected full and compact Windows layouts. Captured all four edges of a ten-second Dewbun lap. Checked shutdown mid-hatch and two relaunches with a seeded almost-complete run.
 
-## 4B · Collection and personalization
+## 4B · Collection and personalisation — implemented
 
 - [x] Added [six companions](art/companions.gif) from the supplied references, a choice of new eggs after Dewbun, practice couriers, and compact two-paw basket grips for Pikachu and Dewbun. The pre-expansion checkpoint is `milestone-4a` at `0ba91e9`. The expanded collection keeps schema v4.
 - [ ] Add a user-facing sprite import workflow when the supported art formats are defined.
 
-## 4C · The living garden
+## 4C · The living garden — implemented
 
 - [x] Synchronise both views with five [local light palettes and four seasons](art/environment-review.png). Add seven offline weather patterns, manual overrides, particle controls and reduced motion.
 - [x] Animate the woodland, evening lights and [rain](art/environment.gif). Share contextual reactions across all eight companions. Reserve the foreground for study, feeding, deliveries and egg reveals.
 - [x] Unlock nine permanent decorations from completed productive study. Add Garden → Customise and opt-in procedural soundscapes, interface taps and a completion chime.
 - [x] Add an isolated Environment demo with a 72-second day, all sizes and companions, and clean PNG export. Pause garden drawing while hidden.
 - [x] Preserve the 4B code at `milestone-4b` (`f4dd1b5`). Back up schema v4 before adding the v5 settings table. Check earlier study receipts without altering existing rewards.
+- [x] Tag the working build at `milestone-4c` (`3dadbd8`). Verify seasonal palettes, decoration clearance, photo export, hidden rendering, the muted completion chime and save migration in disposable profiles.
 
-## 5 · Study planning and reflection
+## 5 · Study planning and reflection — planned
 
 - [ ] Add tasks, subjects, daily and weekly goals, study history and analytics.
 
-## 6 · Windows release
+## 6 · Windows release — planned
 
 - [ ] Review asset permissions for distribution, test offline installation and upgrades, and package with Electron Builder.
 - [ ] Verify scaling, accessibility, clean shutdown and recovery across supported Windows configurations.

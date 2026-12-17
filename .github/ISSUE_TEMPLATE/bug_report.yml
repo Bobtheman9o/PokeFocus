@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a reproducible problem with PokéFocus on Windows.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please keep personal study details private. Use Test mode or invented examples.
+        Leave out save files, backups, tokens, local paths and full desktop screenshots.
+        For possible data loss, close PokéFocus and keep a separate copy of the data folder before trying again.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did this happen?
+      options:
+        - Setup or launch
+        - Timer or routine
+        - Desktop companion or monitor
+        - Garden, berries or growth
+        - Pokédex, eggs or friendship
+        - Weather, decorations or audio
+        - Saving or recovery
+        - Test mode or other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and Windows setup
+      description: Include the milestone or short commit if known. For display issues include screen count, scaling and taskbar position.
+      placeholder: "Milestone 4C, Windows 11, one display at 125%"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include whether the panel was minimised, the companion was hidden or Test mode was active.
+      placeholder: |
+        1. Open Test mode and choose Garden demo.
+        2. Choose a companion and press Deliver +5.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include frequency, any visible error and whether restarting changed the result. Crop any image to the app.
+    validations:
+      required: true

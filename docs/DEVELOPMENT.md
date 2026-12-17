@@ -1,0 +1,92 @@
+# Developing PokéFocus on Windows
+
+[Home](../README.md) · [Architecture](ARCHITECTURE.md) · [Contributing](../CONTRIBUTING.md) · [Engineering guide](../AGENTS.md)
+
+## Working locally
+
+Use Windows 11, Git for Windows and a recent Node.js 22.x with npm. Development has been tested with Node 22.23.1 and npm 10.9.8. The Electron 45 runtime has its own Node version. Both environments need the built-in `node:sqlite` module.
+
+For the first checkout, use an account with access to the private repository. Use Git Credential Manager’s browser sign-in if prompted. Never put a token in a URL, config file or chat.
+
+```powershell
+git clone https://github.com/Bobtheman9o/PokeFocus.git
+cd PokeFocus
+npm ci
+npm run build
+npm test
+```
+
+The first dependency install and Electron runtime download require network access. The [launcher](../Start%20PokeFocus.cmd) can prepare missing dependencies and bundles. It reuses existing bundles when present. Run `npm run build` after pulling or editing source, and rerun `npm ci` when the lockfile changes. Close an idle instance before reinstalling dependencies or launching a new build. Keep active study sessions uninterrupted.
+
+- `npm run build` runs strict TypeScript checks, Vite for `dist/`, and esbuild for `build/main.cjs` and `build/preload.cjs`.
+- `npm start` builds and launches the **real** profile. Opening a second instance focuses the existing panel.
+- Double-click **Start PokeFocus.cmd** for ordinary use. Keep the launcher at the repository root.
+- Use `npm.cmd` in place of `npm` if PowerShell blocks the script wrapper. No execution-policy change is needed.
+
+## Testing
+
+| Command | Scope | Desktop required |
+| --- | --- | :---: |
+| `npm run build` | Types and production bundles | No |
+| `npm test` | Time, routes, pixels, routines, rewards, collection, environment, migrations and recovery | No |
+| `npm run smoke` | Real Electron windows, single and multi-phase laps, delivery, feeding, growth, hatching and companion checks | Yes |
+| `npm run environment-smoke` | Normal and compact layouts, preferences, demo isolation, photos, visibility, reduced motion and muted audio | Yes |
+
+The [Windows workflow](../.github/workflows/windows.yml) runs `npm ci`, `npm run build` and `npm test` on pushes and pull requests targeting `main`. Its GitHub token has read-only contents access. It does not launch the desktop app. Inspect the failed step in the **Actions** tab before retrying a failed run.
+
+### Interactive Windows checks
+
+Use a normal, unlocked Windows desktop. The smoke entry points create temporary profiles under `.local/`. The app in those profiles has its own database and windows. Run these checks sequentially, away from an active study session.
+
+```powershell
+npm run smoke
+.\node_modules\.bin\electron.cmd build/smoke.cjs --hidden
+.\node_modules\.bin\electron.cmd build/smoke.cjs --restart
+npm run environment-smoke
+```
+
+The hidden and restart checks use a paused five-minute plan with two seconds left. The hidden check counts the completion notes while muted. The restart check begins another timer during the return. Report these as recovery fixtures. For manual click-through, run `.\node_modules\.bin\electron.cmd build/smoke.cjs --click-test` after the smoke build. Click through Pikachu onto the switch within 60 seconds.
+
+For changes to the panel, check keyboard focus, Esc, the normal 436 × 758 and compact 436 × 548 layouts, the taller Test mode layout, minimising and quitting. Check pause, scrubbing and the transition between desktop and garden. Record which screens and scaling settings were physically tested. Simulated geometry does not establish physical display behaviour.
+
+### Preview art
+
+```powershell
+npm run sheet
+npm run garden-sheet
+npm run collection-sheet
+npm run roster-sheet
+npm run environment-sheet
+```
+
+These commands regenerate tracked artwork. Review the diff before staging. Append `-- --gif` to any of the four hyphenated sheet commands to regenerate its animation with FFmpeg on PATH. The app itself needs no FFmpeg. See [asset provenance and outputs](ASSETS.md).
+
+## Stable branch and checkpoints
+
+Use **main** for verified work. Begin every session with the following inspection.
+
+```powershell
+git status -sb
+git remote -v
+git branch -vv
+git fetch origin --tags
+git log -5 --oneline --decorate
+```
+
+Check that `origin` is the owner’s private **Bobtheman9o/PokeFocus** repository. Do not copy credential-bearing output into issues or chat. Preserve uncommitted changes and inspect divergence before switching or pulling. On a clean, tracking `main`, `git pull --ff-only` takes a straightforward update. If Git reports divergence, compare `git log --left-right --oneline main...origin/main` before integrating the histories.
+
+For a major change, first verify that the previous working build has a recoverable tag or create a clearly named checkpoint. A tag covers committed files only. Preserve pending work separately. For any storage change, also keep a verified pre-upgrade SQLite backup outside Git. Run migration experiments on disposable copies in separate folders.
+
+Use a branch such as `codex/season-preview` for larger experiments. Push the branch with `git push -u origin HEAD` and open a pull request against `main`. Review CI and merge through the normal workflow. Use plain `git push` and `git pull` on a branch once its upstream is configured.
+
+## Completing a milestone
+
+1. Update the [changelog](../CHANGELOG.md), [roadmap](../ROADMAP.md) and guides. Check relative links and review preview images for personal information.
+2. Run the build, automated tests and relevant interactive checks. Review `git status --short`, stage explicit paths and inspect `git diff --cached --stat`, `git diff --cached` and `git diff --cached --check`. Check the outgoing history for sensitive data. Ignore rules alone cannot remove committed files.
+3. Commit verified work with a meaningful subject. Push to the verified private origin without force. After any pull request merge, update local `main` to the verified merged commit.
+4. Check the Windows workflow for that exact SHA. Compare `git rev-parse HEAD` with `git ls-remote origin refs/heads/main`. Tag a completed major milestone at its verified commit using the existing lowercase convention, then push that specific new tag. Never replace a published tag.
+5. Check `git status -sb`, the upstream and the remote tag target. Report the hash, test results and any outstanding checks. If connectivity or permissions block publication, preserve the local commit and explain which step remains.
+
+## Save safety
+
+Use [the recovery guide](USER_GUIDE.md#find-your-saves-or-restore-a-backup) before restoring a database. Keep tests under `.local/` and never use the live study file for tests. The schema history and invariants are in [ARCHITECTURE.md](ARCHITECTURE.md). A historical checkout needs its own compatible data folder. Git ignores local application data and cannot recover it.

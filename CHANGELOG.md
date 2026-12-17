@@ -1,0 +1,60 @@
+# PokéFocus changelog
+
+[Home](README.md) · [Roadmap](ROADMAP.md) · [Development workflow](docs/DEVELOPMENT.md)
+
+Each milestone tag identifies a working code checkpoint. Versions of the local save format are listed separately. Dates follow the original Git commits.
+
+## Repository setup · 17 December 2026
+
+- Established `main` for the private repository and preserved the existing commit history. Added `milestone-4c` at the verified garden build.
+- Added Windows build and test automation, bug and feature forms, and rules for keeping local saves and credentials out of Git.
+- Moved detailed operating instructions into the [user guide](docs/USER_GUIDE.md). Added architecture, development, asset and contribution guides. The application and save format are unchanged.
+
+## 4C · Living garden · 17 December 2026
+
+`milestone-4c` · `3dadbd8` · SQLite v5
+
+- Added local-time lighting, four seasons, seven offline weather patterns and environmental reactions across the eight companions.
+- Added nine permanent study-time decorations, optional synthesised audio, reduced motion and a temporary Environment demo with clean PNG export.
+- Stored preferences separately. Verified earlier productive study counts toward decorations without reissuing rewards. [Compare the seasonal palettes](art/environment-review.png).
+
+## 4B · Eight companions · 17 December 2026
+
+`milestone-4b` · `f4dd1b5` · SQLite v4
+
+- Added Squirtle, Charmander, Bulbasaur, Snivy, Popplio and Mew, with egg choices after Dewbun.
+- Added practice delivery choices and redrew Pikachu’s and Dewbun’s basket grips. [Watch the roster](art/companions.gif).
+
+## 4A · First hatch · 17 December 2026
+
+`milestone-4a` · `0ba91e9` · SQLite v4
+
+- Added the Pokédex, Dewbun, one incubating egg, a saved hatch reveal, nicknames, favourites and friendship badges.
+- Preserved the companion assigned to each active run. Added isolated collection practice.
+
+## 3 · Snorlax’s garden · 16 December 2026
+
+`milestone-3` · `f491710` · SQLite v3
+
+- Added basket pickup, garden arrival, seven berry designs, feeding and five permanent growth stages.
+- Added a harvest ledger and recovery of pending deliveries. Older runs do not generate retroactive berries.
+
+## 2 · Routines and recovery · 16 December 2026
+
+`milestone-2` · `8a26bef` · SQLite v1–v2
+
+- Added reusable ordered routines, one lap per phase, a four-lap practice mode and a single final celebration in `a6eb9a0`.
+- Added local preferences, run plans, phase outcomes, verified backups and paused recovery. The checkpoint includes the next garden brief.
+
+## 1.5 · Movement and animation · 16 December 2026
+
+`milestone-1.5` · `c155aa2`
+
+- Added a side-view run, a separate walk, three movement styles, meadow handoff, sleeping Snorlax and an animation viewer in `2296e43`.
+- The checkpoint includes the routines brief. [Inspect the animation sheet](art/animation-review.png).
+
+## 1 · Desktop prototype · 16 December 2026
+
+`milestone-1` · `9542c8e`
+
+- Introduced the Windows launcher, timer panel, transparent click-through overlay, Pikachu’s perimeter lap, display and size choices and short practice timers.

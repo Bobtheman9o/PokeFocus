@@ -1,169 +1,132 @@
-# PokéFocus
+<p align="center">
+  <img src="art/icon.png" width="96" height="96" alt="PokéFocus pixel-art Pikachu logo">
+</p>
 
-A Windows study timer with pixel-art companions. Finish a timer or routine to bring berries home to Snorlax, warm an egg and grow your friendship.
+<h1 align="center">PokéFocus</h1>
 
-## Open the app
+<p align="center">
+  <strong>One lap per study phase. A basket of berries to bring home.</strong><br>
+  A Windows focus timer with a pixel-art desktop companion and a garden that grows with your study time.
+</p>
 
-1. Open the **PokeFocus** folder in Documents → ChatGPT.
-2. Double-click **Start PokeFocus.cmd**. If Windows hides file extensions, it may say **Start PokeFocus**.
-3. A black window may flash briefly. Look for your companion beside a sleeping Snorlax in the meadow.
+<p align="center">
+  <img src="docs/stack.svg" width="568" alt="Windows 11 · Electron 45 · React 19 · TypeScript 5.9 · SQLite">
+</p>
 
-The app is already set up on this computer and works offline. Keep the launcher in its folder. To put it on the desktop, right-click the launcher and choose **Show more options → Send to → Desktop (create shortcut)**.
+<p align="center">
+  <a href="#windows-setup">Get started</a> ·
+  <a href="docs/USER_GUIDE.md">User guide</a> ·
+  <a href="docs/DEVELOPMENT.md">Development</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="ROADMAP.md">Roadmap</a>
+</p>
 
-## Make the garden your own
+![Rain at sunset, fireflies and a lantern at night, and blossoms in a spring shower](art/environment.gif)
 
-Open **Garden → Customise**. Changes save automatically. **Back** or **Esc** returns to the garden. You can also open the garden during a session.
+**Milestone 4C · Private Windows prototype.** Start a timer and watch your companion leave Snorlax’s garden. As you work, it travels around the edge of your screen. You can click and type through the pet, minimise the panel or hide the companion entirely. The timer keeps going.
 
-- **Scene** lets you set the light, weather and season independently. Set each to **Auto** to follow the local clock, a changing offline forecast and the northern calendar. Spring starts in March, summer in June, autumn in September and winter in December. No location or internet connection is used.
-- **Particles** controls falling rain, snow, petals, leaves and small lights. **Ambient life** controls insects, falling petals and leaves, dew and the companions’ extra reactions. **Reduced motion** holds the ambient scene still while keeping study, deliveries, feeding, growth and hatching working. Light and weather still follow your settings.
-- **Décor** shows your next milestone. Choose an unlocked item to place it in its own spot in the expanded garden. Select it again to put it away. The unlock is permanent. The timer meadow shares the light, season and weather. The egg reveal has its own clear stage.
-- **Sound** starts off. Switch on **Audio** and try **Follow garden** or choose a particular soundscape. **Play minimised** keeps the ambience playing while you study. Adjust **Ambience**, **Interface** and **Timer** independently. **Preview timer chime** plays the short tune you hear when a real timer or the last phase of a routine finishes. All sounds are synthesised locally. Bird calls, insects, rain and fire are stylised sound effects, with no music or recorded wildlife.
+## A study session in motion
 
-Sunrise starts at 05:00, daytime at 08:00, golden hour at 16:00, sunset at 19:00 and night at 21:00. Palettes blend across the 25 minutes on either side of each change. The offline forecast picks a pattern in two-hour blocks and blends changes over 16 minutes. Reopening the app preserves the forecast. Manual choices take effect immediately.
+<img align="right" src="art/running-preview.gif" width="136" alt="Pikachu running in side view">
 
-### Garden unlocks
+Set a **1–180 minute timer** or build a routine with named phases. Change the order, repeat a phase or duplicate a routine for a different subject. Each phase gets one lap. Choose a monitor, one of four sizes and a Natural, Continuous or Energetic pace.
 
-Completed timers and completed routines count, including earlier saved study. Preparation, Focus and Review count. Breaks, tests and unfinished or discarded runs do not. Placing an item never costs berries.
+The built-in **Study Session** lasts 30 minutes.
 
-| Total study | Item | Total study | Item | Total study | Item |
-| --- | --- | --- | --- | --- | --- |
-| 1 h | Flower patch | 10 h | Mushroom cluster | 40 h | Wooden bench |
-| 3 h | Wooden sign | 15 h | Small pond | 60 h | Cherry blossom tree |
-| 5 h | Lantern | 25 h | Campfire | 100 h | Golden garden statue |
+| Preparation | Focus | Review | Break | At the finish |
+| :---: | :---: | :---: | :---: | :--- |
+| 3 min | 17 min | 5 min | 5 min | **25 productive minutes · 5 berries** |
 
-### Try everything without waiting
+Only completed timers and routines earn rewards. Breaks are excluded. Spare productive minutes carry over, so completing a three-minute timer and a two-minute timer earns one berry. If you quit mid-session, the next launch offers **Resume** or **Discard**.
 
-Stop the timer and choose **Test mode → Environment demo**. Try **Autumn**, **Sunset** and **Light rain**, or **Winter**, **Sunrise** and **Snow**. Set **Clear** and press **Play 24h in 72s** for a full day. Change companion and Snorlax size, try every decoration and listen to sounds. The preview starts with every item placed and audio off. **Back** discards your preview choices.
+## Meet the companions
 
-Choose **Photo** in the demo to save a clean 198 × 180 PNG with no controls in **PokeFocus → .local → photos**. [Compare all 20 seasonal palettes](art/environment-review.png) or [watch the animated preview](art/environment.gif).
+![Pikachu, Dewbun, Squirtle, Charmander, Bulbasaur, Snivy, Popplio and Mew running, celebrating and carrying baskets](art/companions.gif)
 
-## Meet your first new companion
+Start with **Pikachu**. After 30 productive minutes, hatch **Dewbun** in the Garden. Then choose one egg at a time for Squirtle, Charmander, Bulbasaur, Snivy, Popplio or Mew. Eggs take between one and twelve hours after Dewbun.
 
-1. Start with **Pikachu**. Open **Garden** to find a spotted Common egg in a straw nest. New and upgraded saves receive this egg automatically. Previously completed runs stay in your history. Incubation and friendship start with completed study in this version.
-2. Finish **30 productive minutes** across one or more sessions. A 25-minute timer and a five-minute timer work well. Each completed run advances the egg, friendship and berries together. Any short minutes count even when the basket has no new berry yet.
-3. Check **Garden** for the remaining minutes. When the egg is ready, finish your current session and wait for any delivery or bite to settle. Select **Hatch**. You can skip the animation. If the app closes during the reveal, the discovery will be waiting next time.
-4. Give your new friend a nickname if you like. **Equip now** puts Dewbun on your desktop laps and in the meadow. **Keep current** leaves your previous companion equipped.
-5. In **Pokédex**, choose a portrait, tap the heart to mark a favourite, or enter a nickname and press **Save**. Save a blank nickname to restore the species name. Choosing **Equip next** during study keeps your current companion on that run through its last lap and delivery. The next session uses your new choice.
+The **Pokédex** keeps nicknames, favourites and friendship progress. The companion you start a session with earns the credit for finishing it. Five friendship levels unlock cosmetic badges. [See the incubation times and friendship levels](docs/USER_GUIDE.md#meet-your-first-new-companion).
 
-The [Pokédex](art/pokedex.png) shows when each companion joined, completed productive sessions and study time together. Friendship reaches levels 1–5 at 0, 2, 5, 10 and 25 hours. Level 3 grants a companion-specific badge. Level 5 earns **Best friends**. Time away never costs progress.
+## Back in the garden
 
-### Choose the next egg
+| Bring home the harvest | Welcome a new friend |
+| :---: | :---: |
+| <img src="art/garden-preview.gif" width="297" alt="Basket pickup, garden delivery and Snorlax eating berries"> | <img src="art/hatching.gif" width="330" alt="A spotted egg cracks open and Dewbun appears"> |
+| Feed Snorlax one berry or up to five at once. Growth is permanent across five sizes. | Hatch a ready egg when you choose. Give the new companion a nickname or equip it for your next lap. |
 
-After you welcome Dewbun, open **Garden → Choose your next egg**. Pick a name and press **Incubate**. You can also select a silhouette in the Pokédex to see the animated companion and start its egg. The nest holds one egg at a time. Your choice stays with you until it hatches. You can keep studying with any companion you already have.
+**Garden → Customise** follows the local clock through sunrise, daytime, golden hour, sunset and night. Four seasons and seven offline weather patterns change the sky, foliage, ground and light. Choose your own combination, reduce motion or turn on the optional synthesised soundscapes. Audio starts off.
 
-| Companion | Egg | Study time |
-| --- | --- | --- |
-| Squirtle, Charmander or Bulbasaur | Uncommon | 1 hour each |
-| Snivy | Rare | 3 hours |
-| Popplio | Epic | 6 hours |
-| Mew | Legendary | 12 hours |
+Nine decorations unlock from lifetime productive study, from a flower patch at one hour to a golden statue at 100 hours. Time away never costs progress.
 
-[Watch all eight companions](art/companions.gif) · [See the desktop poses and basket grips](art/companions.png) · [Choose an egg](art/choose-egg.png)
+**Try it in a minute.** With the timer stopped, open **Test mode → Environment demo**. Preview all the decorations, run a day in 72 seconds or use **Photo** to save a clean garden PNG. Garden and Collection demos let you try feeding and hatching with temporary progress.
 
-### Try the collection without waiting
+[All 20 seasonal palettes](art/environment-review.png) · [Growth and feeding](art/garden-review.png) · [Companion pose sheet](art/companions.png) · [Routine controls](art/routines.png)
 
-With the timer stopped, open **Test mode → Collection demo**. Select a companion, try **Desktop lap**, or choose a friendship level. Select an egg, drag the incubation slider or choose a cracking stage. **Preview hatch** demonstrates the whole reveal from any percentage. **Reset** starts fresh. **Back** returns to the other practice tools.
+## Windows setup
 
-Choose Squirtle, Charmander or Bulbasaur in the companion menu to preview a specific Uncommon hatch. The name on **Preview hatch** tells you who will appear. Practice progress stays separate from your saves.
+For a fresh copy, use Windows 11, Git for Windows and a recent **Node.js 22.x** with npm. The tested version is **22.23.1**. You need access to the private repository and an internet connection for the first install.
 
-[Watch the hatch](art/hatching.gif) · [See the nest](art/incubator.png) · [Compact garden](art/incubator-compact.png) · [View the discovery](art/discovery.png) · [Explore the demo](art/collection-demo.png) · [Inspect all five shell designs](art/collection-review.png)
+1. Open PowerShell in a folder where you want to keep the project.
+2. Run the following commands. Complete GitHub’s browser sign-in if Git prompts you.
 
-## Bring home your first basket
+```powershell
+git clone https://github.com/Bobtheman9o/PokeFocus.git
+cd PokeFocus
+npm ci
+npm run build
+```
 
-1. Pick **Timer**, set **25 min** and choose **Start**. Finish the countdown to earn five berries. Your companion celebrates, scoops up a basket and carries it to the clearing. You can minimize the panel or hide the desktop pet and still earn the full amount.
-2. Select **Visit garden** or **Garden**. Choose **Feed one** or click the basket to give Snorlax one berry. The second button shows how many berries you can give together, up to five. You can also save them for later.
-3. Give Snorlax five berries to see the first stretch and size change. The five sizes start at **0, 5, 30, 120 and 360** berries eaten. Snorlax never shrinks and keeps enjoying berries after reaching full size.
+3. Double-click **[Start PokeFocus.cmd](Start%20PokeFocus.cmd)** in File Explorer. Keep it in the project folder. On first launch, Electron may download its Windows runtime.
 
-The little portraits show the next handful. All seven colors share one count. The garden works during a run too. Check the phase and time below the clearing, then select that clock or the original tab to go back.
+**Already set up?** Double-click the launcher. Ordinary study works offline. After pulling code changes, rebuild before using the launcher again.
 
-### How short sessions count
+## Saves and backups
 
-Each five study minutes earns a berry. A completed three-minute timer leaves **3 / 5 min** in the garden. Complete another two minutes for the berry, even after restarting the app. A 17-minute timer gives three berries and saves two minutes.
+Progress lives in `.local/data/study.sqlite` on this computer. Git excludes the entire `.local/` folder, including backups, photos and test profiles. **Pushing the repository does not back up your study progress.**
 
-Routines pay once at the very end. Preparation, Focus and Review count, regardless of their names. Breaks, pauses and repeated attempts add no time to the reward. Finish the starter routine for five berries. Ending early or discarding earns nothing. You keep all previous progress. Old completed sessions stay in your history and the new basket starts empty.
+PokéFocus keeps three rolling verified saves and separate pre-upgrade copies under `.local/data/backups/`. For a recovery, close the app first and preserve the original folder. [Follow the backup and restore guide](docs/USER_GUIDE.md#find-your-saves-or-restore-a-backup).
 
-If you miss the arrival, look for the delivery message in the preview. The garden can replay a delivery without adding the berries again. Feeding is saved as soon as the bite begins. If your timer finishes mid-bite, the reward is saved right away and your companion waits for Snorlax to finish.
+## Development
 
-### Try the animations now
+Electron runs the Windows panel and transparent overlay. React and TypeScript drive the controls, Canvas draws the pixel art, Web Audio synthesises the sound and Node’s built-in SQLite stores progress. Vite and esbuild package the renderer and desktop code.
 
-Open **Test mode → Garden demo** with the test timer stopped. Select any of the eight companions at the top right. Try **Deliver +5**, then **Feed 5**. Pick a size or choose **Grow** for a stretch. Toggle **½ speed** before starting an animation. **Reset** gives you a fresh practice basket. **Back** leaves the demo. These berries, sizes and companion choices are temporary.
+After the Windows setup, use `npm start` to rebuild and launch. Close an idle instance first. Run `npm test` before committing. The [Windows workflow](.github/workflows/windows.yml) runs a clean install, build and automated tests on pushes and pull requests to `main`.
 
-[Watch the short loop](art/garden-preview.gif) or [inspect the pose sheet and berry designs](art/garden-review.png). The blue strip in the loop stands in for your desktop. You can also see the [Garden demo](art/garden-demo.png) and [compact layout](art/garden-compact.png).
-
-## Start a study routine
-
-1. Choose **Routines** at the top. Pick **Study Session** in the Routine menu, then press **Start** once.
-2. Minimize the panel and study. Your companion takes 3 minutes for Preparation, 17 for Focus, 5 for Review and 5 for Break. At minutes 3, 20 and 25 the next lap starts automatically. At minute 30 your companion celebrates and returns to Snorlax.
-3. The big clock and progress bar show the current lap. The line above them shows what's next and how much time is left in the entire routine. **Run again** repeats the routine.
-
-Choose **Timer** for a single countdown. The first launch starts on 25 minutes. The app remembers your last selection. [Preview the timer](art/control-panel.png) or [see the routine screen](art/routines.png).
-
-### Make it yours
-
-Choose **+ New**, **Edit** or **Duplicate** while stopped. Give the routine a name. Each phase has a type, an editable name and a whole number of minutes from 1 to 180. Use the arrows to change the order, **×** to remove a phase and **+ Add phase** for another. Repeated types are fine. Scroll through the list on a short screen. Keep at least one phase.
-
-Check the total and press **Save**. **Cancel** or **Esc** drops unsaved edits. You can also use Tab to move between controls and Enter to activate buttons. **Delete** asks for confirmation. Deleting the starter routine is permanent. You can create a fresh one with **+ New**.
-
-## Try it in 40 seconds
-
-Choose **Test mode → Routine test → Start**. Watch four 10-second laps. The timer reaches zero at 40 seconds, then your companion celebrates once and returns to the meadow. The Position slider covers all four laps. Exit testing with **Normal timer** or **Back to routines**. Test laps and previews never count as study or change your saved settings.
-
-### Take a 10-second tour
-
-Choose **Test mode**, then **Start**. Your companion runs out of the meadow and appears at the lower left of the desktop. Watch your companion run right, jump, climb, travel hand over hand across the ceiling and descend. At zero your companion lands, celebrates and runs back into the meadow. Try clicking something behind your companion. Your click should go straight through.
-
-- Pick **10s**, **30s** or **60s** while stopped. Choosing a time resets the test.
-- Drag **Position** to stop at a particular place. Use **Animation** to loop a pose there. **Show state** displays the pose and timer percentage.
-- **Resume** continues the lap from that position. **Reset** returns to the start.
-- If a button is dimmed, finish or end the session first.
-
-## Inspect an animation without recording your desktop
-
-Open **Test mode → Animation viewer**. The viewer has its own playback controls. It leaves any active test timer running.
-
-- **Clips** enlarges one animation. Choose **Running**, set **0.25×** and try **Prev** or **Next** to pause and step one frame. **Pixel grid** shows the individual pixels. Try **Ceiling grab**, **Looking down** or **Washing** next.
-- **Compare** plays the walk and run together. Each has its own frame count. A step advances both by one frame.
-- **Pacing** lets you try 3, 5, 17, 25 or 50 minutes in any movement style. The view follows your companion around your selected screen. Use the slider, jump to an edge or choose **Finish** to watch the landing. Try **60×** to find a moment, then **1×** to see how it feels during study. Each step here moves 50 milliseconds.
-- Choose **Back** or press **Esc** to return. You can also [open the full pose sheet](art/animation-review.png).
-
-## Study
-
-Click the number beside **Duration** and type 1 to 180 minutes, or use **−** and **+**. The default is 25 minutes. Choose **Pet size** and **Monitor**, then press **Start**.
-
-Set **Movement** before starting. **Natural** is the default, with short walks, bursts and little distractions like ear twitches and face washing. **Continuous** keeps moving. **Energetic** adds more bursts and small hops. The differences are easiest to see on longer sessions. All three finish one lap at zero.
-
-Want company without a timer? Turn on **Desktop pet** while stopped. Your companion will hang out on the desktop and occasionally look around. If your pet is already there when you start, the lap starts directly on the desktop.
-
-| Control | What happens |
+| Command | Purpose |
 | --- | --- |
-| Pause / Resume | Freezes the timer and companion, then continues where you stopped. |
-| Reset | On a routine, returns the current phase to its beginning and waits for Start. Earlier laps stay completed. On a single timer, restores the full time and lets you change the duration. |
-| End | Ends the session and brings your companion back to the garden. |
-| Desktop pet | During study, shows or hides your companion without stopping the clock. Resuming brings your pet back. |
-| Small dash at top right | Minimizes the panel. Click its taskbar icon to bring it back. |
-| X at top right | Saves your real session and quits both windows. Unsaved editor changes and test laps are temporary. |
+| `npm ci` | Install the exact dependencies in the lockfile. |
+| `npm run build` | Check strict TypeScript and build the panel, overlay, main process and preload. |
+| `npm start` | Build and run the desktop app. |
+| `npm test` | Run automated timing, pixel, environment, collection and storage tests. |
+| `npm run smoke` | Check desktop movement, routines and rewards on an interactive Windows desktop. |
+| `npm run environment-smoke` | Check layouts, photo export, visibility and muted audio on an interactive desktop. |
+| `npm run sheet` | Regenerate the Pikachu pose sheet and app icon. |
+| `npm run garden-sheet` · `npm run collection-sheet` | Render garden and hatching review sheets. |
+| `npm run roster-sheet` · `npm run environment-sheet` | Render the companion and seasonal review sheets. |
 
-You can drag the panel by its title. On smaller screens, scroll inside the panel if needed. If you have one screen, the list will have one choice. Windows decides how much space to reserve for the taskbar. An auto-hidden taskbar can temporarily overlap the route when it opens.
+The last four sheet commands accept `-- --gif` with FFmpeg on PATH. [Development and testing](docs/DEVELOPMENT.md) explains the disposable profiles, extra checks and Git workflow.
 
-## Resume after closing
+### Project structure
 
-Open the launcher again. If a session was interrupted, **Welcome back!** shows where you stopped. **Resume** continues that lap. **Discard** ends the run and keeps the saved routine. No time passes while PokéFocus is closed or waiting for your choice.
+| Location | Contents |
+| --- | --- |
+| [desktop/](desktop/) | Electron windows, typed bridge, session management and SQLite |
+| [src/](src/) | React views, timer logic, companion animation, garden and audio |
+| [art/](art/) · [tools/](tools/) | App icon, reference art, previews and their renderers |
+| [tests/](tests/) | Automated suites and separate interactive checks |
+| [docs/](docs/) | [User guide](docs/USER_GUIDE.md), [architecture](docs/ARCHITECTURE.md), [development](docs/DEVELOPMENT.md) and [assets](docs/ASSETS.md) |
+| [.github/](.github/) | Windows CI and issue forms |
 
-PokéFocus saves on changes, phase transitions and normal quit. During a run it also saves every five seconds. A sudden crash can roll back up to about five seconds under normal conditions. A stalled computer or failed disk write can make that gap longer. If a save warning appears, check free space and folder access and retry the action.
+## Roadmap and known limits
 
-### Find your saves or restore a backup
+- **Implemented through 4C** — desktop laps, custom routines, recovery, garden rewards, companion collection, weather, decorations and optional sound.
+- **Planned** — tasks, subjects, goals, history views, analytics and Windows packaging. See the [roadmap](ROADMAP.md) and [project vision](PROJECT_VISION.md).
+- **Current limits** — source-based Windows setup, local saves, northern-calendar seasons and a simulated forecast. Clock changes can affect timing. Mixed-DPI monitors, auto-hidden taskbars, long sleep/wake cycles and exclusive fullscreen apps need further physical testing.
 
-Open **.local → data** in the PokéFocus folder. The **study.sqlite** file holds routines, preferences, interrupted runs, session history, berries, Snorlax’s growth, garden settings, decorations and your collection. This includes nicknames, favourites, equipped companion, friendship, incubation and hatch results. A monitor that is disconnected falls back to the primary display. Test settings are temporary. The app works offline. This project is in a OneDrive folder, so your own Windows sync settings may also apply to these files.
+See [Contributing](CONTRIBUTING.md) for change review, testing and privacy expectations.
 
-After changes, quitting normally keeps the latest three verified **save-** copies under **.local → data → backups**. Separate **migration-** copies protect older databases before upgrades. To return to an earlier save, close PokéFocus first. Rename the entire **data** folder to an unused name such as **data-old**, then create a fresh **data** folder. Copy your chosen backup from **data-old → backups** into the new folder and name the copy **study.sqlite**. Reopen PokéFocus. Keep **data-old** until you have checked your routines and progress. Restoring goes back to the time of that backup.
+## Credits and rights
 
-## If something seems wrong
+PokéFocus is an **unofficial fan project** with no affiliation with Nintendo, Game Freak or The Pokémon Company. Pokémon names, characters and associated artwork belong to their respective rights holders. Reference artwork was supplied for this project. The pixel animations are rendered by the code in this repository.
 
-- If the panel is missing, double-click the launcher again. It brings the existing panel forward.
-- If your companion is missing, check **Desktop pet** and **Monitor**, or use **Reset**.
-- If feeding is dimmed, wait for the delivery or bite to finish and check your berry count.
-- If the garden is silent, open **Garden → Customise → Sound** and check **Audio**, the volume sliders and **Play minimised**. The setting inside the demo only affects that preview.
-- A visible history screen and an installer are future work.
-- If you move to a new computer or remove project files, the first setup may need internet and Node.js. If the launcher shows an error, share a screenshot of that window with your developer.
-
-See [the product vision](PROJECT_VISION.md) and [the roadmap](ROADMAP.md) for what comes next.
+The interface uses Jersey 10, Press Start 2P and Nunito through Fontsource. [Asset credits and provenance](docs/ASSETS.md) lists the references, font authors, third-party notices and outstanding permissions. No open-source licence has been selected for this project.
