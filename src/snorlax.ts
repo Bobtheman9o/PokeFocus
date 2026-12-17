@@ -204,7 +204,7 @@ export function snorlax(
   } else if (!stir && (!bite || time < 300)) {
     for (let i = 0; i < 3; i++) {
       const age = (now + 9500 - i * 760) % 9500
-      const x = hx + 22 + Math.floor(age / 260) + i * 2
+      const x = off ? hx + 21 - Math.floor(age / 580) + i : hx + 22 + Math.floor(age / 260) + i * 2
       const y = head - 4 - Math.floor(age / 155)
       if (age > 3300 || y < 2 - off) continue
       const r = age > 1450 ? 5 : 3

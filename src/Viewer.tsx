@@ -1,16 +1,17 @@
 import { useState, useRef, useEffect } from 'react'
-import { actions, clips, frameAt, type Pose } from './clips'
+import { type Pose } from './clips'
 import { type Snapshot, type Style, styles, exitMs, celebrateMs } from './session'
 import { locate, geometry } from './route'
-import { paint } from './pikachu'
+import { paint, companion, exposure } from './companions'
 
 const tabs = ['Clips', 'Compare', 'Pacing'] as const
 const minutesList = [3, 5, 17, 25, 50]
 const edgeNames = ['Ground', 'Right', 'Ceiling', 'Left']
-function Art({ pose, time, grid }: { pose: Pose; time: number; grid: boolean }) {
-  const n = frameAt(pose, time)
+function Art({ pose, time, grid, id }: { id?: string; pose: Pose; time: number; grid: boolean }) {
+  const n = exposure(id, pose, time)
+  const clips = companion(id).timing
   const ref = useRef<HTMLCanvasElement>(null)
-  useEffect(() => paint(ref.current!.getContext('2d')!, pose, n * clips[pose][1]), [pose, n])
+  useEffect(() => paint(ref.current!.getContext('2d')!, id, pose, n * clips[pose][1]), [id, pose, n, clips])
   return (
     <figure>
       <div className={grid ? 'pixelGrid' : ''}>
@@ -66,7 +67,7 @@ function Pacing({
   useEffect(() => {
     const g = stage.current!.getContext('2d')!
     const ctx = actor.current!.getContext('2d')!
-    paint(ctx, f.pose, f.tick, f.leftWall, f.accent)
+    paint(ctx, data.garden.partner, f.pose, f.tick, f.leftWall, f.accent)
     const X = Math.round(f.x / f.scale),
       Y = Math.round(f.y / f.scale)
     const width = Math.round(w / f.scale) + 48,
@@ -96,7 +97,7 @@ function Pacing({
     }
     if (time >= exitMs) g.drawImage(actor.current!, X, Y)
     g.restore()
-  }, [f.x, f.y, f.pose, f.tick, f.leftWall, w, h, f.scale, f.accent])
+  }, [f.x, f.y, f.pose, f.tick, f.leftWall, w, h, f.scale, f.accent, data.garden.partner])
   return (
     <>
       <canvas className="camera" ref={stage} width={132} height={86} />
@@ -133,6 +134,9 @@ function Pacing({
 }
 
 export function Viewer({ data, close }: { data: Snapshot; close: () => void }) {
+  const id = data.garden.partner,
+    clips = companion(id).timing,
+    actions = companion(id).poses
   const [tab, setTab] = useState<(typeof tabs)[number]>('Clips')
   const [pose, setPose] = useState<Pose>('Running')
   const [grid, setGrid] = useState(false)
@@ -174,7 +178,7 @@ export function Viewer({ data, close }: { data: Snapshot; close: () => void }) {
     play(false)
     function move(clip: Pose, t: number) {
       const [n, interval] = clips[clip]
-      return ((frameAt(clip, t) + n + dir) % n) * interval
+      return ((exposure(id, clip, t) + n + dir) % n) * interval
     }
     if (pace) seek(Math.max(0, Math.min(duration + 2000, time + dir * 50)))
     else if (compare) {
@@ -254,11 +258,11 @@ export function Viewer({ data, close }: { data: Snapshot; close: () => void }) {
           <div className={compare ? 'art pair' : 'art'}>
             {compare ? (
               <>
-                <Art pose="Walking" time={walkTime} grid={grid} />
-                <Art pose="Running" time={time} grid={grid} />
+                <Art id={id} pose="Walking" time={walkTime} grid={grid} />
+                <Art id={id} pose="Running" time={time} grid={grid} />
               </>
             ) : (
-              <Art pose={pose} time={time} grid={grid} />
+              <Art id={id} pose={pose} time={time} grid={grid} />
             )}
           </div>
           <label className="gridCheck">

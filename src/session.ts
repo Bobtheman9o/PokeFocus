@@ -1,4 +1,5 @@
 import { actions, type Pose } from './clips'
+import type { BookAction, Collection, PracticeAction } from './collection'
 import type { GardenCommand, Scene } from './rewards'
 import { demoRoutine, type Library, type Routine } from './routines'
 export { actions, type Pose }
@@ -31,6 +32,7 @@ export interface Session {
   scrubbing: boolean
 }
 export interface Snapshot {
+  collection: Collection
   garden: Scene
   session: Session
   monitors: Monitor[]
@@ -40,6 +42,8 @@ export interface Snapshot {
   error: string | null
 }
 export type Command =
+  | BookAction
+  | PracticeAction
   | GardenCommand
   | { type: 'tab'; value: Library['tab'] }
   | { type: 'selectRoutine' | 'deleteRoutine'; value: string }

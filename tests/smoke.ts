@@ -8,7 +8,8 @@ import { writeFileSync, mkdtempSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { initial, read } from '../src/session'
 import { Saves } from '../desktop/storage'
-import { geometry } from '../src/route'
+import { geometry, locate } from '../src/route'
+import { firstEgg } from '../src/collection'
 
 const local = join(__dirname, '..', '.local')
 mkdirSync(local, { recursive: true })
@@ -45,6 +46,7 @@ async function smoke() {
   assert(panel.isVisible())
   // Interactive check: place the Desktop pet switch under opaque sprite pixels.
   if (process.argv.includes('--click-test')) {
+    panel.setTitle('Click-through test')
     panel.setPosition(area.x, area.y + area.height - panel.getBounds().height)
     dispatch({ type: 'visibility' })
     await wait(400)
@@ -247,6 +249,48 @@ async function smoke() {
   await wait(2810)
   await savePanel('garden-growth')
   dispatch({ type: 'demo', action: 'back' })
+  const saved = snapshot().collection
+  dispatch({ type: 'practice', action: 'open' })
+  dispatch({ type: 'equip', id: firstEgg, practice: true })
+  dispatch({ type: 'practice', action: 'level', value: 4 })
+  dispatch({ type: 'practice', action: 'egg', value: 3 })
+  dispatch({ type: 'practice', action: 'percent', value: 95 })
+  await wait(340)
+  await savePanel('collection-demo')
+  dispatch({ type: 'practice', action: 'lap' })
+  const run = snapshot().session
+  assert.equal(snapshot().garden.partner, firstEgg)
+  for (const ms of [1590, 4250, 6780, 9200]) {
+    await wait(Math.max(0, run.since! + ms - Date.now()))
+    assert(overlay.isVisible() && !overlay.isFocusable() && overlay.isAlwaysOnTop())
+    const f = locate(run, monitor, Date.now())
+    const pad = 52
+    const x = Math.max(0, Math.floor(f.x / monitor.dpi) - pad)
+    const y = Math.max(0, Math.floor(f.y / monitor.dpi) - pad)
+    const width = Math.min(area.width - x, Math.ceil((48 * f.scale) / monitor.dpi) + pad * 2)
+    const height = Math.min(area.height - y, Math.ceil((48 * f.scale) / monitor.dpi) + pad * 2)
+    const capture = await overlay.capturePage({ x, y, width, height })
+    writeFileSync(join(local, 'dewbun-' + ms + '.png'), capture.toPNG())
+    const pixels = capture.toBitmap()
+    // Electron returns BGRA. Count the blue coat on all four edges.
+    let blue = 0
+    for (let i = 0; i < pixels.length; i += 4)
+      if (pixels[i] > 150 && pixels[i] - pixels[i + 2] > 65 && pixels[i + 3]) blue++
+    assert(blue > 20, 'Dewbun visible on desktop at ' + ms)
+  }
+  await wait(3300)
+  assert(!overlay.isVisible())
+  dispatch({ type: 'practice', action: 'percent', value: 100 })
+  const egg = snapshot().collection.egg!.id
+  dispatch({ type: 'hatch', egg, practice: true })
+  await wait(1550)
+  await savePanel('hatching')
+  await wait(3700)
+  await savePanel('hatched')
+  dispatch({ type: 'welcome', egg, value: 'Pip', equip: true, practice: true })
+  dispatch({ type: 'practice', action: 'back' })
+  assert.deepEqual(snapshot().collection, saved)
+  console.log('Collection demo, four Dewbun edges, hatch and practice isolation passed')
   dispatch({ type: 'mode', value: 0 })
   assert.equal(snapshot().garden.pantry.berries, 0)
   assert.equal(snapshot().garden.pantry.eaten, 0)

@@ -7,36 +7,7 @@ import { meadow } from '../src/meadow'
 import { clearing } from '../src/clearing'
 import { brush, spark, pickupFrame, berry, fruitIcon } from '../src/harvestArt'
 
-const frame = (width: number, height: number) => {
-  const image = new PNG({ width, height })
-  const colors = new Map<string, number>()
-  const g = {
-    fillStyle: '',
-    fillRect(x: number, y: number, w: number, h: number) {
-      const c = this.fillStyle
-      let color = colors.get(c)
-      if (!color) {
-        const hex = c === 'white' ? 'ffffff' : c.slice(1)
-        color = (parseInt(hex.slice(4, 6) + hex.slice(2, 4) + hex.slice(0, 2), 16) + 0xff000000) >>> 0
-        colors.set(c, color)
-      }
-      for (let b = Math.max(0, y); b < Math.min(height, y + h); b++)
-        for (let a = Math.max(0, x); a < Math.min(width, x + w); a++)
-          image.data.writeUInt32LE(color, 4 * (width * b + a))
-    },
-  }
-  return { image, g }
-}
-function scale(input: PNG, factor: number) {
-  const out = new PNG({ width: input.width * factor, height: input.height * factor })
-  for (let y = 0; y < out.height; y++)
-    for (let x = 0; x < out.width; x++)
-      out.data.writeUInt32LE(
-        input.data.readUInt32LE((Math.floor(y / factor) * input.width + Math.floor(x / factor)) * 4),
-        (y * out.width + x) * 4,
-      )
-  return out
-}
+import { frame, scale } from './raster'
 function art(sc: Scene, time: number, large = false) {
   const { image, g } = frame(198, large ? 180 : 76)
   meadow(g, large)

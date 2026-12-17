@@ -22,7 +22,15 @@ export function harvest(s: Session, carry: number) {
 
 export type Trip = { start: number; rate: number; amount: number; first: number }
 export type Meal = { start: number; rate: number; count: number; before: number }
-export type Scene = { pantry: Pantry; trip: Trip | null; meal: Meal | null; demo: boolean; slow: boolean }
+export type Scene = {
+  pantry: Pantry
+  trip: Trip | null
+  meal: Meal | null
+  demo: boolean
+  slow: boolean
+  partner?: string
+  returning?: string
+}
 export function scene(pantry: Pantry = emptyPantry()): Scene {
   return { pantry, trip: null, meal: null, demo: false, slow: false }
 }

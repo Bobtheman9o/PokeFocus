@@ -25,7 +25,7 @@ const palette = colors.map((c, i) =>
 export type Point = [number, number]
 type Pixels = Map<number, number>
 const key = (x: number, y: number) => (y + 64) * 256 + x + 64
-export function pixels(flip = false) {
+export function pixels(flip = false, ink = palette) {
   const out = new Uint32Array(cell * cell)
   let pixels: Pixels = new Map()
   function dot(x: number, y: number, c: number) {
@@ -61,7 +61,7 @@ export function pixels(flip = false) {
     function put(k: number, c: number) {
       const x = (k & 255) - 64,
         y = (k >> 8) - 64
-      if (x >= 0 && x < cell && y >= 0 && y < cell) out[y * cell + (flip ? cell - 1 - x : x)] = palette[c]
+      if (x >= 0 && x < cell && y >= 0 && y < cell) out[y * cell + (flip ? cell - 1 - x : x)] = ink[c]
     }
     if (outline)
       for (const k of pixels.keys()) {

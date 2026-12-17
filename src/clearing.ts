@@ -1,8 +1,9 @@
-import { brush, basket, berry, carrying, hero, spark, type Surface } from './harvestArt'
+import { companion } from './companions'
+import { brush, basket, berry, hero, spark, type Surface } from './harvestArt'
 import { desktopMs, deliveryMs, mealEnd, tripAge, type Scene } from './rewards'
 import { exitMs, celebrateMs, read, type Session } from './session'
 import { snorlax } from './snorlax'
-import { resting } from './route'
+
 import { period } from './clips'
 
 export const clearingHeight = 180
@@ -34,6 +35,7 @@ export function clearing(g: Surface, s: Session, scene: Scene, now: number, wide
   const t = read(s, now)
   const age = tripAge(trip, now),
     delivery = age < deliveryMs
+  const actor = companion(delivery ? (scene.returning ?? scene.partner) : scene.partner)
   const entering = delivery && age >= desktopMs
   const stamp = age - desktopMs
   if (wide) drifting(g, now)
@@ -42,7 +44,7 @@ export function clearing(g: Surface, s: Session, scene: Scene, now: number, wide
   const collecting = !!trip && age >= 0 && stamp < 1670
   const stash = Math.max(0, p.berries + held - (trip && stamp < 1670 ? trip.amount : 0))
   if (collecting) {
-    // The basket travels with Pikachu. Previously saved fruit waits on the cloth.
+    // The basket travels with the companion. Saved fruit waits on the cloth.
     if (stash) oval(134, ground, 10, 2, '#769552')
     for (let j = 0; j < Math.min(stash, 3); j++)
       berry(g, 134 + (stash === 1 ? 0 : [-5, 5, 0][j]), ground - (j === 2 ? 9 : 5), p.eaten + j)
@@ -58,11 +60,11 @@ export function clearing(g: Surface, s: Session, scene: Scene, now: number, wide
       const x = 151 + Math.round(73 * (1 - u) ** 1.35)
       const step = stamp < 1000 ? Math.floor(stamp / 100) : Math.max(0, 7 - Math.floor((stamp - 1000) / 88))
       oval(x, ground, 15, 2, '#739859')
-      carrying(g, x, ground, step, stamp < 1000, trip.amount, trip.first)
+      actor.carry(g, x, ground, step, stamp < 1000, trip.amount, trip.first)
     } else {
       const x = 132 + Math.min(10, Math.floor((stamp - 1670) / 25))
       oval(x + 24, ground, 13, 2, '#739859')
-      hero(g, x, ground - 47, 'Celebrating', stamp - 1670)
+      hero(g, x, ground - 47, 'Celebrating', stamp - 1670, true, actor.id)
       if (stamp < 2130) {
         spark(g, 122, ground - 17, 2)
         spark(g, 142, ground - 23, 2)
@@ -76,7 +78,7 @@ export function clearing(g: Surface, s: Session, scene: Scene, now: number, wide
   if (home || t.leaving || t.returned) {
     const away = t.leaving ? t.elapsed / exitMs : coming ? 1 - over / exitMs : 0
     const x = 142 + Math.round(62 * away)
-    const clip = resting(now)
+    const clip = actor.gardenIdle(now)
     oval(x + 24, ground - 1, 15, 3, '#98bf56')
     oval(x + 24, ground - 1, 11, 2, '#73a654')
     const moving = t.leaving || coming
@@ -87,6 +89,7 @@ export function clearing(g: Surface, s: Session, scene: Scene, now: number, wide
       moving ? 'Running' : clip.pose,
       moving ? ((t.leaving ? t.elapsed : over) * period('Running') * 1.9) / exitMs : clip.tick,
       !t.leaving,
+      actor.id,
     )
   }
 }

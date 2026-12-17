@@ -4,11 +4,17 @@ PokéFocus is a cozy Windows 11 study companion. The reward for concentrating is
 
 ## Two connected places
 
-Pikachu leaves the sleeping Snorlax in the meadow, completes one desktop lap for each phase and brings home berries after the last lap. Saved routines, interrupted-session recovery, the garden and permanent growth are available now. Users can also invite Pikachu onto the desktop without a timer.
+Pikachu or Dewbun leaves the sleeping Snorlax in the meadow, completes one desktop lap for each phase and brings home berries after the last lap. Saved routines, interrupted-session recovery, the garden, permanent growth and a two-entry Pokédex are available now. Users can also invite their companion onto the desktop without a timer.
 
 **The desktop** gives the user a quiet sense of time. A small animated companion traces the inside of one display’s usable perimeter. It starts at the lower left, runs right, jumps to the wall, climbs, swings across the top, descends the left wall, lands and celebrates. Its route represents elapsed time. The pace varies naturally with short rests, blinks and curious looks. Different companions can have their own ways of travelling. The pet never takes typing focus or intercepts clicks. The user controls its size, screen and visibility.
 
 **The garden** is a peaceful patch of pixel-art woodland where Snorlax sleeps, eats berries and gradually grows larger. Each five minutes of completed study earns a berry, with short sessions carrying forward. Growth comes from choosing to feed Snorlax. The first 25-minute timer can produce a visible change, and the final size takes 360 berries. There is no penalty for time away. The [berry shapes](art/berry-reference.png) and [pixel palette](art/berry-pixels.png) guide a mixed basket with a single total. Visiting creatures, decorations, changing light and optional ambient music are future ideas.
+
+## A first discovery
+
+A Common egg waits beside the meadow path. Thirty productive minutes make it ready to hatch. The owner chooses when to meet Dewbun, a round blue woodland hare with leaf ears, a small flower and a white tail. The [hatching sequence](art/hatching.gif) celebrates a discovery already saved locally. Friendship belongs to the companion that accompanied each completed study session. Badges commemorate time together. A change of companion never takes away friendship.
+
+The Pokédex should show only real entries. Four more shell designs are available in practice until they have a defined reward in the live collection. New species can use individual pixel renderers or future supplied sheets while sharing the timing, storage and reward rules.
 
 ## The long-term loop
 

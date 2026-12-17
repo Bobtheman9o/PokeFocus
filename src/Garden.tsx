@@ -1,5 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { meadow } from './meadow'
+import { Incubator } from './Pokedex'
+import { egg, nest, nestX, nestY } from './eggArt'
+import { friend, percent, type Egg } from './collection'
+import { companion } from './companions'
 import { clearing, clearingHeight } from './clearing'
 import { fruitIcon } from './harvestArt'
 import { read, type Session, type Snapshot, celebrateMs, exitMs } from './session'
@@ -20,8 +24,15 @@ import {
 const { send } = window.companion
 const berries = (n: number) => n + (n === 1 ? ' berry' : ' berries')
 
-type Props = { session: Session; garden: Scene; visit?: () => void; wide?: boolean; children?: ReactNode }
-export function Garden({ session, garden, visit, wide = false, children }: Props) {
+type Props = {
+  session: Session
+  garden: Scene
+  visit?: () => void
+  wide?: boolean
+  children?: ReactNode
+  incubating?: Egg | null
+}
+export function Garden({ session, garden, visit, wide = false, children, incubating }: Props) {
   const bg = useRef<HTMLCanvasElement>(null)
   const fg = useRef<HTMLCanvasElement>(null)
   const height = wide ? clearingHeight : 76
@@ -33,6 +44,11 @@ export function Garden({ session, garden, visit, wide = false, children }: Props
       const now = Date.now(),
         t = read(session, now)
       ctx.clearRect(0, 0, 198, height)
+      if (wide && incubating) {
+        nest(ctx)
+        egg(ctx, nestX, nestY, incubating.rarity, percent(incubating), now)
+        nest(ctx, true)
+      }
       clearing(ctx, session, garden, now, wide)
       const fast =
         busy(garden, now) || t.leaving || (t.returned && t.elapsed - t.duration < celebrateMs + exitMs)
@@ -40,7 +56,7 @@ export function Garden({ session, garden, visit, wide = false, children }: Props
     }
     draw()
     return () => clearTimeout(timer)
-  }, [session, garden, wide, height])
+  }, [session, garden, wide, height, incubating])
   const pending = garden.pantry.pending
   return (
     <div className={'scene' + (wide ? ' fullGarden' : '')}>
@@ -89,13 +105,15 @@ export function GardenView({ data, now, back }: { data: Snapshot; now: number; b
   const action = (action: 'stage' | 'grow' | 'reset' | 'deliver' | 'back' | 'speed', index?: number) =>
     send({ type: 'demo', action, index })
   const eating = meal && now < mealEnd(meal)
+  const courier = companion(g.returning ?? g.partner)
+  const name = friend(data.collection, courier.id)?.nickname
   const message = eating
     ? grew(meal) && now - meal.start > 3150 / meal.rate
       ? 'Snorlax grew!'
       : 'Munching · ' + berries(meal.count)
     : waiting && trip
       ? tripAge(trip, now) < desktopMs
-        ? 'Pikachu is on the way!'
+        ? (name && name.length <= 10 ? name : courier.name) + ' is on the way!'
         : '+' + berries(trip.amount) + ' delivered!'
       : pending
         ? '+' + berries(pending) + ' in the basket!'
@@ -116,7 +134,7 @@ export function GardenView({ data, now, back }: { data: Snapshot; now: number; b
           <button onClick={() => action('back')}>‹ Back</button>Garden demo <small>Practice only</small>
         </div>
       )}
-      <Garden session={s} garden={g} wide>
+      <Garden session={s} garden={g} wide incubating={demo ? null : data.collection.egg}>
         <button
           className="basketTarget"
           disabled={locked}
@@ -138,6 +156,9 @@ export function GardenView({ data, now, back }: { data: Snapshot; now: number; b
           </span>{' '}
           {clock(t.remaining)} ‹
         </button>
+      )}
+      {!demo && data.collection.egg && (
+        <Incubator egg={data.collection.egg} active={data.active} waiting={waiting} />
       )}
       <div className="harvestLine">
         <strong>

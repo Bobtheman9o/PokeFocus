@@ -11,7 +11,9 @@ import {
 import { copyRoutine, validRoutine, type Library } from '../src/routines'
 import { Saves, type Run } from './storage'
 import { GardenState } from './garden'
-import { desktopMs, scene, tripAge } from '../src/rewards'
+import { busy, desktopMs, scene, tripAge } from '../src/rewards'
+import { practiceBook, type Collection } from '../src/collection'
+import { preview } from './practice'
 
 function idle(l: Library): Session {
   const { minutes, size, monitor, style } = l
@@ -46,6 +48,9 @@ function edit(l: Library, c: Command): Library {
 }
 
 export class Study {
+  private book: Collection
+  private practice: Collection | null = null
+  private partner?: string
   garden: GardenState
   session: Session
   library: Library
@@ -53,16 +58,22 @@ export class Study {
   recovery: boolean
   error: string | null = null
   constructor(private saves: Saves) {
+    this.book = saves.collection()
     this.garden = new GardenState(saves)
     const { library, pending } = saves.load()
     this.library = library
     this.session = pending?.session ?? idle(library)
     this.run = pending?.run ?? null
+    if (this.run) this.partner = saves.runPartner(this.run.id)
     this.recovery = !!pending
   }
   snapshot(monitors: Monitor[]): Snapshot {
+    const collection = this.practice ?? this.book
+    const garden = this.session.mode ? this.garden.lab : this.garden.real
+    const partner = this.partner ?? collection.equipped
     return {
-      garden: this.session.mode ? this.garden.lab : this.garden.real,
+      collection,
+      garden: { ...garden, partner },
       session: this.session,
       monitors,
       library: this.library,
@@ -83,11 +94,19 @@ export class Study {
     const amount = this.saves.save(undefined, { run: this.run, session: this.session, now })
     if (read(this.session, now).complete) {
       this.garden.earned(amount ?? 0, now)
+      this.garden.real.returning = this.partner
+      this.partner = undefined
+      this.book = this.saves.collection()
       this.run = null
     }
   }
   replay(now: number) {
-    if (!this.run && !this.session.mode && (!this.session.visible || read(this.session, now).returned))
+    if (
+      !this.book.discovery &&
+      !this.run &&
+      !this.session.mode &&
+      (!this.session.visible || read(this.session, now).returned)
+    )
       this.garden.replay(now)
   }
   dispatch(c: Command, now: number, monitors: Monitor[]) {
@@ -100,6 +119,7 @@ export class Study {
       if (c.type === 'discard') {
         this.saves.save(undefined, { run: this.run, session: s, now, end: true })
         this.run = null
+        this.partner = undefined
         this.session = { ...idle(l), monitor: s.monitor }
       } else {
         const resumed = update(s, { type: 'start' }, now, monitors)
@@ -110,6 +130,50 @@ export class Study {
       return
     }
     if (t.complete && this.run) this.checkpoint(now)
+    if ((this.practice ?? this.book).discovery && c.type !== 'welcome') return
+    if (c.type === 'practice') {
+      if (!s.mode || this.garden.lab.demo) return
+      if (c.action === 'open') {
+        if (t.running) return
+        this.session = update(s, { type: 'end' }, now, monitors)
+        this.practice = practiceBook(now)
+      } else if (this.practice) {
+        if (c.action === 'back' || c.action === 'reset') {
+          this.session = update(s, { type: 'end' }, now, monitors)
+          this.practice = c.action === 'back' ? null : practiceBook(now)
+        } else if (c.action === 'lap') {
+          const lap = update(
+            update(s, { type: 'end' }, now, monitors),
+            { type: 'mode', value: 10 },
+            now,
+            monitors,
+          )
+          this.session = t.running ? lap : update(lap, { type: 'start' }, now, monitors)
+        } else this.practice = preview(this.practice, c, now)
+      }
+      return
+    }
+    if (
+      c.type === 'hatch' ||
+      c.type === 'welcome' ||
+      c.type === 'equip' ||
+      c.type === 'nickname' ||
+      c.type === 'favourite'
+    ) {
+      if (s.mode) {
+        if (c.practice === true && this.practice && !(t.running && c.type === 'hatch'))
+          this.practice = preview(this.practice, c, now)
+        return
+      }
+      if (c.practice || (c.type === 'hatch' && (this.run || busy(this.garden.real, now)))) return
+      const previous = this.book
+      this.book = this.saves.manage(c, now)
+      if (this.book.discovery) this.book.discovery.started = previous.discovery?.started ?? now
+      if (!this.run && (c.type === 'equip' || c.type === 'welcome') && !busy(this.garden.real, now))
+        this.garden.real.returning = undefined
+      return
+    }
+    if (this.practice) return
     if (c.type === 'demo' || c.type === 'seen' || c.type === 'feed') {
       if (c.type === 'demo') {
         if (!s.mode || t.running) return
@@ -130,6 +194,7 @@ export class Study {
       if (s.mode !== next.mode) {
         this.garden.lab = scene()
         this.garden.real.trip = null
+        this.garden.real.returning = undefined
       }
       this.session = next.mode ? next : idle(l)
       return
@@ -140,6 +205,7 @@ export class Study {
         this.saves.save(changed)
         this.library = changed
         this.garden.real.trip = null
+        this.garden.real.returning = undefined
         this.session = { ...idle(changed), monitor: s.monitor, visible: s.visible && !t.complete }
         return
       }
@@ -165,6 +231,9 @@ export class Study {
       run ? { run, now, session: ending ? s : session, end: ending } : undefined,
     )
     this.session = session
+    if (run && !this.run) this.partner = this.book.equipped
+    if (ending) this.partner = undefined
+    if (!this.run || ending) this.garden.real.returning = undefined
     if (['start', 'end', 'reset', 'minutes'].includes(c.type) || (c.type === 'visibility' && !pickup))
       this.garden.real.trip = null
     this.library = library

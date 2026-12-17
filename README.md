@@ -1,18 +1,38 @@
 # PokéFocus
 
-A Windows study timer with a pixel-art Pikachu. Finish a timer or routine to bring berries home to a sleeping Snorlax.
+A Windows study timer with pixel-art companions. Finish a timer or routine to bring berries home to Snorlax, warm an egg and grow your friendship.
 
 ## Open the app
 
 1. Open the **PokeFocus** folder in Documents → ChatGPT.
 2. Double-click **Start PokeFocus.cmd**. If Windows hides file extensions, it may say **Start PokeFocus**.
-3. A black window may flash briefly. Look for Pikachu beside a sleeping Snorlax in the meadow.
+3. A black window may flash briefly. Look for your companion beside a sleeping Snorlax in the meadow.
 
 The app is already set up on this computer and works offline. Keep the launcher in its folder. To put it on the desktop, right-click the launcher and choose **Show more options → Send to → Desktop (create shortcut)**.
 
+## Meet your first new companion
+
+1. Start with **Pikachu**. Open **Garden** to find a spotted Common egg in a straw nest. New and upgraded saves receive this egg automatically. Previously completed runs stay in your history. Incubation and friendship start with completed study in this version.
+2. Finish **30 productive minutes** across one or more sessions. A 25-minute timer and a five-minute timer work well. Each completed run advances the egg, friendship and berries together. Any short minutes count even when the basket has no new berry yet.
+3. Check **Garden** for the remaining minutes. When the egg is ready, finish your current session and wait for any delivery or bite to settle. Select **Hatch**. You can skip the animation. If the app closes during the reveal, the discovery will be waiting next time.
+4. Give your new friend a nickname if you like. **Equip now** puts Dewbun on your desktop laps and in the meadow. **Keep current** leaves your previous companion equipped.
+5. In **Pokédex**, choose a portrait, tap the heart to mark a favourite, or enter a nickname and press **Save**. Save a blank nickname to restore the species name. Choosing **Equip next** during study keeps your current companion on that run through its last lap and delivery. The next session uses your new choice.
+
+The [Pokédex](art/pokedex.png) shows when each companion joined, completed productive sessions and study time together. Friendship reaches levels 1–5 at 0, 2, 5, 10 and 25 hours. Level 3 grants a companion-specific badge. Level 5 earns **Best friends**. Time away never costs progress.
+
+Only the first Common egg is available in normal play. It always hatches Dewbun. Once both companions are yours, the collection is complete for this version.
+
+### Try the collection without waiting
+
+With the timer stopped, open **Test mode → Collection demo**. Select a companion, try **Desktop lap**, or choose a friendship level. Select an egg, drag the incubation slider or choose a cracking stage. **Preview hatch** demonstrates the whole reveal from any percentage. **Reset** starts fresh. **Back** returns to the other practice tools.
+
+The five practice shells show Common (30 minutes), Uncommon (60), Rare (180), Epic (360) and Legendary (720). They all reveal Dewbun in practice. Practice progress stays separate from your saves.
+
+[Watch the hatch](art/hatching.gif) · [See the nest](art/incubator.png) · [Compact garden](art/incubator-compact.png) · [View the discovery](art/discovery.png) · [Explore the demo](art/collection-demo.png) · [Inspect all five shell designs](art/collection-review.png)
+
 ## Bring home your first basket
 
-1. Pick **Timer**, set **25 min** and choose **Start**. Finish the countdown to earn five berries. Pikachu celebrates, scoops up a basket and carries it to the clearing. You can minimize the panel or hide the desktop pet and still earn the full amount.
+1. Pick **Timer**, set **25 min** and choose **Start**. Finish the countdown to earn five berries. Your companion celebrates, scoops up a basket and carries it to the clearing. You can minimize the panel or hide the desktop pet and still earn the full amount.
 2. Select **Visit garden** or **Garden**. Choose **Feed one** or click the basket to give Snorlax one berry. The second button shows how many berries you can give together, up to five. You can also save them for later.
 3. Give Snorlax five berries to see the first stretch and size change. The five sizes start at **0, 5, 30, 120 and 360** berries eaten. Snorlax never shrinks and keeps enjoying berries after reaching full size.
 
@@ -24,7 +44,7 @@ Each five study minutes earns a berry. A completed three-minute timer leaves **3
 
 Routines pay once at the very end. Preparation, Focus and Review count, regardless of their names. Breaks, pauses and repeated attempts add no time to the reward. Finish the starter routine for five berries. Ending early or discarding earns nothing. You keep all previous progress. Old completed sessions stay in your history and the new basket starts empty.
 
-If you miss the arrival, look for the delivery message in the preview. The garden can replay a delivery without adding the berries again. Feeding is saved as soon as the bite begins. If your timer finishes mid-bite, the reward is saved right away and Pikachu waits for Snorlax to finish.
+If you miss the arrival, look for the delivery message in the preview. The garden can replay a delivery without adding the berries again. Feeding is saved as soon as the bite begins. If your timer finishes mid-bite, the reward is saved right away and your companion waits for Snorlax to finish.
 
 ### Try the animations now
 
@@ -35,7 +55,7 @@ Open **Test mode → Garden demo** with the test timer stopped. Try **Deliver +5
 ## Start a study routine
 
 1. Choose **Routines** at the top. Pick **Study Session** in the Routine menu, then press **Start** once.
-2. Minimize the panel and study. Pikachu takes 3 minutes for Preparation, 17 for Focus, 5 for Review and 5 for Break. At minutes 3, 20 and 25 he starts the next lap automatically. At minute 30 he celebrates and returns to Snorlax.
+2. Minimize the panel and study. Your companion takes 3 minutes for Preparation, 17 for Focus, 5 for Review and 5 for Break. At minutes 3, 20 and 25 the next lap starts automatically. At minute 30 your companion celebrates and returns to Snorlax.
 3. The big clock and progress bar show the current lap. The line above them shows what's next and how much time is left in the entire routine. **Run again** repeats the routine.
 
 Choose **Timer** for a single countdown. The first launch starts on 25 minutes. The app remembers your last selection. [Preview the timer](art/control-panel.png) or [see the routine screen](art/routines.png).
@@ -48,11 +68,11 @@ Check the total and press **Save**. **Cancel** or **Esc** drops unsaved edits. Y
 
 ## Try it in 40 seconds
 
-Choose **Test mode → Routine test → Start**. Watch four 10-second laps. The timer reaches zero at 40 seconds, then Pikachu celebrates once and returns to the meadow. The Position slider covers all four laps. Exit testing with **Normal timer** or **Back to routines**. Test laps and previews never count as study or change your saved settings.
+Choose **Test mode → Routine test → Start**. Watch four 10-second laps. The timer reaches zero at 40 seconds, then your companion celebrates once and returns to the meadow. The Position slider covers all four laps. Exit testing with **Normal timer** or **Back to routines**. Test laps and previews never count as study or change your saved settings.
 
 ### Take a 10-second tour
 
-Choose **Test mode**, then **Start**. Pikachu runs out of the meadow and appears at the lower left of the desktop. Watch him run right, jump, climb, travel hand over hand across the ceiling and descend. At zero he lands, celebrates and runs back into the meadow. Try clicking something behind him. Your click should go straight through.
+Choose **Test mode**, then **Start**. Your companion runs out of the meadow and appears at the lower left of the desktop. Watch your companion run right, jump, climb, travel hand over hand across the ceiling and descend. At zero your companion lands, celebrates and runs back into the meadow. Try clicking something behind your companion. Your click should go straight through.
 
 - Pick **10s**, **30s** or **60s** while stopped. Choosing a time resets the test.
 - Drag **Position** to stop at a particular place. Use **Animation** to loop a pose there. **Show state** displays the pose and timer percentage.
@@ -65,7 +85,7 @@ Open **Test mode → Animation viewer**. The viewer has its own playback control
 
 - **Clips** enlarges one animation. Choose **Running**, set **0.25×** and try **Prev** or **Next** to pause and step one frame. **Pixel grid** shows the individual pixels. Try **Ceiling grab**, **Looking down** or **Washing** next.
 - **Compare** plays the walk and run together. Each has its own frame count. A step advances both by one frame.
-- **Pacing** lets you try 3, 5, 17, 25 or 50 minutes in any movement style. The view follows Pikachu around your selected screen. Use the slider, jump to an edge or choose **Finish** to watch the landing. Try **60×** to find a moment, then **1×** to see how it feels during study. Each step here moves 50 milliseconds.
+- **Pacing** lets you try 3, 5, 17, 25 or 50 minutes in any movement style. The view follows your companion around your selected screen. Use the slider, jump to an edge or choose **Finish** to watch the landing. Try **60×** to find a moment, then **1×** to see how it feels during study. Each step here moves 50 milliseconds.
 - Choose **Back** or press **Esc** to return. You can also [open the full pose sheet](art/animation-review.png).
 
 ## Study
@@ -74,14 +94,14 @@ Click the number beside **Duration** and type 1 to 180 minutes, or use **−** a
 
 Set **Movement** before starting. **Natural** is the default, with short walks, bursts and little distractions like ear twitches and face washing. **Continuous** keeps moving. **Energetic** adds more bursts and small hops. The differences are easiest to see on longer sessions. All three finish one lap at zero.
 
-Want company without a timer? Turn on **Desktop pet** while stopped. Pikachu will hang out on the desktop and occasionally look around. If he's already there when you start, the lap starts directly on the desktop.
+Want company without a timer? Turn on **Desktop pet** while stopped. Your companion will hang out on the desktop and occasionally look around. If your pet is already there when you start, the lap starts directly on the desktop.
 
 | Control | What happens |
 | --- | --- |
 | Pause / Resume | Freezes the timer and companion, then continues where you stopped. |
 | Reset | On a routine, returns the current phase to its beginning and waits for Start. Earlier laps stay completed. On a single timer, restores the full time and lets you change the duration. |
-| End | Ends the session and brings Pikachu back to the garden. |
-| Desktop pet | During study, shows or hides Pikachu without stopping the clock. Resuming shows him again. |
+| End | Ends the session and brings your companion back to the garden. |
+| Desktop pet | During study, shows or hides your companion without stopping the clock. Resuming brings your pet back. |
 | Small dash at top right | Minimizes the panel. Click its taskbar icon to bring it back. |
 | X at top right | Saves your real session and quits both windows. Unsaved editor changes and test laps are temporary. |
 
@@ -95,14 +115,14 @@ PokéFocus saves on changes, phase transitions and normal quit. During a run it 
 
 ### Find your saves or restore a backup
 
-Open **.local → data** in the PokéFocus folder. The **study.sqlite** file holds routines, preferences, interrupted runs, session and phase history, your basket, partial minutes, unseen deliveries and lifetime berries eaten. A monitor that is disconnected falls back to the primary display. Test settings are temporary. The app works offline. This project is in a OneDrive folder, so your own Windows sync settings may also apply to these files.
+Open **.local → data** in the PokéFocus folder. The **study.sqlite** file holds routines, preferences, interrupted runs, session history, berries, Snorlax’s growth and your collection. This includes nicknames, favourites, equipped companion, friendship, incubation and hatch results. A monitor that is disconnected falls back to the primary display. Test settings are temporary. The app works offline. This project is in a OneDrive folder, so your own Windows sync settings may also apply to these files.
 
 After changes, quitting normally keeps the latest three verified **save-** copies under **.local → data → backups**. Separate **migration-** copies protect older databases before upgrades. To return to an earlier save, close PokéFocus first. Rename the entire **data** folder to an unused name such as **data-old**, then create a fresh **data** folder. Copy your chosen backup from **data-old → backups** into the new folder and name the copy **study.sqlite**. Reopen PokéFocus. Keep **data-old** until you have checked your routines and progress. Restoring goes back to the time of that backup.
 
 ## If something seems wrong
 
 - If the panel is missing, double-click the launcher again. It brings the existing panel forward.
-- If Pikachu is missing, check **Desktop pet** and **Monitor**, or use **Reset**.
+- If your companion is missing, check **Desktop pet** and **Monitor**, or use **Reset**.
 - If feeding is dimmed, wait for the delivery or bite to finish and check your berry count.
 - Sound, a visible history screen and an installer are future work.
 - If you move to a new computer or remove project files, the first setup may need internet and Node.js. If the launcher shows an error, share a screenshot of that window with your developer.

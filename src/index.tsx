@@ -1,10 +1,10 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState } from 'react'
-import { actions, read, styles, type Style, type Pose, type Snapshot } from './session'
+import { read, styles, type Style, type Pose, type Snapshot } from './session'
 import { cell, locate, geometry } from './route'
 import { pickupFrame } from './harvestArt'
 import { busy, desktopMs, tripAge } from './rewards'
-import { frameKey, paint } from './pikachu'
+import { frameKey, paint, companion } from './companions'
 import { Garden, GardenView } from './Garden'
 import { clock, type Routine } from './routines'
 import { Editor, PhaseLine, Recovery, RoutinePicker } from './RoutineViews'
@@ -15,6 +15,8 @@ import '@fontsource/nunito/latin-800.css'
 import './panel.css'
 import './routines.css'
 import './garden.css'
+import { Pokedex, CollectionDemo, DiscoveryView } from './Pokedex'
+import './collection.css'
 
 const desktop = location.hash === '#overlay'
 const { send, watch } = window.companion
@@ -42,7 +44,8 @@ function Sprite() {
       const { session: s } = snapshot
       const now = Date.now()
       const { running, leaving, returned } = read(s, now)
-      const { trip, demo } = snapshot.garden
+      const { trip, demo, returning } = snapshot.garden
+      const partner = returning ?? snapshot.garden.partner
       const age = tripAge(trip, now)
       const m = monitorOf(snapshot)
       const dpi = window.devicePixelRatio
@@ -55,7 +58,7 @@ function Sprite() {
         el.style.left = '0'
         el.style.top = h / dpi + 'px'
         ctx.clearRect(0, 0, 64, cell)
-        pickupFrame(ctx, Math.max(0, age), trip.amount, trip.first)
+        pickupFrame(ctx, Math.max(0, age), trip.amount, trip.first, partner)
         next = ts + 30
         return
       }
@@ -69,9 +72,9 @@ function Sprite() {
       }
       const frame = locate(s, viewport, now)
       const { pose, tick, x, y, scale, leftWall } = frame
-      const id = frameKey(pose, tick, leftWall, frame.accent)
+      const id = frameKey(partner, pose, tick, leftWall, frame.accent)
       if (id !== last) {
-        paint(ctx, pose, tick, leftWall, frame.accent)
+        paint(ctx, partner, pose, tick, leftWall, frame.accent)
         last = id
       }
       const p = [x, y, scale, dpi].join(',')
@@ -185,6 +188,7 @@ function Panel() {
   const [draft, edit] = useState<Routine | null>(null)
   const [viewer, show] = useState(false)
   const [gardenOpen, visit] = useState(false)
+  const [dex, browse] = useState(false)
   useEffect(() => {
     const off = watch((data) => {
       setData(data)
@@ -210,6 +214,7 @@ function Panel() {
   const inGarden = gardenOpen || data.garden.demo
   function choose(tab: 'timer' | 'routines') {
     visit(false)
+    browse(false)
     if (data?.library.tab !== tab) send({ type: 'tab', value: tab })
   }
   const label = running
@@ -239,6 +244,10 @@ function Panel() {
       )}
       {data.recovery ? (
         <Recovery data={data} />
+      ) : data.collection.discovery ? (
+        <DiscoveryView discovery={data.collection.discovery} practice={data.collection.practice} />
+      ) : data.collection.practice ? (
+        <CollectionDemo data={data} running={running} remaining={remaining} />
       ) : draft ? (
         <Editor data={data} draft={draft} close={() => edit(null)} />
       ) : viewer ? (
@@ -250,24 +259,41 @@ function Panel() {
               <div className="group modeTabs">
                 <button
                   disabled={locked && routines}
-                  aria-pressed={!inGarden && !routines}
+                  aria-pressed={!dex && !inGarden && !routines}
                   onClick={() => choose('timer')}
                 >
                   Timer
                 </button>
                 <button
                   disabled={locked && !routines}
-                  aria-pressed={!inGarden && routines}
+                  aria-pressed={!dex && !inGarden && routines}
                   onClick={() => choose('routines')}
                 >
                   Routines
                 </button>
-                <button aria-pressed={inGarden} onClick={() => visit(true)}>
+                <button
+                  aria-pressed={inGarden}
+                  onClick={() => {
+                    browse(false)
+                    visit(true)
+                  }}
+                >
                   Garden
+                </button>
+                <button
+                  aria-pressed={dex}
+                  onClick={() => {
+                    visit(false)
+                    browse(true)
+                  }}
+                >
+                  Pokédex
                 </button>
               </div>
             )}
-            {inGarden ? (
+            {dex ? (
+              <Pokedex data={data} now={now} />
+            ) : inGarden ? (
               <GardenView data={data} now={now} back={() => visit(false)} />
             ) : (
               <>
@@ -307,7 +333,7 @@ function Panel() {
                       </button>
                       <button
                         className="end"
-                        title="End session and hide Pikachu"
+                        title="End session and hide the desktop pet"
                         onClick={() => send({ type: 'end' })}
                       >
                         <Icon name="end" />
@@ -350,21 +376,28 @@ function Panel() {
                         onChange={(e) => send({ type: 'preview', value: (e.target.value as Pose) || null })}
                       >
                         <option value="">Follow route</option>
-                        {actions.map((p) => (
+                        {companion(data.garden.partner).poses.map((p) => (
                           <option key={p}>{p}</option>
                         ))}
                       </select>
                     </div>
                     <div className="viewers">
                       <button className="openViewer" onClick={() => show(true)}>
-                        Animation viewer ›
+                        Animation viewer
                       </button>
                       <button
                         className="openViewer"
                         disabled={running}
                         onClick={() => send({ type: 'demo', action: 'open' })}
                       >
-                        Garden demo ›
+                        Garden demo
+                      </button>
+                      <button
+                        className="openViewer"
+                        disabled={running}
+                        onClick={() => send({ type: 'practice', action: 'open' })}
+                      >
+                        Collection demo
                       </button>
                     </div>
                     <div className="debug">
@@ -442,7 +475,7 @@ function Panel() {
               </>
             )}
           </section>
-          {!inGarden && (
+          {!dex && !inGarden && (
             <footer>
               <button
                 className="switch"

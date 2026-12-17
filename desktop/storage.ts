@@ -1,4 +1,6 @@
 import { DatabaseSync } from 'node:sqlite'
+import { changeBook, collectionSchema, loadCollection, startCollection, studyTogether } from './collection'
+import type { BookAction } from '../src/collection'
 import { canFeed, harvest, type Pantry } from '../src/rewards'
 import { mkdirSync, readdirSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
@@ -60,6 +62,7 @@ const schema = [
      amount INTEGER NOT NULL, seen INTEGER NOT NULL DEFAULT 0
    );
    CREATE INDEX unseen ON harvests(seen) WHERE seen=0`,
+  collectionSchema,
 ]
 
 // Only the main process owns this connection. The library blob preserves
@@ -85,9 +88,11 @@ export class Saves {
           for (let index = v; index < schema.length; index++) {
             this.db.exec(schema[index])
             if (index === 0) this.writeLibrary(firstLibrary(monitor))
+            if (index === 3) startCollection(this.db)
             this.db.exec('PRAGMA user_version=' + (index + 1))
           }
           this.load()
+          this.collection()
         })
       }
     } catch (error) {
@@ -152,6 +157,16 @@ export class Saves {
     })
     return award
   }
+  collection() {
+    return loadCollection(this.db)
+  }
+  runPartner(id: string) {
+    return String(this.db.prepare('SELECT partner FROM run_partners WHERE run_id=?').get(id)!.partner)
+  }
+  manage(c: BookAction, now: number) {
+    this.transaction(() => changeBook(this.db, c, now))
+    return this.collection()
+  }
   pantry(): Pantry {
     const row = this.db
       .prepare(
@@ -200,6 +215,9 @@ export class Saves {
       status,
     )
     if (!result.changes) return 0
+    this.db
+      .prepare('INSERT OR IGNORE INTO run_partners SELECT ?,partner FROM equipment WHERE id=1')
+      .run(run.id)
     // Resolve every crossed boundary, including those missed during a late
     // callback. A finished phase is immutable across resets and restarts.
     const phases = s.routine?.phases ?? [{ kind: 'Focus', name: 'Timer', minutes: s.minutes }]
@@ -219,6 +237,7 @@ export class Saves {
     const { amount, minutes, eligible } = harvest(s, this.pantry().minutes)
     if (!eligible) return 0
     this.db.prepare('INSERT INTO harvests VALUES(?,?,?,?)').run(run.id, eligible, amount, amount ? 0 : 1)
+    studyTogether(this.db, run.id, eligible)
     this.db
       .prepare('UPDATE garden SET minutes=?, berries=berries+?,revision=revision+1 WHERE id=1')
       .run(minutes, amount)
