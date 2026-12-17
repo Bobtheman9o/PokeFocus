@@ -218,3 +218,41 @@ export function spark(g: Surface, x: number, y: number, r: number) {
   box(0, -r, 1, 2 * r + 1, '#fffcb5')
   box(0, 0, 1, 1, '#ffffff')
 }
+// Keep immutable sprite runs separate from the basket and moving effects.
+// Every garden sprite uses the same horizontal pixel strips, including when
+// viewed in silhouette or reversed.
+const atlas = new Map<string, [number, number, number, string][]>()
+export function drawTile(
+  g: Surface,
+  x: number,
+  y: number,
+  key: string,
+  render: () => Uint32Array,
+  flip = false,
+  silhouette = false,
+) {
+  let strips = atlas.get(key)
+  if (!strips) {
+    const px = render()
+    strips = []
+    for (let i = 0; i < px.length;) {
+      const n = px[i],
+        sx = i % 48,
+        row = Math.floor(i / 48)
+      let width = 1
+      while (sx + width < 48 && px[i + width] === n) width++
+      if (n)
+        strips.push([
+          sx,
+          row,
+          width,
+          '#' +
+            [n & 255, (n >> 8) & 255, (n >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join(''),
+        ])
+      i += width
+    }
+    atlas.set(key, strips)
+  }
+  const { box } = brush(g, x, y)
+  for (const [a, b, w, c] of strips) box(flip ? 48 - a - w : a, b, w, 1, silhouette ? '#384763' : c)
+}

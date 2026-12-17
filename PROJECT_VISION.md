@@ -4,7 +4,7 @@ PokéFocus is a cozy Windows 11 study companion. The reward for concentrating is
 
 ## Two connected places
 
-Pikachu or Dewbun leaves the sleeping Snorlax in the meadow, completes one desktop lap for each phase and brings home berries after the last lap. Saved routines, interrupted-session recovery, the garden, permanent growth and a two-entry Pokédex are available now. Users can also invite their companion onto the desktop without a timer.
+The chosen companion leaves the sleeping Snorlax in the meadow, completes one desktop lap for each phase and brings home berries after the last lap. Saved routines, interrupted-session recovery, the garden, permanent growth and an eight-entry Pokédex are available now. Users can also invite their companion onto the desktop without a timer.
 
 **The desktop** gives the user a quiet sense of time. A small animated companion traces the inside of one display’s usable perimeter. It starts at the lower left, runs right, jumps to the wall, climbs, swings across the top, descends the left wall, lands and celebrates. Its route represents elapsed time. The pace varies naturally with short rests, blinks and curious looks. Different companions can have their own ways of travelling. The pet never takes typing focus or intercepts clicks. The user controls its size, screen and visibility.
 
@@ -14,7 +14,7 @@ Pikachu or Dewbun leaves the sleeping Snorlax in the meadow, completes one deskt
 
 A Common egg waits beside the meadow path. Thirty productive minutes make it ready to hatch. The owner chooses when to meet Dewbun, a round blue woodland hare with leaf ears, a small flower and a white tail. The [hatching sequence](art/hatching.gif) celebrates a discovery already saved locally. Friendship belongs to the companion that accompanied each completed study session. Badges commemorate time together. A change of companion never takes away friendship.
 
-The Pokédex should show only real entries. Four more shell designs are available in practice until they have a defined reward in the live collection. New species can use individual pixel renderers or future supplied sheets while sharing the timing, storage and reward rules.
+The Pokédex shows only real entries. After Dewbun, choose the next egg for Squirtle, Charmander, Bulbasaur, Snivy, Popplio or Mew. Their [pixel animations](art/companions.gif) adapt the six supplied character references. Each has its own details, from Charmander’s flickering flame to Popplio’s flippers. Pikachu now steps behind the berry basket with both paws tucked around its handle.
 
 ## The long-term loop
 

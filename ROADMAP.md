@@ -55,12 +55,13 @@ The local checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. K
 
 - [x] Preserved the Milestone 3 build at tag `milestone-3` (`f491710`). Schema v4 backs up v3 before adding the collection and linking resumed runs to Pikachu. Completed history stays intact.
 - [x] Added the [Pokédex](art/pokedex.png), companion registry, favourites, nicknames, acquisition dates, individual study totals, session counts, friendship levels and cosmetic badges. The companion at the start keeps credit through recovery and switching.
-- [x] Drew [Dewbun and five egg designs](art/collection-review.png). Only the 30-minute Common egg has a live reward. [Hatching](art/hatching.gif) is manual and saves before playback. The other shells are practice previews.
+- [x] Drew [Dewbun and five egg designs](art/collection-review.png). The first 30-minute Common egg hatches Dewbun. [Hatching](art/hatching.gif) is manual and saves before playback.
 - [x] Tested time eligibility, failed writes, repeated inputs, version 3 restoration, interrupted hatches and demo isolation with disposable profiles. Inspected full and compact Windows layouts. Captured all four edges of a ten-second Dewbun lap. Checked shutdown mid-hatch and two relaunches with a seeded almost-complete run.
 
 ## 4B · Collection and personalization
 
-- [ ] Add more original or user-supplied companions. Offer further eggs as they gain real hatch results. Add a user-facing sprite import workflow when the supported art formats are defined.
+- [x] Added [six companions](art/companions.gif) from the supplied references, a choice of new eggs after Dewbun, practice couriers, and compact two-paw basket grips for Pikachu and Dewbun. The pre-expansion checkpoint is `milestone-4a` at `0ba91e9`. The expanded collection keeps schema v4.
+- [ ] Add a user-facing sprite import workflow when the supported art formats are defined.
 - [ ] Add decorations, day and night lighting, optional sound effects and ambient music.
 
 ## 5 · Study planning and reflection

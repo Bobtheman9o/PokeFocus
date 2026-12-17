@@ -69,18 +69,18 @@
 }
 .entries {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 7px;
-  max-height: 160px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  padding: 10px 0 12px;
+  padding: 8px 0 10px;
 }
 .entries button {
-  justify-content: flex-start;
-  font-size: 25px;
-  height: 70px;
-  text-align: left;
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  padding: 0 2px 5px;
+  font-size: 19px;
+  height: 74px;
   --fill: #fffbec;
   --shade: #e7cca0;
   min-width: 0;
@@ -90,13 +90,26 @@
   --fill: #b8ebca;
   --shade: #7bb983;
 }
-.entries span {
-  min-width: 0;
+.entries .marker {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  color: #b7264c;
+  font: 17px Arial;
 }
-.entries small {
-  display: block;
-  color: #734736;
-  font-size: 19px;
+.entries .marker canvas {
+  width: 23px;
+}
+.entries .warming {
+  --fill: #ffe9ac;
+  --shade: #eab562;
+}
+.entries .locked {
+  --fill: #eee4cb;
+  --shade: #c5b790;
+}
+.entries b {
+  max-width: 100%;
 }
 .entries b,
 .friendTitle strong {
@@ -123,9 +136,9 @@
 .field canvas:nth-child(2) {
   position: absolute;
   left: 50%;
-  bottom: 7%;
+  bottom: 4%;
   transform: translateX(-50%);
-  height: 94.74%;
+  height: min(96%, 144px);
 }
 .field div {
   position: absolute;
@@ -144,7 +157,7 @@
   background: #dafff2;
 }
 .friendTitle {
-  margin: 10px 0;
+  margin: 8px 0;
 }
 .friendTitle strong,
 .dialogue strong,
@@ -209,6 +222,10 @@
   border-radius: 4px;
   padding: 2px 6px;
 }
+.dex .bond {
+  margin-top: 8px;
+  padding-block: 6px;
+}
 .bond progress,
 .incubator progress {
   appearance: none;
@@ -234,8 +251,8 @@
   box-shadow: inset 0 3px #a0e9ca;
 }
 .stats {
-  margin: 10px 0 0;
-  padding-top: 7px;
+  margin: 6px 0 0;
+  padding-top: 4px;
   border-top: 3px dashed #deb77f;
   text-align: center;
 }
@@ -257,6 +274,34 @@
 .unknown canvas {
   margin: 0 auto;
   width: 60px;
+}
+.unknown button {
+  margin: 12px auto 0;
+}
+.unknown small {
+  display: block;
+  color: #734736;
+  margin-top: 8px;
+}
+.eggPicker select,
+.practiceRow select {
+  flex: 1;
+  font: 23px/1 'Jersey 10';
+}
+.practiceRow select {
+  flex: 1.35;
+}
+@media (max-height: 700px) {
+  .unknown {
+    padding: 9px;
+  }
+  .unknown canvas {
+    width: 38px;
+  }
+  .practiceRow select {
+    height: 31px;
+    font-size: 20px;
+  }
 }
 .unknown p {
   margin: 8px 0 0;
@@ -404,7 +449,11 @@
     padding: 6px 0 8px;
   }
   .entries button {
-    height: 54px;
+    height: 59px;
+    font-size: 18px;
+  }
+  .entries button > canvas {
+    width: 36px;
   }
   .friendTitle {
     margin: 7px 0;
@@ -512,6 +561,26 @@
 @media (max-height: 660px) {
   .eggSample {
     display: none;
+  }
+}
+@media (max-height: 625px) {
+  .entries {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .entries button {
+    height: 48px;
+  }
+  .entries b {
+    display: none;
+  }
+  .entries .marker {
+    top: 0;
+    right: 0;
+    font-size: 13px;
+  }
+  .entries .marker canvas {
+    width: 15px;
   }
 }
 @media (max-height: 590px) {

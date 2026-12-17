@@ -49,6 +49,6 @@ export type GardenCommand =
   | { type: 'seen'; revision: number }
   | {
       type: 'demo'
-      action: 'open' | 'back' | 'reset' | 'deliver' | 'grow' | 'speed' | 'stage'
+      action: 'open' | 'back' | 'reset' | 'deliver' | 'grow' | 'speed' | 'stage' | 'courier'
       index?: number
     }

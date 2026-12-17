@@ -9,7 +9,8 @@ import { join } from 'node:path'
 import { initial, read } from '../src/session'
 import { Saves } from '../desktop/storage'
 import { geometry, locate } from '../src/route'
-import { firstEgg } from '../src/collection'
+import { firstEgg, species } from '../src/collection'
+import { renderSprite } from '../src/companions'
 
 const local = join(__dirname, '..', '.local')
 mkdirSync(local, { recursive: true })
@@ -288,6 +289,35 @@ async function smoke() {
   await wait(3700)
   await savePanel('hatched')
   dispatch({ type: 'welcome', egg, value: 'Pip', equip: true, practice: true })
+  // Change only the disposable practice companion during one more lap.
+  // Check a signature colour from each live renderer on the transparent overlay.
+  const additions = species.filter((d) => d.unlock === 'egg' && d.id !== firstEgg)
+  dispatch({ type: 'practice', action: 'lap' })
+  const startLap = snapshot().session.since!
+  for (const [index, d] of additions.entries()) {
+    await wait(Math.max(0, startLap + 820 + index * 1400 - Date.now()))
+    dispatch({ type: 'equip', id: d.id, practice: true })
+    assert.equal(snapshot().garden.partner, d.id)
+    await wait(380)
+    assert(overlay.isVisible() && !overlay.isFocusable() && overlay.isAlwaysOnTop())
+    const tile = renderSprite(d.id, 'Idle', 0)
+    const colors = new Set(tile)
+    for (const other of additions)
+      if (other !== d) for (const c of renderSprite(other.id, 'Idle', 0)) colors.delete(c)
+    const image = await overlay.capturePage()
+    const data = image.toBitmap()
+    let matches = 0
+    for (let i = 0; i < data.length; i += 4) {
+      if (
+        data[i + 3] &&
+        colors.has(((data[i + 3] << 24) | (data[i] << 16) | (data[i + 1] << 8) | data[i + 2]) >>> 0)
+      )
+        matches++
+    }
+    assert(matches > 20, d.name + ' was missing from the practice lap')
+  }
+  dispatch({ type: 'practice', action: 'lap' })
+  console.log('All six new companions visible during the practice lap')
   dispatch({ type: 'practice', action: 'back' })
   assert.deepEqual(snapshot().collection, saved)
   console.log('Collection demo, four Dewbun edges, hatch and practice isolation passed')

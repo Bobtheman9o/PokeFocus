@@ -4,6 +4,8 @@ import { sprite } from './pikachu'
 import { dewbun, carryDewbun } from './dewbun'
 import { carrying } from './pikaCarry'
 import { resting } from './route'
+import { friendFrame, friendCarry } from './friendArt'
+import type { FriendId } from './friendPixels'
 
 export type Movement = 'runner' | 'climber' | 'flyer' | 'floater' | 'jumper' | 'crawler'
 export type Timing = Record<Pose, readonly [number, number]>
@@ -42,7 +44,35 @@ export function sheetFrames(
     return pixels.map((_, i) => pixels[i + 47 - 2 * (i % 48)])
   }
 }
+function newcomer(
+  id: FriendId,
+  movement: Movement[],
+  idle: number,
+  gesture: Pose,
+  title: string,
+  icon: string,
+): Art {
+  return {
+    movement,
+    poses: actions,
+    timing: { ...clips, Idle: [8, idle] },
+    frame: (pose, i, flip, accent) => friendFrame(id, pose, i, flip, accent),
+    carry: (...args) => friendCarry(id, ...args),
+    portrait: 'Idle',
+    gardenIdle: (ms) => (ms % 8300 < 920 ? { pose: gesture, tick: ms % 8300 } : resting(ms)),
+    rewards: [
+      { level: 3, title, icon },
+      { level: 5, title: 'Best friends', icon: '♥' },
+    ],
+  }
+}
 const artwork: Record<string, Art> = {
+  squirtle: newcomer('squirtle', ['runner', 'climber'], 245, 'Washing', 'Shell pals', '◆'),
+  charmander: newcomer('charmander', ['runner', 'climber'], 155, 'Tail flick', 'Ember pals', '✦'),
+  bulbasaur: newcomer('bulbasaur', ['crawler', 'climber'], 285, 'Ear twitch', 'Bud pals', '✿'),
+  snivy: newcomer('snivy', ['runner', 'jumper'], 215, 'Tail flick', 'Sprout pals', '❧'),
+  popplio: newcomer('popplio', ['jumper', 'crawler'], 190, 'Hopping', 'Bubble pals', '●'),
+  mew: newcomer('mew', ['floater', 'flyer'], 170, 'Tail flick', 'Star pals', '★'),
   pikachu: {
     movement: ['runner', 'climber'],
     poses: actions,

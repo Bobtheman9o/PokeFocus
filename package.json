@@ -11,6 +11,7 @@
     "sheet": "tsx tools/sheet.ts",
     "garden-sheet": "tsx tools/garden-sheet.ts",
     "collection-sheet": "tsx tools/collection-sheet.ts",
+    "roster-sheet": "tsx tools/roster-sheet.ts",
     "smoke": "npm run build && esbuild tests/smoke.ts --bundle --platform=node --format=cjs --external:electron --outfile=build/smoke.cjs && electron build/smoke.cjs"
   },
   "dependencies": {

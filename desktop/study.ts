@@ -70,7 +70,7 @@ export class Study {
   snapshot(monitors: Monitor[]): Snapshot {
     const collection = this.practice ?? this.book
     const garden = this.session.mode ? this.garden.lab : this.garden.real
-    const partner = this.partner ?? collection.equipped
+    const partner = this.partner ?? garden.partner ?? collection.equipped
     return {
       collection,
       garden: { ...garden, partner },
@@ -155,6 +155,7 @@ export class Study {
     }
     if (
       c.type === 'hatch' ||
+      c.type === 'incubate' ||
       c.type === 'welcome' ||
       c.type === 'equip' ||
       c.type === 'nickname' ||
@@ -165,7 +166,11 @@ export class Study {
           this.practice = preview(this.practice, c, now)
         return
       }
-      if (c.practice || (c.type === 'hatch' && (this.run || busy(this.garden.real, now)))) return
+      if (
+        c.practice ||
+        ((c.type === 'hatch' || c.type === 'incubate') && (this.run || busy(this.garden.real, now)))
+      )
+        return
       const previous = this.book
       this.book = this.saves.manage(c, now)
       if (this.book.discovery) this.book.discovery.started = previous.discovery?.started ?? now

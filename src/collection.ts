@@ -12,6 +12,12 @@ export type Species = { id: string; name: string; rarity: Rarity | 'Starter'; un
 export const species: Species[] = [
   { id: starterId, name: 'Pikachu', rarity: 'Starter', unlock: 'starter' },
   { id: firstEgg, name: 'Dewbun', rarity: 'Common', unlock: 'egg' },
+  { id: 'squirtle', name: 'Squirtle', rarity: 'Uncommon', unlock: 'egg' },
+  { id: 'charmander', name: 'Charmander', rarity: 'Uncommon', unlock: 'egg' },
+  { id: 'bulbasaur', name: 'Bulbasaur', rarity: 'Uncommon', unlock: 'egg' },
+  { id: 'snivy', name: 'Snivy', rarity: 'Rare', unlock: 'egg' },
+  { id: 'popplio', name: 'Popplio', rarity: 'Epic', unlock: 'egg' },
+  { id: 'mew', name: 'Mew', rarity: 'Legendary', unlock: 'egg' },
 ]
 export type Friend = {
   id: string
@@ -21,7 +27,7 @@ export type Friend = {
   minutes: number
   sessions: number
 }
-export type Egg = { id: number; rarity: Rarity; minutes: number; target: number }
+export type Egg = { id: number; species: string; rarity: Rarity; minutes: number; target: number }
 export type Discovery = { egg: number; rarity: Rarity; result: string; started: number }
 export type Collection = {
   friends: Friend[]
@@ -42,7 +48,7 @@ export function nickname(value: string) {
   return value.trim()
 }
 export type BookAction = { practice?: boolean } & (
-  | { type: 'equip' | 'favourite'; id: string }
+  | { type: 'equip' | 'favourite' | 'incubate'; id: string }
   | { type: 'nickname'; id: string; value: string }
   | { type: 'hatch'; egg: number }
   | { type: 'welcome'; egg: number; value: string; equip: boolean }
@@ -63,7 +69,7 @@ export function practiceBook(now: number): Collection {
       sessions: 0,
     })),
     equipped: starterId,
-    egg: { id: 1, rarity: 'Common', minutes: 0, target: incubation.Common },
+    egg: { id: 1, species: firstEgg, rarity: 'Common', minutes: 0, target: incubation.Common },
     discovery: null,
     practice: true,
   }

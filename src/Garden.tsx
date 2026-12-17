@@ -1,9 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { meadow } from './meadow'
-import { Incubator } from './Pokedex'
+import { Incubator, EggPicker } from './Pokedex'
 import { egg, nest, nestX, nestY } from './eggArt'
 import { friend, percent, type Egg } from './collection'
-import { companion } from './companions'
+import { companion, companions } from './companions'
 import { clearing, clearingHeight } from './clearing'
 import { fruitIcon } from './harvestArt'
 import { read, type Session, type Snapshot, celebrateMs, exitMs } from './session'
@@ -102,8 +102,10 @@ export function GardenView({ data, now, back }: { data: Snapshot; now: number; b
   const count = Math.min(batch, p.berries)
   const feed = (count: number) => send({ type: 'feed', count, revision, demo })
   const t = read(s, now)
-  const action = (action: 'stage' | 'grow' | 'reset' | 'deliver' | 'back' | 'speed', index?: number) =>
-    send({ type: 'demo', action, index })
+  const action = (
+    action: 'stage' | 'grow' | 'reset' | 'deliver' | 'back' | 'speed' | 'courier',
+    index?: number,
+  ) => send({ type: 'demo', action, index })
   const eating = meal && now < mealEnd(meal)
   const courier = companion(g.returning ?? g.partner)
   const name = friend(data.collection, courier.id)?.nickname
@@ -131,7 +133,19 @@ export function GardenView({ data, now, back }: { data: Snapshot; now: number; b
     <div className="orchard">
       {demo && (
         <div className="demoHead">
-          <button onClick={() => action('back')}>‹ Back</button>Garden demo <small>Practice only</small>
+          <button onClick={() => action('back')}>‹ Back</button>Garden demo
+          <select
+            aria-label="Practice courier"
+            disabled={waiting}
+            value={companions.indexOf(courier)}
+            onChange={(e) => action('courier', +e.target.value)}
+          >
+            {companions.map((d, i) => (
+              <option key={d.id} value={i}>
+                {d.name}
+              </option>
+            ))}
+          </select>
         </div>
       )}
       <Garden session={s} garden={g} wide incubating={demo ? null : data.collection.egg}>
@@ -157,9 +171,12 @@ export function GardenView({ data, now, back }: { data: Snapshot; now: number; b
           {clock(t.remaining)} ‹
         </button>
       )}
-      {!demo && data.collection.egg && (
-        <Incubator egg={data.collection.egg} active={data.active} waiting={waiting} />
-      )}
+      {!demo &&
+        (data.collection.egg ? (
+          <Incubator egg={data.collection.egg} active={data.active} waiting={waiting} />
+        ) : (
+          <EggPicker book={data.collection} disabled={data.active || waiting} />
+        ))}
       <div className="harvestLine">
         <strong>
           <span className="fruitRow">

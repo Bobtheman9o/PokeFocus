@@ -12,6 +12,7 @@ import {
   type Scene,
 } from '../src/rewards'
 import type { Saves } from './storage'
+import { species } from '../src/collection'
 
 // Playback never grants a reward. A missed arrival can be replayed from
 // just inside the clearing even when there is no longer an active run.
@@ -76,7 +77,9 @@ export class GardenState {
       return
     }
     if (!g.demo || busy(g, now)) return
-    if (c.action === 'stage' && Number.isInteger(c.index) && growth[c.index!] !== undefined) {
+    if (c.action === 'courier' && Number.isInteger(c.index) && species[c.index!]) {
+      g.partner = species[c.index!].id
+    } else if (c.action === 'stage' && Number.isInteger(c.index) && growth[c.index!] !== undefined) {
       g.pantry = { ...p, eaten: growth[c.index!], revision: p.revision + 1 }
       g.meal = null
     } else if (c.action === 'speed') g.slow = !g.slow

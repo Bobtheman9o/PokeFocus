@@ -1,6 +1,6 @@
 import {
   bonds,
-  firstEgg,
+  species,
   friend,
   incubation,
   nickname,
@@ -11,8 +11,8 @@ import {
   type PracticeAction,
 } from '../src/collection'
 
-// Practice deliberately has no reference to Saves. Its preview can hatch
-// the same character from any shell, including unissued rarities.
+// Practice deliberately has no reference to Saves. Prefer the selected
+// companion for shared shell colours, e.g. the three Uncommon eggs.
 export function preview(book: Collection, c: PracticeAction | BookAction, now: number): Collection {
   const egg = book.egg
   if (c.type === 'practice') {
@@ -21,7 +21,12 @@ export function preview(book: Collection, c: PracticeAction | BookAction, now: n
     if (value === undefined || !Number.isInteger(value)) return book
     if (c.action === 'egg' && rarities[value]) {
       const rarity = rarities[value]
-      return { ...book, egg: { id: (egg?.id ?? 0) + 1, rarity, minutes: 0, target: incubation[rarity] } }
+      const matches = species.filter((d) => d.rarity === rarity)
+      const result = matches.find((d) => d.id === book.equipped) ?? matches[0]
+      return {
+        ...book,
+        egg: { id: (egg?.id ?? 0) + 1, species: result.id, rarity, minutes: 0, target: incubation[rarity] },
+      }
     }
     if (c.action === 'percent' && egg && value >= 0 && value <= 100) {
       return { ...book, egg: { ...egg, minutes: (egg.target * value) / 100 } }
@@ -34,16 +39,25 @@ export function preview(book: Collection, c: PracticeAction | BookAction, now: n
     }
   } else if (c.type === 'hatch') {
     if (egg && egg.id === c.egg && egg.minutes >= egg.target)
-      return { ...book, discovery: { egg: egg.id, rarity: egg.rarity, result: firstEgg, started: now } }
+      return { ...book, discovery: { egg: egg.id, rarity: egg.rarity, result: egg.species, started: now } }
   } else if (c.type === 'welcome') {
     const name = nickname(c.value)
-    if (book.discovery?.egg === c.egg && name !== null)
+    const result = book.discovery?.result
+    if (result && book.discovery?.egg === c.egg && name !== null)
       return {
         ...book,
         discovery: null,
-        equipped: c.equip ? firstEgg : book.equipped,
-        friends: book.friends.map((f) => (f.id === firstEgg ? { ...f, nickname: name } : f)),
+        equipped: c.equip ? result : book.equipped,
+        friends: book.friends.map((f) => (f.id === result ? { ...f, nickname: name } : f)),
       }
-  } else if (c.type === 'equip' && friend(book, c.id)) return { ...book, equipped: c.id }
+  } else if (c.type === 'equip' && friend(book, c.id)) {
+    const choice = species.find((d) => d.id === c.id)
+    if (!choice || choice.rarity === 'Starter') return { ...book, equipped: c.id }
+    return preview(
+      { ...book, equipped: c.id },
+      { type: 'practice', action: 'egg', value: rarities.indexOf(choice.rarity) },
+      now,
+    )
+  }
   return book
 }

@@ -1,6 +1,6 @@
 import type { Pose } from './clips'
 import { pixels, type Point } from './pixels'
-import { brush, basket, type Surface } from './drawing'
+import { drawTile, brush, basket, type Surface } from './drawing'
 
 // Dewbun is a single round forest hare. The ears curl outwards from a
 // central rosette. Its downy tail and little back feet trail each bound.
@@ -50,12 +50,12 @@ export function dewbun(pose: Pose, i: number, left = false, accent = 0, carry = 
         : ground
           ? Math.abs(beat)
           : Number(beat > 0)
-  const cy = (hanging ? 25 : onWall ? 24 : 31) + dip - lift
+  const cy = (hanging ? 25 : onWall ? 24 : 31) + dip - lift - (carry ? 3 : 0)
   const cx = onWall ? 29 : ground ? 24 : 23
   const rx = 14 + dip + (run ? 1 : 0),
     ry = 13 - dip
   const look = onWall ? 4 : ground ? 4 : pose === 'Looking' ? beat : 0
-  const face = carry ? cx - 2 : cx + look
+  const face = carry ? cx + 1 : cx + look
   // Cloud tail, alternating contact feet, and back paws.
   const tx = onWall ? 10 : 7,
     ty = cy + 3 + beat
@@ -78,7 +78,9 @@ export function dewbun(pose: Pose, i: number, left = false, accent = 0, carry = 
   flush()
   for (const d of [-1, 1]) {
     const x = onWall ? 40 : cx + d * (7 + stride),
-      y = onWall ? cy + 9 + d * 4 + beat : Math.min(44, cy + 13 - (moving && d * stride < 0 ? 2 : 0))
+      y = onWall
+        ? cy + 9 + d * 4 + beat
+        : Math.min(44, cy + (carry ? 16 : 13) - (moving && d * stride < 0 ? 2 : 0))
     oval(x, y, 4, 2, 2)
     oval(x, y - 1, 3, 2, 4)
     box(x - 2, y - 2, 3, 1, 6)
@@ -158,11 +160,11 @@ export function dewbun(pose: Pose, i: number, left = false, accent = 0, carry = 
   oval(cx, cy - 4, rx - 4, ry - 6, 4)
   box(cx - 7, cy - ry + 3, 4, 1, 6)
   flush()
-  const cheek = carry ? cy - 4 : cy + (pose === 'Looking down' ? 2 : 0)
+  const cheek = carry ? cy - 5 : cy + (pose === 'Looking down' ? 2 : 0)
   oval(cx, cy + 5, 9, Math.max(3, ry - 7), 8)
   oval(cx, cy + 4, 8, Math.max(3, ry - 7), 7)
   for (const d of [-1, 1]) {
-    oval(face + d * 5, cheek + 1, 6, 6, 7)
+    oval(face + d * 5, cheek + 1, carry ? 5 : 6, carry ? 5 : 6, 7)
     oval(face + d * 9, cheek + 3, 2, 1, 14)
     box(face + d * 9 - 1, cheek + 2, 2, 1, 16)
     const x = face + d * 5,
@@ -242,28 +244,24 @@ export function carryDewbun(
   count: number,
   first: number,
 ) {
-  const lift = walk ? [2, 3, 4, 3][key % 4] : [0, 0, 0, 0, 1, 2, 3, 4, 3][key]
-  const art = dewbun(walk ? 'Walking' : key < 6 ? 'Landing' : 'Idle', key % 8, true, 0, true)
+  const lift = walk ? [1, 2, 3, 2][key % 4] : [0, 0, 0, 0, 1, 1, 2, 3, 2][key]
+  const holding = walk || key >= 2
+  const dx = walk ? -12 : [0, -5, -10, -12, -12, -12, -12, -12, -12][key]
+  const frame = walk ? key % 8 : key
+  drawTile(g, x - 23 + dx, floor - 47, 'dewbun:carry:' + Number(walk) + ':' + frame, () =>
+    dewbun(walk ? 'Walking' : key < 2 ? 'Landing' : 'Idle', key % 8, true, 0, holding),
+  )
   const { box, oval, line } = brush(g, x, floor)
-  for (let i = 0; i < art.length; i++) {
-    const c = art[i]
-    if (c) box((i % 48) - 23, Math.floor(i / 48) - 47, 1, 1, '#' + colors[ink.indexOf(c | 0)])
-  }
   const bx = -17
   const sway = walk ? Math.round(Math.sin((key * Math.PI) / 4)) : 0
   basket(g, x + bx, floor - lift, count, first, sway)
+  if (!holding) return
   for (const d of [-1, 1]) {
-    const a = walk || key >= 2 ? bx - sway + d * 4 : 6 * d
-    const b = walk || key >= 2 ? -17 - lift : -10
-    const start = d === 1 ? 7 : -9
-    const ex = d === 1 ? -5 : -14
-    for (const [w, c] of [
-      [3, '#202444'],
-      [2, '#3474b7'],
-    ] as const) {
-      line(start, -9, ex, -10, w, c)
-      line(ex, -10, a, b, w, c)
-    }
+    const a = bx - sway + 6 * d,
+      b = -15 - lift
+    line(a + 3 * d, b + 3, a, b, 3, '#202444')
+    line(a + 3 * d, b + 3, a, b, 2, '#3474b7')
+    line(a + 3 * d, b + 2, a, b - 1, 1, '#48a9dc')
     oval(a, b, 2, 2, '#48a9dc')
     box(a - 1, b - 1, 3, 1, '#bef4f6')
   }

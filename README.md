@@ -20,13 +20,24 @@ The app is already set up on this computer and works offline. Keep the launcher 
 
 The [Pokédex](art/pokedex.png) shows when each companion joined, completed productive sessions and study time together. Friendship reaches levels 1–5 at 0, 2, 5, 10 and 25 hours. Level 3 grants a companion-specific badge. Level 5 earns **Best friends**. Time away never costs progress.
 
-Only the first Common egg is available in normal play. It always hatches Dewbun. Once both companions are yours, the collection is complete for this version.
+### Choose the next egg
+
+After you welcome Dewbun, open **Garden → Choose your next egg**. Pick a name and press **Incubate**. You can also select a silhouette in the Pokédex to see the animated companion and start its egg. The nest holds one egg at a time. Your choice stays with you until it hatches. You can keep studying with any companion you already have.
+
+| Companion | Egg | Study time |
+| --- | --- | --- |
+| Squirtle, Charmander or Bulbasaur | Uncommon | 1 hour each |
+| Snivy | Rare | 3 hours |
+| Popplio | Epic | 6 hours |
+| Mew | Legendary | 12 hours |
+
+[Watch all eight companions](art/companions.gif) · [See the desktop poses and basket grips](art/companions.png) · [Choose an egg](art/choose-egg.png)
 
 ### Try the collection without waiting
 
 With the timer stopped, open **Test mode → Collection demo**. Select a companion, try **Desktop lap**, or choose a friendship level. Select an egg, drag the incubation slider or choose a cracking stage. **Preview hatch** demonstrates the whole reveal from any percentage. **Reset** starts fresh. **Back** returns to the other practice tools.
 
-The five practice shells show Common (30 minutes), Uncommon (60), Rare (180), Epic (360) and Legendary (720). They all reveal Dewbun in practice. Practice progress stays separate from your saves.
+Choose Squirtle, Charmander or Bulbasaur in the companion menu to preview a specific Uncommon hatch. The name on **Preview hatch** tells you who will appear. Practice progress stays separate from your saves.
 
 [Watch the hatch](art/hatching.gif) · [See the nest](art/incubator.png) · [Compact garden](art/incubator-compact.png) · [View the discovery](art/discovery.png) · [Explore the demo](art/collection-demo.png) · [Inspect all five shell designs](art/collection-review.png)
 
@@ -48,7 +59,7 @@ If you miss the arrival, look for the delivery message in the preview. The garde
 
 ### Try the animations now
 
-Open **Test mode → Garden demo** with the test timer stopped. Try **Deliver +5**, then **Feed 5**. Pick a size or choose **Grow** for a stretch. Toggle **½ speed** before starting an animation. **Reset** gives you a fresh practice basket. **Back** leaves the demo. These berries and sizes are temporary.
+Open **Test mode → Garden demo** with the test timer stopped. Select any of the eight companions at the top right. Try **Deliver +5**, then **Feed 5**. Pick a size or choose **Grow** for a stretch. Toggle **½ speed** before starting an animation. **Reset** gives you a fresh practice basket. **Back** leaves the demo. These berries, sizes and companion choices are temporary.
 
 [Watch the short loop](art/garden-preview.gif) or [inspect the pose sheet and berry designs](art/garden-review.png). The blue strip in the loop stands in for your desktop. You can also see the [Garden demo](art/garden-demo.png) and [compact layout](art/garden-compact.png).
 

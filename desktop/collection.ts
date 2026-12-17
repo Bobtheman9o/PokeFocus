@@ -75,6 +75,7 @@ export function loadCollection(db: DatabaseSync): Collection {
     egg: row
       ? {
           id: Number(row.id),
+          species: String(row.species),
           rarity: row.rarity as Rarity,
           minutes: Number(row.minutes),
           target: Number(row.target),
@@ -99,6 +100,18 @@ export function studyTogether(db: DatabaseSync, run: string, minutes: number) {
 }
 
 export function changeBook(db: DatabaseSync, c: BookAction, now: number) {
+  if (c.type === 'incubate') {
+    const choice = species.find((d) => d.id === c.id && d.unlock === 'egg')
+    if (!choice || choice.rarity === 'Starter') return
+    // The target comes from the registry. A stale selection must never
+    // replace a warming egg or repeat a completed discovery.
+    db.prepare(
+      `INSERT INTO eggs(rarity,target,species)
+      SELECT ?,?,? WHERE NOT EXISTS (SELECT 1 FROM eggs WHERE result IS NULL OR seen=0)
+      AND NOT EXISTS (SELECT 1 FROM friends WHERE id=?)`,
+    ).run(choice.rarity, incubation[choice.rarity], choice.id, choice.id)
+    return
+  }
   if (c.type === 'hatch') {
     if (!Number.isSafeInteger(c.egg)) return
     const egg = db.prepare('SELECT * FROM eggs WHERE id=? AND result IS NULL AND minutes=target').get(c.egg)

@@ -187,8 +187,11 @@
   height: 46px;
   margin-bottom: 8px;
 }
-.demoHead small {
-  font: 800 14px Nunito;
+.demoHead select {
+  width: 37%;
+  font: 22px/1 'Jersey 10';
+  padding-left: 6px;
+  height: 34px;
 }
 .demoControls > div {
   margin-top: 14px;

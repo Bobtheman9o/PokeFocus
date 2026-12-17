@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   bonds,
+  firstEgg,
+  type Collection,
   friend,
   incubation,
   level,
@@ -43,6 +45,43 @@ function MiniEgg({ kind, pct = 0 }: { kind: Rarity; pct?: number }) {
   return <canvas aria-hidden ref={ref} width={30} height={30} />
 }
 
+function eggLabel(egg: Egg) {
+  return egg.species === firstEgg ? 'Common egg' : companion(egg.species).name + ' egg'
+}
+
+export function EggPicker({ book, disabled }: { book: Collection; disabled: boolean }) {
+  const [id, choose] = useState('')
+  const available = companions.filter((d) => d.unlock === 'egg' && !friend(book, d.id))
+  if (!available.length) return null
+  const choice = available.find((d) => d.id === id)
+  const rarity = choice?.rarity
+  return (
+    <div className="incubator eggPicker">
+      {rarity && rarity !== 'Starter' ? <MiniEgg kind={rarity} /> : <MiniEgg kind="Common" />}
+      <select value={id} onChange={(e) => choose(e.target.value)} aria-label="Choose your next egg">
+        <option value="" disabled>
+          Choose your next egg
+        </option>
+        {available.map(
+          (d) =>
+            d.rarity !== 'Starter' && (
+              <option key={d.id} value={d.id}>
+                {d.name} · {duration(incubation[d.rarity])}
+              </option>
+            ),
+        )}
+      </select>
+      <button
+        className="equip"
+        disabled={disabled || !choice}
+        onClick={() => send({ type: 'incubate', id })}
+      >
+        Incubate
+      </button>
+    </div>
+  )
+}
+
 export function Incubator({ egg, active, waiting }: { egg: Egg; active: boolean; waiting: boolean }) {
   const pct = percent(egg)
   const left = egg.target - egg.minutes
@@ -51,7 +90,7 @@ export function Incubator({ egg, active, waiting }: { egg: Egg; active: boolean;
       <MiniEgg kind={egg.rarity} pct={pct} />
       <div>
         <div className="between">
-          <b>{egg.rarity} egg</b>
+          <b title={egg.rarity + ' egg'}>{eggLabel(egg)}</b>
           <span>
             {left
               ? duration(left) + ' left · ' + pct + '%'
@@ -215,6 +254,41 @@ function Profile({ data, id, now }: { data: Snapshot; id: string; now: number })
     </>
   )
 }
+function EggDetails({ id, data, now }: { id: string; data: Snapshot; now: number }) {
+  const { egg } = data.collection
+  const d = companion(id)
+  const current = egg?.species === id
+  if (d.rarity === 'Starter') return null
+  const target = incubation[d.rarity]
+  return (
+    <div className="unknown">
+      <MiniEgg kind={d.rarity} pct={current ? percent(egg) : 0} />
+      <b>{id === firstEgg ? 'Who’s inside?' : d.name}</b>
+      <p>
+        {current
+          ? percent(egg) === 100
+            ? 'Your egg is ready! Open Garden to hatch it.'
+            : duration(egg.target - egg.minutes) + ' of study left. Hatch your egg in Garden.'
+          : d.rarity + ' egg · ' + duration(target) + ' of study'}
+      </p>
+      {!current &&
+        (egg ? (
+          <small>Hatch your {eggLabel(egg)} first.</small>
+        ) : data.active ? (
+          <small>Choose your egg after your session.</small>
+        ) : (
+          <button
+            className="equip"
+            disabled={busy(data.garden, now)}
+            onClick={() => send({ type: 'incubate', id })}
+          >
+            Incubate {d.name}
+          </button>
+        ))}
+    </div>
+  )
+}
+
 export function Pokedex({ data, now }: { data: Snapshot; now: number }) {
   const book = data.collection
   const [id, select] = useState(book.equipped)
@@ -232,37 +306,38 @@ export function Pokedex({ data, now }: { data: Snapshot; now: number }) {
         {companions.map((d) => {
           const f = friend(book, d.id)
           return (
-            <button key={d.id} aria-pressed={d.id === id} onClick={() => select(d.id)}>
-              <Portrait id={d.id} locked={!f} />
-              <span>
-                <small>
-                  № {number(d.id)} {f?.favourite ? '♥' : ''}
-                </small>
-                <b>{f?.nickname || (f ? d.name : '???')}</b>
-              </span>
+            <button
+              key={d.id}
+              title={f?.nickname || (!f && d.id === firstEgg ? 'Unknown' : d.name)}
+              aria-pressed={d.id === id}
+              onClick={() => select(d.id)}
+              className={f ? 'owned' : book.egg?.species === d.id ? 'warming' : 'locked'}
+              aria-label={
+                (f?.nickname || (d.id === firstEgg && !f ? 'Unknown' : d.name)) +
+                (f ? '' : book.egg?.species === d.id ? ', incubating' : ', unhatched')
+              }
+            >
+              <Portrait id={d.id} locked={!f && (id !== d.id || id === firstEgg)} />
+              {f?.favourite && (
+                <span className="marker" aria-label="Favourite">
+                  ♥
+                </span>
+              )}
+              {book.egg?.species === d.id && (
+                <span className="marker">
+                  <MiniEgg kind={book.egg.rarity} />
+                </span>
+              )}
+              <b>{f?.nickname || (!f && d.id === firstEgg ? '???' : d.name)}</b>
             </button>
           )
         })}
       </div>
-      <Field id={id} locked={!found} />
+      <Field id={id} locked={!found && id === firstEgg} />
       {found ? (
         <Profile key={id} id={id} data={data} now={now} />
       ) : (
-        <div className="unknown">
-          {book.egg && <MiniEgg kind={book.egg.rarity} pct={percent(book.egg)} />}
-          <b>Who’s inside?</b>
-          <p>
-            {book.egg
-              ? percent(book.egg) === 100
-                ? 'Your egg is ready! Open Garden to hatch it.'
-                : 'Study for ' +
-                  (book.egg.target - book.egg.minutes) +
-                  ' more ' +
-                  (book.egg.target - book.egg.minutes === 1 ? 'minute' : 'minutes') +
-                  ', then hatch the egg in Garden.'
-              : 'Undiscovered'}
-          </p>
-        </div>
+        <EggDetails id={id} data={data} now={now} />
       )}
     </div>
   )
@@ -338,7 +413,7 @@ export function DiscoveryView({
   )
 }
 
-function EggPreview({ kind, pct }: { kind: Rarity; pct: number }) {
+function EggPreview({ kind, pct, id }: { kind: Rarity; pct: number; id: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const ctx = ref.current!.getContext('2d')!
@@ -365,7 +440,7 @@ function EggPreview({ kind, pct }: { kind: Rarity; pct: number }) {
       <canvas ref={ref} width={44} height={36} aria-hidden />
       <div>
         <b>{caption}</b>
-        <small>All practice eggs reveal Dewbun.</small>
+        <small>{companion(id).name} will hatch.</small>
       </div>
     </div>
   )
@@ -392,15 +467,17 @@ export function CollectionDemo({
       </div>
       <Field id={id} />
       <div className="practiceRow">
-        {companions.map((d) => (
-          <button
-            key={d.id}
-            aria-pressed={id === d.id}
-            onClick={() => send({ type: 'equip', id: d.id, practice: true })}
-          >
-            {d.name}
-          </button>
-        ))}
+        <select
+          aria-label="Practice companion"
+          value={id}
+          onChange={(e) => send({ type: 'equip', id: e.target.value, practice: true })}
+        >
+          {companions.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.name}
+            </option>
+          ))}
+        </select>
         <button className="equip" onClick={() => practice('lap')}>
           {running ? 'Stop · ' + remaining + 's' : 'Desktop lap'}
         </button>
@@ -431,7 +508,7 @@ export function CollectionDemo({
             </button>
           ))}
         </div>
-        <EggPreview kind={e.rarity} pct={p} />
+        <EggPreview kind={e.rarity} pct={p} id={e.species} />
         <label>
           Incubation{' '}
           <input
@@ -458,7 +535,7 @@ export function CollectionDemo({
             send({ type: 'hatch', egg: e.id, practice: true })
           }}
         >
-          Preview hatch
+          Preview hatch · {companion(e.species).name}
         </button>
       </div>
     </section>

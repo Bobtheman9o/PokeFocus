@@ -18,6 +18,8 @@ import {
 import { initial, read, type Command } from '../src/session'
 import { starter, type Routine } from '../src/routines'
 import { pickupFrame } from '../src/harvestArt'
+import { carrying } from '../src/pikaCarry'
+import { frame } from '../tools/raster'
 
 const folder = () => {
   const root = join('.local', 'tests')
@@ -292,5 +294,28 @@ test('pickup pixels fit the native tile on every frame until the deliberate exit
       },
     }
     pickupFrame(g, ms, 5, 0)
+  }
+})
+
+test('both paws curl over the basket below Pikachu’s cheeks throughout the lift and walk', () => {
+  for (const walking of [false, true]) {
+    for (let key = walking ? 0 : 3; key < (walking ? 8 : 9); key++) {
+      const { g, image } = frame(64, 48)
+      carrying(g, 31, 47, key, walking, 1, 1)
+      const at = (x: number, y: number) => image.data.readUInt32BE(4 * (y * 64 + x)) >>> 8
+      // The centre of the wicker arch is visible above a single blue berry.
+      const handle = Array.from({ length: 48 }, (_, y) => y).find((y) => at(14, y) === 0xe69347)
+      assert(handle)
+      const cheeks = []
+      for (let x = 0; x < 64; x++) {
+        for (let y = 0; y < handle; y++) if (at(x, y) === 0xed3931) cheeks.push(x)
+      }
+      assert(cheeks.length)
+      for (const side of [-1, 1]) {
+        const grip = 14 + 6 * side
+        assert(grip > Math.min(...cheeks) && grip < Math.max(...cheeks))
+        assert.equal(at(grip, handle + 1), 0xffdf32)
+      }
+    }
   }
 })

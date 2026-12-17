@@ -59,10 +59,11 @@ export function clearing(g: Surface, s: Session, scene: Scene, now: number, wide
       const u = Math.min(1, stamp / 1000)
       const x = 151 + Math.round(73 * (1 - u) ** 1.35)
       const step = stamp < 1000 ? Math.floor(stamp / 100) : Math.max(0, 7 - Math.floor((stamp - 1000) / 88))
-      oval(x, ground, 15, 2, '#739859')
+      const behind = actor.id === 'mew' ? 0 : stamp < 1000 ? 10 : Math.min(10, step * 4)
+      oval(x - behind, ground, 15, 2, '#739859')
       actor.carry(g, x, ground, step, stamp < 1000, trip.amount, trip.first)
     } else {
-      const x = 132 + Math.min(10, Math.floor((stamp - 1670) / 25))
+      const x = 127 + Math.min(15, Math.floor((stamp - 1670) / 18))
       oval(x + 24, ground, 13, 2, '#739859')
       hero(g, x, ground - 47, 'Celebrating', stamp - 1670, true, actor.id)
       if (stamp < 2130) {
