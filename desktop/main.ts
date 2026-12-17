@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { read, celebrateMs, exitMs, type Command } from '../src/session'
 import { Study } from './study'
+import { Contact } from './contact'
 import { Saves } from './storage'
 import { desktopMs, tripAge } from '../src/rewards'
 
@@ -10,6 +11,7 @@ const home = join(__dirname, '..')
 let panel: BrowserWindow
 let overlay: BrowserWindow
 let study: Study
+let contact: Contact
 let saves: Saves
 let ready = false
 let photos = ''
@@ -71,6 +73,7 @@ function sync() {
     if (!overlay.isVisible()) overlay.showInactive()
     if (!overlay.isAlwaysOnTop()) overlay.setAlwaysOnTop(true, 'pop-up-menu')
   }
+  contact.sync(view)
 }
 
 function layoutPanel() {
@@ -90,6 +93,7 @@ function layoutPanel() {
   })
 }
 function layout() {
+  contact.stop()
   study.display(displays(), screen.getPrimaryDisplay().id)
   const display =
     screen.getAllDisplays().find((d) => d.id === study.session.monitor) || screen.getPrimaryDisplay()
@@ -134,7 +138,7 @@ export function dispatch(c: Command) {
   else sync()
 }
 
-function setup(root: string) {
+function setup(root: string, cursor?: () => Electron.Point) {
   photos = join(root, 'photos')
   const display = screen.getPrimaryDisplay()
   try {
@@ -251,10 +255,12 @@ function setup(root: string) {
     dispatch(c)
   })
   const file = join(home, 'dist', 'index.html')
+  contact = new Contact(panel, overlay, file, webPreferences, dispatch, cursor)
+  app.once('before-quit', () => contact.stop())
   void overlay.loadFile(file, { hash: 'overlay' })
   void panel.loadFile(file)
 }
-export function launch(root: string) {
+export function launch(root: string, cursor?: () => Electron.Point) {
   const profile = join(root, 'profile')
   mkdirSync(profile, { recursive: true })
   app.setPath('userData', profile)
@@ -267,6 +273,6 @@ export function launch(root: string) {
       if (panel.isMinimized()) panel.restore()
       panel.focus()
     })
-    app.whenReady().then(() => setup(root))
+    app.whenReady().then(() => setup(root, cursor))
   }
 }

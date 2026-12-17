@@ -1,3 +1,4 @@
+import { sampleSession, validLab, validPreferences, type Lab, type Preferences } from '../src/touch'
 import { randomUUID } from 'node:crypto'
 import {
   initial,
@@ -52,6 +53,8 @@ export class Study {
   private settings: Snapshot['settings']
   private book: Collection
   private practice: Collection | null = null
+  private lab?: Lab
+  private testTouch?: Preferences
   private partner?: string
   garden: GardenState
   session: Session
@@ -74,10 +77,11 @@ export class Study {
   snapshot(monitors: Monitor[]): Snapshot {
     const collection = this.practice ?? this.book
     const garden = this.session.mode ? this.garden.lab : this.garden.real
-    const partner = this.partner ?? garden.partner ?? collection.equipped
+    const partner = this.lab?.id ?? this.partner ?? garden.partner ?? collection.equipped
     return {
       collection,
-      settings: this.settings,
+      lab: this.lab,
+      settings: this.testTouch ? { ...this.settings, touch: this.testTouch } : this.settings,
       productiveMinutes: this.productiveMinutes,
       garden: { ...garden, partner },
       session: this.session,
@@ -137,11 +141,35 @@ export class Study {
       return
     }
     if (t.complete && this.run) this.checkpoint(now)
+    if (c.type === 'touch') {
+      if (!validPreferences(c.value)) return
+      if (s.mode) this.testTouch = structuredClone(c.value)
+      else {
+        const next = { ...this.settings, touch: structuredClone(c.value) }
+        if (this.saves.saveSettings(next)) this.settings = next
+      }
+      return
+    }
     if (c.type === 'environment') {
       if (!s.mode && this.saves.saveSettings(c.value)) this.settings = structuredClone(c.value)
       return
     }
     if ((this.practice ?? this.book).discovery && c.type !== 'welcome') return
+    if (c.type === 'lab') {
+      if (!s.mode || this.run || this.practice || this.garden.lab.demo || (!this.lab && t.running)) return
+      if (c.value === null) {
+        if (!this.lab) return
+        this.lab = undefined
+        this.session = { ...initial(s.monitor), mode: 10, size: s.size }
+      } else if (validLab(c.value)) {
+        if (!this.lab || this.lab.scene !== c.value.scene || !s.visible || t.complete || c.replay === true)
+          this.session = sampleSession(s, c.value, now)
+        this.lab = structuredClone(c.value)
+      }
+      return
+    }
+    if (this.lab && !['pause', 'start', 'reset', 'end', 'visibility', 'size', 'monitor'].includes(c.type))
+      return
     if (c.type === 'practice') {
       if (!s.mode || this.garden.lab.demo) return
       if (c.action === 'open') {
@@ -208,6 +236,7 @@ export class Study {
         : update(s, c, now, monitors)
     if (s.mode || next.mode) {
       if (s.mode !== next.mode) {
+        this.testTouch = undefined
         this.garden.lab = scene()
         this.garden.real.trip = null
         this.garden.real.returning = undefined

@@ -26,6 +26,9 @@ These images were supplied for visual guidance. The record below distinguishes r
 | [collection-sheet.ts](../tools/collection-sheet.ts) | [Egg designs](../art/collection-review.png) and [hatch animation](../art/hatching.gif) |
 | [roster-sheet.ts](../tools/roster-sheet.ts) | [Companion sheet](../art/companions.png) and [roster animation](../art/companions.gif) |
 | [environment-sheet.ts](../tools/environment-sheet.ts) | [Seasonal sheet](../art/environment-review.png) and [weather animation](../art/environment.gif) |
+| [interaction-preview.ts](../tests/interaction-preview.ts) | [Interaction loop](../art/interactions.gif) from disposable app frames with a drawn pointer and a sample background |
+
+The greetings, holds, expressions and petting poses extend the existing eight sprite drawings. The [pixel effects and speech pointer](../src/TouchArt.tsx) are drawn in code. The preview includes no user desktop, study history or saved names.
 
 The [running loop](../art/running-preview.gif) and panel screenshots are earlier milestone previews. Their layouts can differ from the latest build. Keep only reviewed app images with sample data. The blue strip in the garden animation represents the desktop. [Rendering commands](DEVELOPMENT.md#preview-art) use pngjs and optional local FFmpeg for the GIFs.
 

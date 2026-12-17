@@ -1,3 +1,4 @@
+import { preferences, validPreferences, type Preferences } from './touch'
 export const times = ['Sunrise', 'Daytime', 'Golden hour', 'Sunset', 'Night'] as const
 export const seasons = ['Spring', 'Summer', 'Autumn', 'Winter'] as const
 export const weather = [
@@ -34,6 +35,7 @@ export type Season = (typeof seasons)[number]
 export type Weather = (typeof weather)[number]
 export type Time = (typeof times)[number]
 export type Settings = {
+  touch: Preferences
   time: Time | 'Auto'
   weather: Weather | 'Auto'
   season: Season | 'Auto'
@@ -49,6 +51,7 @@ export type Settings = {
   background: boolean
 }
 export const defaults: Settings = {
+  touch: preferences,
   time: 'Auto',
   weather: 'Auto',
   season: 'Auto',
@@ -67,6 +70,7 @@ export const unlocked = (minutes: number) => decorations.filter((d) => d.hours *
 export function validSettings(s: Settings, minutes: number) {
   if (!s || typeof s !== 'object' || Object.keys(s).some((k) => !Object.hasOwn(defaults, k))) return false
   return (
+    validPreferences(s.touch) &&
     (s.time === 'Auto' || times.includes(s.time)) &&
     (s.weather === 'Auto' || weather.includes(s.weather)) &&
     (s.season === 'Auto' || seasons.includes(s.season)) &&

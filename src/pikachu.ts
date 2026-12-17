@@ -117,7 +117,13 @@ export function sprite(pose: Pose, ms: number, leftWall = false, accent = 0) {
   const yawn = pose === 'Yawning',
     spark = pose === 'Sparks',
     twitch = pose === 'Ear twitch'
-  const lift = party ? [0, 1, -1, -4, -5, -3, -1, 0][i] : 0
+  const joy = accent === 8,
+    held = accent === 6,
+    grumpy = accent === 5,
+    relaxed = accent === 4
+  const wavePaw = accent === 3 || joy
+  const leap = joy && !wall && !overhead
+  const lift = party || leap ? [0, 1, -1, -4, -5, -3, -1, 0][i] : held ? -3 : 0
   const tuck = sit
     ? [0, 1, 2, 3, 3, 3, 2, 1][i]
     : land
@@ -222,6 +228,14 @@ export function sprite(pose: Pose, ms: number, leftWall = false, accent = 0) {
       [36, 29],
     ][i] as Point
   }
+  if (held || relaxed) {
+    hx += Math.sign(wave)
+    hy += relaxed ? 2 : 1
+    lean = -wave
+  }
+  if (accent === 7) hx += wave
+  if (grumpy) hx -= 2
+  if (wavePaw && wall) hx -= 2
   const flick =
     pose === 'Tail flick'
       ? [0, -2, -4, -2, 4, 3, -1, 0][i]
@@ -266,7 +280,7 @@ export function sprite(pose: Pose, ms: number, leftWall = false, accent = 0) {
   if (right) reachPaw(x + 7, y - 3, right)
   const wallFeet = wall || transfer || (jump && i >= 5) || (land && i < 3)
   const dangling = overhead || transfer
-  const rest = !(wallFeet || dangling || jump || party || (land && i < 4))
+  const rest = !(wallFeet || dangling || jump || party || held || leap || (land && i < 4))
   for (const s of [-1, 1]) {
     let fx = x + s * (sit ? 9 : 7),
       fy = 45
@@ -292,6 +306,10 @@ export function sprite(pose: Pose, ms: number, leftWall = false, accent = 0) {
       fx = x - 5 + s * 5
       fy = [45, 45, 45, 44, 43][i]
     } else if (party) fy = Math.min(45, 45 + lift + s * wave)
+    if (leap || held) {
+      fy = (held ? 47 : 44) + lift + s * Math.sign(wave)
+      fx = x + s * (held ? 5 : 7) + wave
+    }
     fy = Math.min(fy, 45)
     if (!rest) stroke(x + s * 4, y + 5, fx, fy - 1, 2, 3)
     oval(fx, fy, wallFeet ? 3 : 2, 1, 3)
@@ -334,6 +352,11 @@ export function sprite(pose: Pose, ms: number, leftWall = false, accent = 0) {
     }
     if (perk) u -= Math.floor((3 - i) * 1.5)
     if (accent === 1 && side < 0) v += 2
+    if (relaxed || grumpy || held) {
+      v += 4 + side * wave
+      u += side * 2
+    }
+    if (accent === 7 && side === 1) v += 5
     if (twitch && side < 0) {
       u -= [0, 1, 3, 0, 3, 1, 0, 0][i]
       v += [0, 2, 5, 0, 6, 2, 0, 0][i]
@@ -383,7 +406,11 @@ export function sprite(pose: Pose, ms: number, leftWall = false, accent = 0) {
     oval(cheek, hy + 4, 2, 2, 10)
     oval(cheek, hy + 3, 2, 2, 9)
     box(cheek - 1, hy + 2, 2, 1, 12)
-    if (closed || accent === 2) {
+    if (grumpy) {
+      box(ex - 2, ey, 5, 1, 1)
+      box(ex + side, ey - 1, 2, 1, 1)
+      dot(ex, ey + 1, 1)
+    } else if (closed || accent === 2 || relaxed || joy || (accent === 3 && i >= 3 && i <= 4)) {
       box(ex - 1, ey, 3, 1, 1)
       dot(ex - 2, ey + 1, 1)
       dot(ex + 2, ey + 1, 1)
@@ -395,7 +422,14 @@ export function sprite(pose: Pose, ms: number, leftWall = false, accent = 0) {
     }
   }
   box(face, hy + 1, 2, 1, 1)
-  if (yawn && i > 0 && i < 7) {
+  if (held || accent === 7) {
+    oval(face, hy + 5, 1, 2, 11)
+    dot(face, hy + 6, 12)
+  } else if (grumpy) {
+    box(face - 2, hy + 4, 5, 1, 1)
+    dot(face - 3, hy + 5, 1)
+    dot(face + 3, hy + 5, 1)
+  } else if (yawn && i > 0 && i < 7) {
     const r = [0, 1, 2, 3, 3, 2, 1, 0][i]
     oval(face, hy + 5, r, r, 11)
     box(face - 1, hy + 4 + r, 3, 1, 12)
@@ -424,30 +458,44 @@ export function sprite(pose: Pose, ms: number, leftWall = false, accent = 0) {
           : transfer
             ? [44, 29 - turnFrame * 2]
             : [grip ? 44 : 44 - Math.max(0, wave), y - 2 - (grip ? bob : Math.round(step * 0.75))]
-      reachPaw(x + 3, y + 1, front)
+      if (wavePaw && i > 0 && i < 7) reachPaw(x - 6, y + 1, [x - 14 - wave, y - 6 + wave])
+      else reachPaw(x + 3, y + 1, front)
     } else
       for (const side of [-1, 1]) {
-        const up = party || (look && side === 1) || spark
+        const greet = wavePaw && (side === 1 || joy) && i > 0 && i < 7
+        const up = party || (look && side === 1) || spark || greet
         const a = perk ? x + side * 5 + 3 * (3 - i) : jump ? x + 5 + side * 4 : x + side * (up ? 10 : 7)
         const b = perk ? 35 - i : jump ? y + 2 : y - 2 + tuck
-        const px = perk
-          ? a + 3 - i
-          : wash
-            ? x + side * 5
-            : jump
-              ? x + 8 + side * 4
-              : up
-                ? x + side * 14
-                : x + side * 5
-        const py = perk
-          ? [44, 41, 38, 35][i]
-          : wash
-            ? hy + [10, 6, 1, 4, 0, 3, 6, 10][i]
-            : jump
-              ? 42
-              : up
-                ? y - 5 - side * wave
-                : b + 3 + bob
+        const px = held
+          ? x + side * 11 - wave
+          : grumpy
+            ? x - side * 2
+            : greet
+              ? x + side * (14 + wave)
+              : perk
+                ? a + 3 - i
+                : wash
+                  ? x + side * 5
+                  : jump
+                    ? x + 8 + side * 4
+                    : up
+                      ? x + side * 14
+                      : x + side * 5
+        const py = held
+          ? y + 4 + side * Math.sign(wave)
+          : grumpy
+            ? y + 2 + side
+            : greet
+              ? y - [1, 5, 9, 6, 10, 7, 5, 1][i]
+              : perk
+                ? [44, 41, 38, 35][i]
+                : wash
+                  ? hy + [10, 6, 1, 4, 0, 3, 6, 10][i]
+                  : jump
+                    ? 42
+                    : up
+                      ? y - 5 - side * wave
+                      : b + 3 + bob
         stroke(a, b, px, py, 2, 2)
         oval(px, py, 2, 2, 2)
         box(px - 1, py + 2, 3, 1, 3)

@@ -31,6 +31,23 @@ Want company without a timer? Turn on **Desktop pet** while stopped. Your compan
 
 You can drag the panel by its title. On smaller screens, scroll inside the panel if needed. If you have one screen, the list will have one choice. Windows decides how much space to reserve for the taskbar. An auto-hidden taskbar can temporarily overlap the route when it opens.
 
+## Say hello
+
+Turn on **Desktop pet** or start a session. Hover over the visible companion for about a fifth of a second. Follow the speech bubble with your pointer to keep reading while the pet moves on. You can click through the bubble into your work. An idle companion shows its name and friendship level.
+
+| Gesture | Result in Full mode |
+| --- | --- |
+| Click or double-click | A greeting or a companion-specific flourish. Several rapid taps get a puzzled look, then a short sulk. |
+| Stroke across the head and back a few times | Happy eyes and little hearts. No button needed. |
+| Hold and drag, then release | Pick up your companion. It returns to the current point on its lap. The clock keeps running. |
+| Right-click | Check time, pause or resume, restart, open the panel, visit the garden, hide the pet or end an active session. Click outside or press Escape in the menu to dismiss it. |
+
+Restart and End ask before discarding progress. Restart waits for you to start again. **Next** shows the next phase. It cannot skip study. Gestures never add or subtract berries, productive time, egg progress or friendship. Let the companion finish landing, hatching or carrying its basket before interacting again.
+
+Use **Pet** in the title bar to choose **Full**, **Study** for quiet reactions and controls, or **Ghost** for complete click-through. In Ghost mode the button reads **Ghost**. Here you can adjust the hover delay, bubble size, effects, awareness, petting and dragging. Garden reduced motion also quiets the desktop and disables dragging.
+
+For practice, pick **Test mode → Interaction demo** with the lap stopped. Pick a portrait, edge and timer state. **Freeze route** holds the position while the sample clock continues. Uncheck it to travel. Choose **Done** to return. Changes to interaction preferences in Test mode last only until you leave testing.
+
 ## Start a study routine
 
 1. Choose **Routines** at the top. Pick **Study Session** in the Routine menu, then press **Start** once.
@@ -131,7 +148,7 @@ Choose **Test mode → Routine test → Start**. Watch four 10-second laps. The 
 
 ### Take a 10-second tour
 
-Choose **Test mode**, then **Start**. Your companion runs out of the meadow and appears at the lower left of the desktop. Watch your companion run right, jump, climb, travel hand over hand across the ceiling and descend. At zero your companion lands, celebrates and runs back into the meadow. Try clicking something behind your companion. Your click should go straight through.
+Choose **Test mode**, then **Start**. Your companion runs out of the meadow and appears at the lower left of the desktop. Watch your companion run right, jump, climb, travel hand over hand across the ceiling and descend. At zero your companion lands, celebrates and runs back into the meadow. Choose **Pet → Ghost** to test clicking through the companion.
 
 - Pick **10s**, **30s** or **60s** while stopped. Choosing a time resets the test.
 - Drag **Position** to stop at a particular place. Use **Animation** to loop a pose there. **Show state** displays the pose and timer percentage.

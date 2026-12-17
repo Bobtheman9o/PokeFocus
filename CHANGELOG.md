@@ -4,6 +4,15 @@
 
 Each milestone tag identifies a working code checkpoint. Versions of the local save format are listed separately. Dates follow the original Git commits.
 
+## 4D · Interactive desktop companions · 17 December 2026
+
+`milestone-4d` · SQLite v5
+
+- Added a [hover clock and companion reactions](art/interactions.gif). Each companion greets you on the ground, walls and ceiling. Double-clicks have individual effects. Petting, repeated taps and dragging are cosmetic.
+- Added a right-click menu with phase information, pause, resume, confirmed restart and end, panel and garden shortcuts and hide. Phase skipping remains deferred.
+- Added Full, Study and Ghost modes, bubble and gesture settings, reduced-motion handling and a disposable interaction demo. Existing settings gain defaults on read.
+- Added Windows silhouette, focus, capture and menu checks. Expanded automated coverage for fractional scaling, gesture timing, phase boundaries and duplicate rewards.
+
 ## Repository setup · 17 December 2026
 
 - Established `main` for the private repository and preserved the existing commit history. Added `milestone-4c` at the verified garden build.

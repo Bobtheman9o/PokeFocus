@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Development](DEVELOPMENT.md) · [User guide](USER_GUIDE.md)
 
-PokéFocus runs locally on Windows. The Electron main process owns the session and database. Two windows draw from the same clock, so a minimised panel or a slow frame cannot award extra berries.
+PokéFocus runs locally on Windows. The Electron main process owns the session and database. All views draw from the same clock, so a minimised panel or a slow frame cannot award extra berries.
 
 ## Runtime boundaries
 
@@ -11,7 +11,8 @@ Start PokeFocus.cmd
   └─ desktop/start.ts → desktop/main.ts
        ├─ Study → Saves → .local/data/study.sqlite
        ├─ panel   ← snapshots / commands → React controls and garden
-       └─ overlay ← snapshots             → transparent companion canvas
+       ├─ overlay ← snapshots             → transparent companion canvas
+       └─ Contact → shaped input window and transient quick menu
 ```
 
 | Boundary | Responsibility |
@@ -22,9 +23,17 @@ Start PokeFocus.cmd
 | [Renderer](../src/index.tsx) | React controls in the panel, or the `#overlay` canvas on the chosen display |
 | [Storage](../desktop/storage.ts) | One synchronous SQLite connection, transactions, migrations, backup checks and persistent state |
 
-Both renderers use a sandbox with context isolation and disabled Node integration. [The content security policy](../index.html) keeps scripts and assets local. Navigation, new windows, webviews and permission requests are denied. Main accepts commands only from the panel’s main frame. Renderers receive no database handles, arbitrary file paths or raw Electron APIs.
+All renderers use a sandbox with context isolation and disabled Node integration. [The content security policy](../index.html) keeps scripts and assets local. Navigation, renderer-created windows, webviews and permission requests are denied. Only the panel’s main frame sends general commands. Each interaction channel checks the expected window and frame. Renderers receive no database handles, arbitrary file paths or raw Electron APIs.
 
 The overlay covers the display’s usable `workArea`, including its origin. It is transparent, frameless, non-focusable, click-through and hidden from the taskbar. Showing it uses `showInactive` and restores always-on-top behaviour. The panel can be minimised independently. Closing it saves and quits.
+
+## Desktop input on Windows
+
+1. [DesktopPet](../src/DesktopPet.tsx) keeps projecting the route, including while held. It tests the current 48 × 48 RGBA frame, in physical pixels, against temporary pointer samples relative to the selected work area. Samples stay inside the app. No cursor history or global hooks are used. Ghost stops sampling.
+2. [Contact](../desktop/contact.ts) validates the frame description, rebuilds the same sprite in main and clips a small, non-focusable window using [Electron setShape](https://www.electronjs.org/docs/latest/api/browser-window#winsetshaperects-windows-linux-experimental). [Silhouette conversion](../src/touch.ts) intersects contributing physical rows and rounds opaque runs inward in display-independent units. Windows can enforce a minimum window size. The native region keeps even the unused parts of that window click-through. Never pass an empty shape, which would restore a rectangle.
+3. Keep the visual window permanently mouse-transparent, including effects and speech. Refresh input as frames move. A short lease, display changes, hide, invalid bounds, missing frames, renderer failure and Ghost all release the region. Unsupported platforms fall back to click-through. The input window observes its own Windows mouse activation message because Windows can consume the first press on a non-activating window.
+4. [Gestures](../src/gestures.ts) separates single and double presses, counts rapid taps, requires reversals in screen and sprite coordinates for petting and uses a six-unit drag threshold. Capture cancellation returns to the moving target. Corner and finish clips have priority. Only the intentionally opened [quick menu](../src/TouchPanel.tsx) takes focus. Blur, Escape and action selection close it. Main checks the session and phase again and dispatches existing commands. There is no skip command.
+5. Full, Study and Ghost preferences share the validated v5 environment settings object. Old v5 records receive defaults when read. Test preferences and the eight-companion lab stay in memory. All displays use the existing session projection. The lab can freeze the drawn position independently.
 
 ## One clock and one run plan
 
