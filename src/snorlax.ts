@@ -29,6 +29,7 @@ export function snorlax(
   eaten: number,
   meal: Meal | null,
   stir: boolean,
+  night = false,
 ) {
   const { box, oval, line: stroke } = brush(g, 0, off)
   const time = meal ? (now - meal.start) * meal.rate : Infinity
@@ -203,13 +204,13 @@ export function snorlax(
     box(x - 2, y + 1, 1, 1, '#ffdad0')
   } else if (!stir && (!bite || time < 300)) {
     for (let i = 0; i < 3; i++) {
-      const age = (now + 9500 - i * 760) % 9500
+      const age = (now + 9500 - i * 760) % (night ? 4900 : 9500)
       const x = off ? hx + 21 - Math.floor(age / 580) + i : hx + 22 + Math.floor(age / 260) + i * 2
       const y = head - 4 - Math.floor(age / 155)
       if (age > 3300 || y < 2 - off) continue
-      const r = age > 1450 ? 5 : 3
+      const r = (age > 1450 ? 5 : 3) + Number(night)
       for (const dy of [1, 0]) {
-        const c = dy ? light : bite || age > 2900 ? lit : line
+        const c = night ? (dy ? line : '#f8f6df') : dy ? light : bite || age > 2900 ? lit : line
         box(x, y + dy, r, 1, c)
         box(x, y + dy + r - 1, r, 1, c)
         for (let j = 1; j < r - 1; j++) box(x + r - 1 - j, y + j + dy, 1, 1, c)

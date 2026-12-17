@@ -1,10 +1,11 @@
-import { useEffect, useRef, type ReactNode } from 'react'
-import { meadow } from './meadow'
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
+import { whileVisible } from './visible'
+import { gardenFrame } from './gardenFrame'
+import { defaults, environment, type Settings } from './environment'
 import { Incubator, EggPicker } from './Pokedex'
-import { egg, nest, nestX, nestY } from './eggArt'
-import { friend, percent, type Egg } from './collection'
+import { friend, type Egg } from './collection'
 import { companion, companions } from './companions'
-import { clearing, clearingHeight } from './clearing'
+import { clearingHeight } from './clearing'
 import { fruitIcon } from './harvestArt'
 import { read, type Session, type Snapshot, celebrateMs, exitMs } from './session'
 import { clock } from './routines'
@@ -31,35 +32,48 @@ type Props = {
   wide?: boolean
   children?: ReactNode
   incubating?: Egg | null
+  settings?: Settings
+  cycle?: number
+  layers?: RefObject<HTMLDivElement | null>
 }
-export function Garden({ session, garden, visit, wide = false, children, incubating }: Props) {
+export function Garden({
+  session,
+  garden,
+  visit,
+  wide = false,
+  children,
+  incubating,
+  settings = defaults,
+  cycle,
+  layers,
+}: Props) {
   const bg = useRef<HTMLCanvasElement>(null)
   const fg = useRef<HTMLCanvasElement>(null)
   const height = wide ? clearingHeight : 76
-  useEffect(() => meadow(bg.current!.getContext('2d')!, wide), [wide])
+  const render = useRef<ReturnType<typeof gardenFrame> | null>(null)
+  useEffect(() => {
+    render.current = gardenFrame(bg.current!.getContext('2d')!, fg.current!.getContext('2d')!, wide)
+  }, [wide])
   useEffect(() => {
     const ctx = fg.current!.getContext('2d')!
-    let timer: number
-    function draw() {
+    return whileVisible(() => {
       const now = Date.now(),
         t = read(session, now)
       ctx.clearRect(0, 0, 198, height)
-      if (wide && incubating) {
-        nest(ctx)
-        egg(ctx, nestX, nestY, incubating.rarity, percent(incubating), now)
-        nest(ctx, true)
-      }
-      clearing(ctx, session, garden, now, wide)
+      render.current!(environment(settings, now, cycle), session, garden, now, incubating)
       const fast =
         busy(garden, now) || t.leaving || (t.returned && t.elapsed - t.duration < celebrateMs + exitMs)
-      timer = window.setTimeout(draw, fast ? 35 : 90)
-    }
-    draw()
-    return () => clearTimeout(timer)
-  }, [session, garden, wide, height, incubating])
+      if (fast) return 35
+      if (!settings.reduced || cycle !== undefined) return 85
+      // Session state, interaction and manual preferences invalidate this effect.
+      return settings.time === 'Auto' || settings.weather === 'Auto' || settings.season === 'Auto'
+        ? 5000
+        : undefined
+    })
+  }, [session, garden, wide, height, incubating, settings, cycle])
   const pending = garden.pantry.pending
   return (
-    <div className={'scene' + (wide ? ' fullGarden' : '')}>
+    <div ref={layers} className={'scene' + (wide ? ' fullGarden' : '')}>
       <canvas ref={bg} width={198} height={height} aria-hidden="true" />
       <canvas ref={fg} width={198} height={height} aria-label="Snorlax resting in the garden" />
       {visit && (
@@ -91,7 +105,17 @@ function Fruit({ seed }: { seed: number }) {
   return <canvas aria-hidden="true" width={16} height={16} ref={ref} />
 }
 
-export function GardenView({ data, now, back }: { data: Snapshot; now: number; back: () => void }) {
+export function GardenView({
+  data,
+  now,
+  back,
+  customise,
+}: {
+  data: Snapshot
+  now: number
+  back: () => void
+  customise: () => void
+}) {
   const { garden: g, session: s } = data
   const { pantry: p, meal, trip, demo } = g
   const { revision, pending, eaten } = p
@@ -148,7 +172,13 @@ export function GardenView({ data, now, back }: { data: Snapshot; now: number; b
           </select>
         </div>
       )}
-      <Garden session={s} garden={g} wide incubating={demo ? null : data.collection.egg}>
+      <Garden
+        session={s}
+        garden={g}
+        settings={data.settings}
+        wide
+        incubating={demo ? null : data.collection.egg}
+      >
         <button
           className="basketTarget"
           disabled={locked}
@@ -173,7 +203,12 @@ export function GardenView({ data, now, back }: { data: Snapshot; now: number; b
       )}
       {!demo &&
         (data.collection.egg ? (
-          <Incubator egg={data.collection.egg} active={data.active} waiting={waiting} />
+          <Incubator
+            reduced={data.settings.reduced}
+            egg={data.collection.egg}
+            active={data.active}
+            waiting={waiting}
+          />
         ) : (
           <EggPicker book={data.collection} disabled={data.active || waiting} />
         ))}
@@ -231,16 +266,17 @@ export function GardenView({ data, now, back }: { data: Snapshot; now: number; b
           </div>
         </div>
       ) : (
-        <p className="earnHint">
-          {p.berries
-            ? 'Earn a berry every ' + minutesPerBerry + ' study minutes.'
-            : 'Complete ' +
-              needed +
-              ' more study minute' +
-              (needed === 1 ? '' : 's') +
-              ' to earn a berry.'}{' '}
-          Breaks don’t count.
-        </p>
+        <div className="earnHint">
+          <span>
+            {p.berries
+              ? '1 berry per 5 study min'
+              : needed + ' study ' + (needed === 1 ? 'min' : 'mins') + ' to a berry'}{' '}
+            · Breaks excluded
+          </span>
+          <button className="customise" onClick={customise}>
+            Customise
+          </button>
+        </div>
       )}
     </div>
   )

@@ -17,6 +17,10 @@ import './routines.css'
 import './garden.css'
 import { Pokedex, CollectionDemo, DiscoveryView } from './Pokedex'
 import './collection.css'
+import { EnvironmentView } from './EnvironmentView'
+import { defaults, decorations, type Settings } from './environment'
+import { useGardenAudio } from './sound'
+import './environment.css'
 
 const desktop = location.hash === '#overlay'
 const { send, watch } = window.companion
@@ -189,6 +193,11 @@ function Panel() {
   const [viewer, show] = useState(false)
   const [gardenOpen, visit] = useState(false)
   const [dex, browse] = useState(false)
+  const [custom, setCustom] = useState(false)
+  const [demo, setDemo] = useState<Settings | null>(null)
+  const [cycle, setCycle] = useState<number>()
+  const settings = demo ?? data?.settings ?? defaults
+  useGardenAudio(data, settings, cycle)
   useEffect(() => {
     const off = watch((data) => {
       setData(data)
@@ -245,7 +254,25 @@ function Panel() {
       {data.recovery ? (
         <Recovery data={data} />
       ) : data.collection.discovery ? (
-        <DiscoveryView discovery={data.collection.discovery} practice={data.collection.practice} />
+        <DiscoveryView
+          settings={settings}
+          discovery={data.collection.discovery}
+          practice={data.collection.practice}
+        />
+      ) : custom || demo ? (
+        <EnvironmentView
+          data={data}
+          settings={settings}
+          demo={!!demo}
+          change={(value) => (demo ? setDemo(value) : send({ type: 'environment', value }))}
+          cycle={cycle}
+          setCycle={setCycle}
+          close={() => {
+            setCustom(false)
+            setDemo(null)
+            setCycle(undefined)
+          }}
+        />
       ) : data.collection.practice ? (
         <CollectionDemo data={data} running={running} remaining={remaining} />
       ) : draft ? (
@@ -294,10 +321,20 @@ function Panel() {
             {dex ? (
               <Pokedex data={data} now={now} />
             ) : inGarden ? (
-              <GardenView data={data} now={now} back={() => visit(false)} />
+              <GardenView
+                data={data}
+                now={now}
+                back={() => visit(false)}
+                customise={() => setCustom(true)}
+              />
             ) : (
               <>
-                <Garden session={s} garden={data.garden} visit={test ? undefined : () => visit(true)} />
+                <Garden
+                  session={s}
+                  garden={data.garden}
+                  settings={settings}
+                  visit={test ? undefined : () => visit(true)}
+                />
                 {s.routine && <PhaseLine routine={s.routine} time={time} />}
                 {(!routines || s.routine) && (
                   <>
@@ -398,6 +435,16 @@ function Panel() {
                         onClick={() => send({ type: 'practice', action: 'open' })}
                       >
                         Collection demo
+                      </button>
+                      <button
+                        className="openViewer"
+                        disabled={running}
+                        onClick={() => {
+                          send({ type: 'end' })
+                          setDemo({ ...defaults, enabled: decorations.map((d) => d.id) })
+                        }}
+                      >
+                        Environment demo
                       </button>
                     </div>
                     <div className="debug">

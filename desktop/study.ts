@@ -48,6 +48,8 @@ function edit(l: Library, c: Command): Library {
 }
 
 export class Study {
+  private productiveMinutes: number
+  private settings: Snapshot['settings']
   private book: Collection
   private practice: Collection | null = null
   private partner?: string
@@ -58,6 +60,8 @@ export class Study {
   recovery: boolean
   error: string | null = null
   constructor(private saves: Saves) {
+    this.productiveMinutes = saves.productiveMinutes()
+    this.settings = saves.settings(this.productiveMinutes)
     this.book = saves.collection()
     this.garden = new GardenState(saves)
     const { library, pending } = saves.load()
@@ -73,6 +77,8 @@ export class Study {
     const partner = this.partner ?? garden.partner ?? collection.equipped
     return {
       collection,
+      settings: this.settings,
+      productiveMinutes: this.productiveMinutes,
       garden: { ...garden, partner },
       session: this.session,
       monitors,
@@ -94,6 +100,7 @@ export class Study {
     const amount = this.saves.save(undefined, { run: this.run, session: this.session, now })
     if (read(this.session, now).complete) {
       this.garden.earned(amount ?? 0, now)
+      this.productiveMinutes = this.saves.productiveMinutes()
       this.garden.real.returning = this.partner
       this.partner = undefined
       this.book = this.saves.collection()
@@ -130,6 +137,10 @@ export class Study {
       return
     }
     if (t.complete && this.run) this.checkpoint(now)
+    if (c.type === 'environment') {
+      if (!s.mode && this.saves.saveSettings(c.value)) this.settings = structuredClone(c.value)
+      return
+    }
     if ((this.practice ?? this.book).discovery && c.type !== 'welcome') return
     if (c.type === 'practice') {
       if (!s.mode || this.garden.lab.demo) return

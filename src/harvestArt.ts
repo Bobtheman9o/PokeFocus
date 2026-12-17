@@ -11,9 +11,10 @@ export function hero(
   flip = true,
   id?: string,
   silhouette = false,
+  accent = 0,
 ) {
-  const key = frameKey(id, pose, tick, false)
-  drawTile(g, x, y, key, () => renderSprite(id, pose, tick), flip, silhouette)
+  const key = frameKey(id, pose, tick, false, accent)
+  drawTile(g, x, y, key, () => renderSprite(id, pose, tick, false, accent), flip, silhouette)
 }
 
 export function pickupFrame(g: Surface, ms: number, amount: number, first: number, id?: string) {

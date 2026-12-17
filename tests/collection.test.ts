@@ -178,7 +178,7 @@ test('version 3 migration preserves a real-shaped garden, edited plan and active
   a.saves.close()
   const db = database(a.dir)
   db.exec(
-    'DROP TABLE run_partners;DROP TABLE eggs;DROP TABLE equipment;DROP TABLE friends;PRAGMA user_version=3',
+    'DROP TABLE environment;DROP TABLE run_partners;DROP TABLE eggs;DROP TABLE equipment;DROP TABLE friends;PRAGMA user_version=3',
   )
   const rows = (d: DatabaseSync) =>
     ['library', 'runs', 'phases', 'garden', 'harvests'].map((t) => d.prepare('SELECT * FROM ' + t).all())

@@ -1,6 +1,6 @@
 import { brush, type Surface } from './harvestArt'
 // Share the distant hills and fence between the postcard and the clearing.
-export function meadow(g: Surface, wide = false) {
+export function meadow(g: Surface, wide = false, terrainOnly = false) {
   let offset = wide ? 16 : 0
   let seed = 846
   const rand = (n: number) => {
@@ -31,10 +31,12 @@ export function meadow(g: Surface, wide = false) {
     rect(x - 6, y + 1, 4, 1, 'fffbe1')
     rect(x + 32, y, 4, 1, 'fffbe1')
   }
-  cloud(37, 13)
-  cloud(121, 18)
-  cloud(77, 5)
-  cloud(154, 8)
+  if (!terrainOnly) {
+    cloud(37, 13)
+    cloud(121, 18)
+    cloud(77, 5)
+    cloud(154, 8)
+  }
   for (const [x, y, r] of [
     [4, 48, 42],
     [40, 49, 26],
@@ -126,7 +128,7 @@ export function meadow(g: Surface, wide = false) {
     return
   }
   offset = 0
-  cloud(95, 8)
+  if (!terrainOnly) cloud(95, 8)
   // Two arcs of canopy frame the sky. Distant grass becomes taller
   // and cooler towards the viewer's feet.
   for (const x of [0, 198]) {

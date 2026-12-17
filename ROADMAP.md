@@ -62,7 +62,14 @@ The local checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. K
 
 - [x] Added [six companions](art/companions.gif) from the supplied references, a choice of new eggs after Dewbun, practice couriers, and compact two-paw basket grips for Pikachu and Dewbun. The pre-expansion checkpoint is `milestone-4a` at `0ba91e9`. The expanded collection keeps schema v4.
 - [ ] Add a user-facing sprite import workflow when the supported art formats are defined.
-- [ ] Add decorations, day and night lighting, optional sound effects and ambient music.
+
+## 4C · The living garden
+
+- [x] Synchronise both views with five [local light palettes and four seasons](art/environment-review.png). Add seven offline weather patterns, manual overrides, particle controls and reduced motion.
+- [x] Animate the woodland, evening lights and [rain](art/environment.gif). Share contextual reactions across all eight companions. Reserve the foreground for study, feeding, deliveries and egg reveals.
+- [x] Unlock nine permanent decorations from completed productive study. Add Garden → Customise and opt-in procedural soundscapes, interface taps and a completion chime.
+- [x] Add an isolated Environment demo with a 72-second day, all sizes and companions, and clean PNG export. Pause garden drawing while hidden.
+- [x] Preserve the 4B code at `milestone-4b` (`f4dd1b5`). Back up schema v4 before adding the v5 settings table. Check earlier study receipts without altering existing rewards.
 
 ## 5 · Study planning and reflection
 

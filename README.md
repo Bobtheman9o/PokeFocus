@@ -10,6 +10,33 @@ A Windows study timer with pixel-art companions. Finish a timer or routine to br
 
 The app is already set up on this computer and works offline. Keep the launcher in its folder. To put it on the desktop, right-click the launcher and choose **Show more options → Send to → Desktop (create shortcut)**.
 
+## Make the garden your own
+
+Open **Garden → Customise**. Changes save automatically. **Back** or **Esc** returns to the garden. You can also open the garden during a session.
+
+- **Scene** lets you set the light, weather and season independently. Set each to **Auto** to follow the local clock, a changing offline forecast and the northern calendar. Spring starts in March, summer in June, autumn in September and winter in December. No location or internet connection is used.
+- **Particles** controls falling rain, snow, petals, leaves and small lights. **Ambient life** controls insects, falling petals and leaves, dew and the companions’ extra reactions. **Reduced motion** holds the ambient scene still while keeping study, deliveries, feeding, growth and hatching working. Light and weather still follow your settings.
+- **Décor** shows your next milestone. Choose an unlocked item to place it in its own spot in the expanded garden. Select it again to put it away. The unlock is permanent. The timer meadow shares the light, season and weather. The egg reveal has its own clear stage.
+- **Sound** starts off. Switch on **Audio** and try **Follow garden** or choose a particular soundscape. **Play minimised** keeps the ambience playing while you study. Adjust **Ambience**, **Interface** and **Timer** independently. **Preview timer chime** plays the short tune you hear when a real timer or the last phase of a routine finishes. All sounds are synthesised locally. Bird calls, insects, rain and fire are stylised sound effects, with no music or recorded wildlife.
+
+Sunrise starts at 05:00, daytime at 08:00, golden hour at 16:00, sunset at 19:00 and night at 21:00. Palettes blend across the 25 minutes on either side of each change. The offline forecast picks a pattern in two-hour blocks and blends changes over 16 minutes. Reopening the app preserves the forecast. Manual choices take effect immediately.
+
+### Garden unlocks
+
+Completed timers and completed routines count, including earlier saved study. Preparation, Focus and Review count. Breaks, tests and unfinished or discarded runs do not. Placing an item never costs berries.
+
+| Total study | Item | Total study | Item | Total study | Item |
+| --- | --- | --- | --- | --- | --- |
+| 1 h | Flower patch | 10 h | Mushroom cluster | 40 h | Wooden bench |
+| 3 h | Wooden sign | 15 h | Small pond | 60 h | Cherry blossom tree |
+| 5 h | Lantern | 25 h | Campfire | 100 h | Golden garden statue |
+
+### Try everything without waiting
+
+Stop the timer and choose **Test mode → Environment demo**. Try **Autumn**, **Sunset** and **Light rain**, or **Winter**, **Sunrise** and **Snow**. Set **Clear** and press **Play 24h in 72s** for a full day. Change companion and Snorlax size, try every decoration and listen to sounds. The preview starts with every item placed and audio off. **Back** discards your preview choices.
+
+Choose **Photo** in the demo to save a clean 198 × 180 PNG with no controls in **PokeFocus → .local → photos**. [Compare all 20 seasonal palettes](art/environment-review.png) or [watch the animated preview](art/environment.gif).
+
 ## Meet your first new companion
 
 1. Start with **Pikachu**. Open **Garden** to find a spotted Common egg in a straw nest. New and upgraded saves receive this egg automatically. Previously completed runs stay in your history. Incubation and friendship start with completed study in this version.
@@ -126,7 +153,7 @@ PokéFocus saves on changes, phase transitions and normal quit. During a run it 
 
 ### Find your saves or restore a backup
 
-Open **.local → data** in the PokéFocus folder. The **study.sqlite** file holds routines, preferences, interrupted runs, session history, berries, Snorlax’s growth and your collection. This includes nicknames, favourites, equipped companion, friendship, incubation and hatch results. A monitor that is disconnected falls back to the primary display. Test settings are temporary. The app works offline. This project is in a OneDrive folder, so your own Windows sync settings may also apply to these files.
+Open **.local → data** in the PokéFocus folder. The **study.sqlite** file holds routines, preferences, interrupted runs, session history, berries, Snorlax’s growth, garden settings, decorations and your collection. This includes nicknames, favourites, equipped companion, friendship, incubation and hatch results. A monitor that is disconnected falls back to the primary display. Test settings are temporary. The app works offline. This project is in a OneDrive folder, so your own Windows sync settings may also apply to these files.
 
 After changes, quitting normally keeps the latest three verified **save-** copies under **.local → data → backups**. Separate **migration-** copies protect older databases before upgrades. To return to an earlier save, close PokéFocus first. Rename the entire **data** folder to an unused name such as **data-old**, then create a fresh **data** folder. Copy your chosen backup from **data-old → backups** into the new folder and name the copy **study.sqlite**. Reopen PokéFocus. Keep **data-old** until you have checked your routines and progress. Restoring goes back to the time of that backup.
 
@@ -135,7 +162,8 @@ After changes, quitting normally keeps the latest three verified **save-** copie
 - If the panel is missing, double-click the launcher again. It brings the existing panel forward.
 - If your companion is missing, check **Desktop pet** and **Monitor**, or use **Reset**.
 - If feeding is dimmed, wait for the delivery or bite to finish and check your berry count.
-- Sound, a visible history screen and an installer are future work.
+- If the garden is silent, open **Garden → Customise → Sound** and check **Audio**, the volume sliders and **Play minimised**. The setting inside the demo only affects that preview.
+- A visible history screen and an installer are future work.
 - If you move to a new computer or remove project files, the first setup may need internet and Node.js. If the launcher shows an error, share a screenshot of that window with your developer.
 
 See [the product vision](PROJECT_VISION.md) and [the roadmap](ROADMAP.md) for what comes next.

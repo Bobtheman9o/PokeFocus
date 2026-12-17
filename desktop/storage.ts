@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite'
+import { defaults, validSettings, type Settings } from '../src/environment'
 import { changeBook, collectionSchema, loadCollection, startCollection, studyTogether } from './collection'
 import type { BookAction } from '../src/collection'
 import { canFeed, harvest, type Pantry } from '../src/rewards'
@@ -63,6 +64,7 @@ const schema = [
    );
    CREATE INDEX unseen ON harvests(seen) WHERE seen=0`,
   collectionSchema,
+  'CREATE TABLE environment (id INTEGER PRIMARY KEY CHECK(id=1), settings TEXT NOT NULL)',
 ]
 
 // Only the main process owns this connection. The library blob preserves
@@ -159,6 +161,35 @@ export class Saves {
   }
   collection() {
     return loadCollection(this.db)
+  }
+  // Use terminal phase receipts, including verified pre-harvest sessions.
+  // Earlier laps of an abandoned routine do not count.
+  productiveMinutes() {
+    return Number(
+      this.db
+        .prepare(
+          `SELECT coalesce(sum(p.planned_ms),0)/60000 AS minutes
+      FROM phases p JOIN runs r ON r.id=p.run_id
+      WHERE r.status='completed' AND p.status='completed'
+      AND p.kind IN ('Preparation','Focus','Review')
+      AND p.elapsed_ms=p.planned_ms AND p.planned_ms>0 AND p.planned_ms%60000=0`,
+        )
+        .get()!.minutes,
+    )
+  }
+  settings(minutes: number): Settings {
+    const row = this.db.prepare('SELECT settings FROM environment WHERE id=1').get()
+    if (!row) return structuredClone(defaults)
+    const prefs = JSON.parse(String(row.settings))
+    if (!validSettings(prefs, minutes)) throw Error('Invalid environment preferences')
+    return prefs
+  }
+  saveSettings(settings: Settings) {
+    if (!validSettings(settings, this.productiveMinutes())) return false
+    this.transaction(() =>
+      this.db.prepare('INSERT OR REPLACE INTO environment VALUES(1,?)').run(JSON.stringify(settings)),
+    )
+    return true
   }
   runPartner(id: string) {
     return String(this.db.prepare('SELECT partner FROM run_partners WHERE run_id=?').get(id)!.partner)

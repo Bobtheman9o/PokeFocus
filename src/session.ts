@@ -1,4 +1,5 @@
 import { actions, type Pose } from './clips'
+import type { Settings } from './environment'
 import type { BookAction, Collection, PracticeAction } from './collection'
 import type { GardenCommand, Scene } from './rewards'
 import { demoRoutine, type Library, type Routine } from './routines'
@@ -32,6 +33,8 @@ export interface Session {
   scrubbing: boolean
 }
 export interface Snapshot {
+  settings: Settings
+  productiveMinutes: number
   collection: Collection
   garden: Scene
   session: Session
@@ -42,6 +45,8 @@ export interface Snapshot {
   error: string | null
 }
 export type Command =
+  | { type: 'environment'; value: Settings }
+  | { type: 'photo'; pixels: Uint8ClampedArray }
   | BookAction
   | PracticeAction
   | GardenCommand

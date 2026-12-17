@@ -64,8 +64,24 @@ async function smoke() {
   }
   if (hidden || restart) {
     assert(snapshot().recovery)
+    if (hidden) {
+      // Count the four scheduled notes without playing through the speakers.
+      panel.webContents.setAudioMuted(true)
+      await panel.webContents.executeJavaScript(`(()=>{
+        const set=AudioParam.prototype.setValueAtTime
+        window.chimes=[]
+        AudioParam.prototype.setValueAtTime=function(value,when){
+          if(value>500)window.chimes.push(Math.round(value))
+          return set.call(this,value,when)
+        }
+      })()`)
+    }
     dispatch({ type: 'recover' })
-    if (hidden) dispatch({ type: 'visibility' })
+    if (hidden) {
+      dispatch({ type: 'environment', value: { ...snapshot().settings, audio: true, ambience: 0 } })
+      dispatch({ type: 'visibility' })
+      panel.minimize()
+    }
     assert.equal(overlay.isVisible(), !hidden)
     await wait(2290)
     assert.equal(snapshot().garden.pantry.berries, 1)
@@ -82,6 +98,10 @@ async function smoke() {
       assert(!overlay.isVisible())
       await wait(2000)
       assert(!overlay.isVisible())
+      assert.deepEqual(await panel.webContents.executeJavaScript('window.chimes'), [523, 659, 784, 1047])
+      console.log('One completion chime while minimised passed')
+      panel.restore()
+      await wait(120)
       await savePanel('hidden-delivery')
     }
     assert.equal(snapshot().garden.pantry.pending, 1)

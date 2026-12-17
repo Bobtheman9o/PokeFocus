@@ -1,6 +1,6 @@
-import { app, dialog, BrowserWindow, ipcMain, screen, session, type Display } from 'electron'
+import { app, dialog, BrowserWindow, ipcMain, screen, session, nativeImage, type Display } from 'electron'
 import { join } from 'node:path'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { read, celebrateMs, exitMs, type Command } from '../src/session'
 import { Study } from './study'
 import { Saves } from './storage'
@@ -12,6 +12,7 @@ let overlay: BrowserWindow
 let study: Study
 let saves: Saves
 let ready = false
+let photos = ''
 let handoff: ReturnType<typeof setTimeout> | undefined
 const displays = () =>
   screen.getAllDisplays().map((d: Display, i) => ({
@@ -99,6 +100,32 @@ function layout() {
 export function dispatch(c: Command) {
   if (c?.type === 'minimize') return panel.minimize()
   if (c?.type === 'quit') return app.quit()
+  if (c?.type === 'photo') {
+    if (
+      !study.session.mode ||
+      !(c.pixels instanceof Uint8ClampedArray) ||
+      c.pixels.length !== 198 * 180 * 4
+    )
+      return
+    try {
+      // Only a fixed-size garden bitmap, never a renderer-supplied path.
+      mkdirSync(photos, { recursive: true })
+      const pixels = Buffer.from(c.pixels)
+      for (let i = 0; i < pixels.length; i += 4) {
+        const red = pixels[i]
+        pixels[i] = pixels[i + 2]
+        pixels[i + 2] = red
+        pixels[i + 3] = 255
+      }
+      const file = 'garden-' + Date.now() + '.png'
+      const pic = nativeImage.createFromBitmap(pixels, { width: 198, height: 180 })
+      writeFileSync(join(photos, file), pic.toPNG(), { flag: 'wx' })
+      panel.webContents.send('photo', file)
+    } catch {
+      panel.webContents.send('photo', null)
+    }
+    return
+  }
   const old = study.session,
     tab = study.library.tab
   persist(() => study.dispatch(c, Date.now(), displays()))
@@ -108,6 +135,7 @@ export function dispatch(c: Command) {
 }
 
 function setup(root: string) {
+  photos = join(root, 'photos')
   const display = screen.getPrimaryDisplay()
   try {
     saves = new Saves(join(root, 'data'), display.id)

@@ -1,0 +1,263 @@
+.lab .viewers {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  margin: 3px 0;
+}
+.lab .viewers button {
+  height: 30px;
+  font-size: 21px;
+}
+main:has(.lab) .row {
+  height: 44px;
+}
+main:has(.lab) footer {
+  margin-top: 5px;
+}
+.orchard .earnHint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  margin: 6px 0;
+}
+.customise,
+.envBar button,
+.unlock button,
+.environment .listen,
+.previewOptions button {
+  font-size: 22px;
+  height: 32px;
+  padding: 0 9px 2px;
+}
+.customise {
+  --fill: #b6e698;
+  --shade: #83bd6d;
+}
+.environment {
+  font-size: 15px;
+  padding-bottom: 7px;
+}
+.envBar,
+.unlock,
+.previewOptions,
+.envOptions label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.envBar {
+  margin: 0 0 7px;
+}
+.envBar strong {
+  font: 400 29px/1 'Jersey 10';
+}
+.envBar > span {
+  font-size: 13px;
+  color: #6b5636;
+}
+.conditions {
+  text-align: center;
+  font-size: 14px;
+  line-height: 28px;
+  color: #67492b;
+}
+.environment .envTabs {
+  margin-bottom: 8px;
+}
+.environment .group button {
+  height: 34px;
+}
+.envOptions {
+  display: grid;
+  gap: 4px;
+}
+.envOptions label {
+  min-height: 31px;
+}
+.envOptions select {
+  width: 64%;
+  height: 32px;
+}
+.envOptions .level {
+  display: grid;
+  grid-template-columns: 34% 1fr 45px;
+}
+.level input {
+  min-width: 0;
+  width: 100%;
+}
+.level span {
+  text-align: right;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.environment .switches button {
+  height: 34px;
+  font-size: 21px;
+}
+.switches span {
+  font: 800 13px Nunito;
+}
+.environment .listen {
+  width: 100%;
+}
+.unlock {
+  font-size: 14px;
+  min-height: 22px;
+  margin-bottom: 4px;
+}
+.environment progress {
+  height: 10px;
+  width: 100%;
+  display: block;
+  margin: 0 0 6px;
+}
+.ornaments {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ornaments button {
+  height: 52px;
+  font-size: 17px;
+  white-space: normal;
+  line-height: 0.91;
+  padding: 0 3px 3px;
+  gap: 1px;
+  --fill: #fffcef;
+  --shade: #dcc597;
+}
+.ornaments button:disabled {
+  --fill: #f4e3bf;
+  opacity: 1;
+  color: #755338;
+}
+.ornaments button:disabled canvas {
+  filter: grayscale(0.55);
+}
+.ornaments canvas {
+  flex-shrink: 0;
+  width: 38px;
+  height: auto;
+  margin-left: -2px;
+}
+.ornaments span {
+  flex: 1;
+}
+.ornaments small {
+  display: block;
+  font: 800 11px/1.2 Nunito;
+  margin-top: 1px;
+}
+.environment button[aria-pressed='true'] {
+  --fill: #b6e698;
+  --shade: #83bd6d;
+}
+.previewOptions label {
+  flex: 1;
+  justify-content: flex-end;
+}
+.previewOptions select {
+  width: 76%;
+}
+.previewOptions button {
+  min-width: 42%;
+}
+.sizes {
+  margin-top: 3px;
+}
+.sandbox .envOptions {
+  gap: 9px;
+}
+.sandbox .ornaments button {
+  height: 68px;
+  font-size: 18px;
+}
+@media (max-height: 750px) {
+  .environment {
+    display: grid;
+    grid-template-columns: 204px 1fr;
+    column-gap: 12px;
+    padding-bottom: 2px;
+  }
+  .environment > * {
+    grid-column: 1/-1;
+  }
+  .environment .scene {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .environment .envTabs {
+    grid-row: 2;
+    grid-column: 2;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 8px;
+  }
+  .environment .envTabs button {
+    flex: none;
+    height: 44px;
+  }
+  .environment .sizes {
+    margin-top: 0;
+  }
+  .environment .sizes button {
+    height: 30px;
+  }
+  .environment .envOptions > label {
+    min-height: 28px;
+  }
+  .environment select {
+    height: 30px;
+  }
+  .environment .envOptions .level {
+    min-height: 25px;
+  }
+  .environment .scene.fullGarden {
+    width: 204px;
+    height: 186px;
+    margin: 0 auto;
+  }
+  .environment .scene.fullGarden > canvas:first-child {
+    height: auto;
+  }
+  .environment .envOptions {
+    gap: 4px;
+  }
+  .environment .ornaments button {
+    height: 51px;
+    font-size: 17px;
+  }
+  .environment .conditions {
+    line-height: 23px;
+  }
+  .environment .group button {
+    height: 31px;
+  }
+  .environment .envTabs {
+    margin-bottom: 5px;
+  }
+  .environment .envBar {
+    margin-bottom: 4px;
+  }
+}
+@media (max-height: 600px) {
+  .environment .envBar strong {
+    font-size: 25px;
+  }
+  .environment .envOptions {
+    gap: 3px;
+  }
+  .environment .ornaments {
+    gap: 3px;
+  }
+  .environment .unlock {
+    font-size: 13px;
+  }
+  .orchard .customise {
+    height: 26px;
+    font-size: 19px;
+  }
+}

@@ -1,4 +1,6 @@
 import { companion } from './companions'
+import type { Environment } from './environment'
+import { gardenGesture } from './atmosphere'
 import { brush, basket, berry, hero, spark, type Surface } from './harvestArt'
 import { desktopMs, deliveryMs, mealEnd, tripAge, type Scene } from './rewards'
 import { exitMs, celebrateMs, read, type Session } from './session'
@@ -27,7 +29,14 @@ function drifting(g: Surface, now: number) {
   }
 }
 
-export function clearing(g: Surface, s: Session, scene: Scene, now: number, wide: boolean) {
+export function clearing(
+  g: Surface,
+  s: Session,
+  scene: Scene,
+  now: number,
+  wide: boolean,
+  environment?: Environment,
+) {
   const { pantry: p, meal, trip } = scene
   const off = wide ? floorY - 67 : 0,
     ground = off + 67
@@ -38,7 +47,7 @@ export function clearing(g: Surface, s: Session, scene: Scene, now: number, wide
   const actor = companion(delivery ? (scene.returning ?? scene.partner) : scene.partner)
   const entering = delivery && age >= desktopMs
   const stamp = age - desktopMs
-  if (wide) drifting(g, now)
+  if (wide && !environment) drifting(g, now)
   const feeding = meal && now < mealEnd(meal)
   const held = feeding && (now - meal.start) * meal.rate < 800 ? meal.count : 0
   const collecting = !!trip && age >= 0 && stamp < 1670
@@ -52,7 +61,16 @@ export function clearing(g: Surface, s: Session, scene: Scene, now: number, wide
     oval(134, ground, 12, 2, '#769552')
     basket(g, 134, ground + (stamp >= 1670 && stamp < 1790 ? 1 : 0), stash, p.eaten - held)
   }
-  snorlax(g, off, now, p.eaten, meal, stamp > 1430 && stamp < 2230)
+  const still = environment?.reduced && !feeding && !delivery
+  snorlax(
+    g,
+    off,
+    still ? 500 : now,
+    p.eaten,
+    still ? null : meal,
+    stamp > 1430 && stamp < 2230,
+    (environment?.dark ?? 0) > 0.6,
+  )
   if (delivery) {
     if (!entering || !trip) return
     if (stamp < 1670) {
@@ -79,7 +97,9 @@ export function clearing(g: Surface, s: Session, scene: Scene, now: number, wide
   if (home || t.leaving || t.returned) {
     const away = t.leaving ? t.elapsed / exitMs : coming ? 1 - over / exitMs : 0
     const x = 142 + Math.round(62 * away)
-    const clip = actor.gardenIdle(now)
+    const gesture =
+      environment && !feeding && !t.leaving && !coming ? gardenGesture(environment, now, wide) : undefined
+    const clip = gesture ?? actor.gardenIdle(still ? 0 : now)
     oval(x + 24, ground - 1, 15, 3, '#98bf56')
     oval(x + 24, ground - 1, 11, 2, '#73a654')
     const moving = t.leaving || coming
@@ -91,6 +111,15 @@ export function clearing(g: Surface, s: Session, scene: Scene, now: number, wide
       moving ? ((t.leaving ? t.elapsed : over) * period('Running') * 1.9) / exitMs : clip.tick,
       !t.leaving,
       actor.id,
+      false,
+      gesture?.sleep ? 2 : 0,
     )
+    if (gesture?.sleep) {
+      const { box } = brush(g, x + 2, ground - 36 - Math.floor((now % 2400) / 440))
+      box(0, 0, 4, 1, '#fffae6')
+      box(2, 1, 1, 1, '#fffae6')
+      box(1, 2, 1, 1, '#fffae6')
+      box(0, 3, 4, 1, '#fffae6')
+    }
   }
 }

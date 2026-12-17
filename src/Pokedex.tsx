@@ -19,7 +19,11 @@ import {
 import { companions, companion } from './companions'
 import { egg as drawEgg, hatch, hatchDuration, nest } from './eggArt'
 import { brush, hero } from './harvestArt'
-import { meadow } from './meadow'
+import { paintLand } from './landscape'
+import { palette } from './palettes'
+import { atmosphere } from './atmosphere'
+import { environment, type Settings } from './environment'
+import { whileVisible } from './visible'
 import { busy } from './rewards'
 import type { Snapshot } from './session'
 
@@ -29,19 +33,19 @@ const practice = (action: PracticeAction['action'], value?: number) =>
 const number = (id: string) => String(companions.findIndex((d) => d.id === id) + 1).padStart(3, '0')
 const duration = (m: number) =>
   m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '')
-function MiniEgg({ kind, pct = 0 }: { kind: Rarity; pct?: number }) {
+function MiniEgg({ kind, pct = 0, reduced = false }: { kind: Rarity; pct?: number; reduced?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const ctx = ref.current!.getContext('2d')!
     const draw = () => {
       ctx.clearRect(0, 0, 30, 30)
-      drawEgg(ctx, 15, 27, kind, pct, Date.now())
+      drawEgg(ctx, 15, 27, kind, pct, reduced ? 0 : Date.now())
     }
-    draw()
-    if (pct < 75) return
-    const timer = setInterval(draw, 85)
-    return () => clearInterval(timer)
-  }, [kind, pct])
+    return whileVisible(() => {
+      draw()
+      return reduced || pct < 75 ? undefined : 85
+    })
+  }, [kind, pct, reduced])
   return <canvas aria-hidden ref={ref} width={30} height={30} />
 }
 
@@ -82,12 +86,22 @@ export function EggPicker({ book, disabled }: { book: Collection; disabled: bool
   )
 }
 
-export function Incubator({ egg, active, waiting }: { egg: Egg; active: boolean; waiting: boolean }) {
+export function Incubator({
+  egg,
+  active,
+  waiting,
+  reduced,
+}: {
+  egg: Egg
+  active: boolean
+  waiting: boolean
+  reduced: boolean
+}) {
   const pct = percent(egg)
   const left = egg.target - egg.minutes
   return (
     <div className="incubator">
-      <MiniEgg kind={egg.rarity} pct={pct} />
+      <MiniEgg kind={egg.rarity} pct={pct} reduced={reduced} />
       <div>
         <div className="between">
           <b title={egg.rarity + ' egg'}>{eggLabel(egg)}</b>
@@ -135,26 +149,35 @@ function Portrait({
       ctx.clearRect(0, 0, 48, 48)
       hero(ctx, 0, 0, pose, tick, false, id, locked)
     }
-    draw()
-    if (!animate || locked) return
-    const timer = setInterval(draw, 55)
-    return () => clearInterval(timer)
+    return whileVisible(() => {
+      draw()
+      return !animate || locked ? undefined : 55
+    })
   }, [id, locked, animate])
   return <canvas aria-hidden width={48} height={48} ref={ref} />
 }
-function Field({ id, locked = false }: { id: string; locked?: boolean }) {
+// Hold the same light during a reveal, keeping the whole stage free for
+// the egg, shell fragments, new companion and dialogue.
+function backdrop(ctx: CanvasRenderingContext2D, wide: boolean, s: Settings) {
+  const e = environment({ ...s, enabled: [], life: false }, Date.now())
+  const p = palette(e)
+  paintLand(ctx, wide, e, p)
+  atmosphere(ctx, e, p, Date.now(), wide)
+  return p
+}
+function Field({ id, locked = false, settings }: { id: string; locked?: boolean; settings: Settings }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const g = ref.current!.getContext('2d')!
-    meadow(g)
+    const p = backdrop(g, false, settings)
     const { oval } = brush(g)
-    oval(99, 69, 34, 4, '#89b958')
-    oval(99, 69, 24, 3, '#628b55')
-  }, [])
+    oval(99, 69, 34, 4, '#' + p.turf[2])
+    oval(99, 69, 24, 3, '#' + p.turf[0])
+  }, [settings])
   return (
     <div className="field">
       <canvas ref={ref} width={198} height={76} aria-hidden />
-      <Portrait id={id} locked={locked} animate />
+      <Portrait id={id} locked={locked} animate={!settings.reduced} />
       <div>№ {number(id)}</div>
       <div>{locked ? 'Unknown' : companion(id).rarity}</div>
     </div>
@@ -262,7 +285,7 @@ function EggDetails({ id, data, now }: { id: string; data: Snapshot; now: number
   const target = incubation[d.rarity]
   return (
     <div className="unknown">
-      <MiniEgg kind={d.rarity} pct={current ? percent(egg) : 0} />
+      <MiniEgg kind={d.rarity} pct={current ? percent(egg) : 0} reduced={data.settings.reduced} />
       <b>{id === firstEgg ? 'Who’s inside?' : d.name}</b>
       <p>
         {current
@@ -333,7 +356,7 @@ export function Pokedex({ data, now }: { data: Snapshot; now: number }) {
           )
         })}
       </div>
-      <Field id={id} locked={!found && id === firstEgg} />
+      <Field settings={data.settings} id={id} locked={!found && id === firstEgg} />
       {found ? (
         <Profile key={id} id={id} data={data} now={now} />
       ) : (
@@ -346,7 +369,9 @@ export function Pokedex({ data, now }: { data: Snapshot; now: number }) {
 export function DiscoveryView({
   discovery: d,
   practice: demo,
+  settings,
 }: {
+  settings: Settings
   discovery: Discovery
   practice: boolean
 }) {
@@ -358,7 +383,7 @@ export function DiscoveryView({
     const bg = document.createElement('canvas')
     bg.width = 198
     bg.height = 180
-    meadow(bg.getContext('2d')!, true)
+    backdrop(bg.getContext('2d')!, true, settings)
     const start = Date.now()
     function draw() {
       const t = skip ? hatchDuration + Date.now() - start : Date.now() - d.started
@@ -366,10 +391,11 @@ export function DiscoveryView({
       hatch(ctx, d.rarity, d.result, t)
       if (!skip && t >= hatchDuration) finish(true)
     }
-    draw()
-    const timer = setInterval(draw, skip ? 105 : 35)
-    return () => clearInterval(timer)
-  }, [d, skip])
+    return whileVisible(() => {
+      draw()
+      return skip ? (settings.reduced ? undefined : 105) : 35
+    })
+  }, [d, skip, settings])
   const welcome = (equip: boolean) =>
     send({ type: 'welcome', egg: d.egg, value: name, equip, practice: demo })
   return (
@@ -423,9 +449,10 @@ function EggPreview({ kind, pct, id }: { kind: Rarity; pct: number; id: string }
       drawEgg(ctx, 22, 28, kind, pct, Date.now())
       nest(ctx, true, 22, 28)
     }
-    draw()
-    const timer = setInterval(draw, 60)
-    return () => clearInterval(timer)
+    return whileVisible(() => {
+      draw()
+      return 60
+    })
   }, [kind, pct])
   const caption = [
     'Fresh egg',
@@ -465,7 +492,7 @@ export function CollectionDemo({
         <button onClick={() => practice('back')}>‹ Back</button>Collection demo{' '}
         <button onClick={() => practice('reset')}>Reset</button>
       </div>
-      <Field id={id} />
+      <Field settings={data.settings} id={id} />
       <div className="practiceRow">
         <select
           aria-label="Practice companion"

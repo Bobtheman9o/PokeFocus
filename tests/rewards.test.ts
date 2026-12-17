@@ -134,11 +134,12 @@ test('migrates and restores a v2 library, history and paused custom routine exac
   a.saves.close()
   const db = query(a.dir)
   db.exec(
-    'DROP TABLE run_partners;DROP TABLE eggs;DROP TABLE equipment;DROP TABLE friends;DROP TABLE harvests;DROP TABLE garden;PRAGMA user_version=2',
+    'DROP TABLE environment;DROP TABLE run_partners;DROP TABLE eggs;DROP TABLE equipment;DROP TABLE friends;DROP TABLE harvests;DROP TABLE garden;PRAGMA user_version=2',
   )
   const history = db.prepare("SELECT * FROM runs WHERE status='completed'").get()!
   db.close()
   const upgraded = setup(a.dir)
+  assert.equal(upgraded.saves.productiveMinutes(), 25)
   assert.deepEqual(upgraded.saves.load(), old)
   assert.deepEqual(upgraded.saves.pantry(), emptyPantry())
   upgraded.saves.close()
