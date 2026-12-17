@@ -1,4 +1,5 @@
 import type { Lab, Preferences } from './touch'
+import type { Planner, PlanningCommand, Context } from './planner'
 import { actions, type Pose } from './clips'
 import type { Settings } from './environment'
 import type { BookAction, Collection, PracticeAction } from './collection'
@@ -19,6 +20,7 @@ export interface Monitor {
   dpi: number
 }
 export interface Session {
+  beforeTest?: boolean
   routine: Routine | null
   style: Style
   fromGarden: boolean
@@ -34,6 +36,10 @@ export interface Session {
   scrubbing: boolean
 }
 export interface Snapshot {
+  planner?: Planner
+  journal?: boolean
+  planningDemo?: boolean
+  context?: Context
   lab?: Lab
   settings: Settings
   productiveMinutes: number
@@ -47,6 +53,7 @@ export interface Snapshot {
   error: string | null
 }
 export type Command =
+  | PlanningCommand
   | { type: 'lab'; value: Lab | null; replay?: boolean }
   | { type: 'touch'; value: Preferences }
   | { type: 'environment'; value: Settings }
@@ -159,7 +166,13 @@ export function update(s: Session, c: Command, now: number, monitors: Monitor[])
       return monitors.some((m) => m.id === c.value) ? { ...s, monitor: c.value } : s
     case 'mode':
       return !t.running && modes.includes(c.value as Mode)
-        ? { ...reset, mode: c.value as Mode, routine: c.value === 40 ? demoRoutine : null, visible: false }
+        ? {
+            ...reset,
+            mode: c.value as Mode,
+            routine: c.value === 40 ? demoRoutine : null,
+            beforeTest: c.value ? (s.mode ? s.beforeTest : s.visible && !t.complete) : undefined,
+            visible: !c.value && !!s.beforeTest,
+          }
         : s
     case 'minutes':
       return !s.mode &&

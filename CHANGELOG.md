@@ -4,6 +4,16 @@
 
 Each milestone tag identifies a working code checkpoint. Versions of the local save format are listed separately. Dates follow the original Git commits.
 
+## 5A · Study journal · 17 December 2026
+
+`milestone-5a` · SQLite v6
+
+- Added Today, Subjects and Upcoming, with an editable IB list, ten illustrated icons, daily goals, recurring tasks, subtasks and separate study dates and deadlines.
+- Added two-click task or subject starts, private hover titles and optional reflections with a Study again shortcut.
+- Added a productive time record for ordinary and linked sessions. It retains partial work and genuine repeated attempts. Rewards still require a completed eligible session.
+- Fixed Desktop pet visibility after Test mode and the Interaction demo. Added an in-memory planner demo and [Windows checks](docs/DEVELOPMENT.md#testing).
+- Preserved the v5 data and prior runs. No precise historical times were inferred.
+
 ## 4D · Interactive desktop companions · 17 December 2026
 
 `milestone-4d` · SQLite v5

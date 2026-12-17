@@ -108,7 +108,10 @@ export class Contact {
           if (v.lab) {
             this.dispatch({ type: 'lab', value: null })
             this.dispatch({ type: 'demo', action: 'open' })
-          } else this.panel.webContents.send('visit')
+          } else {
+            if (v.journal) this.dispatch({ type: 'journal', demo: false, open: false })
+            this.panel.webContents.send('visit')
+          }
         }
         if (this.panel.isMinimized()) this.panel.restore()
         this.panel.show()

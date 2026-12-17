@@ -56,8 +56,26 @@ The launch profile lives under `.local/`. The save database is `.local/data/stud
 | v3 | `garden`, `harvests` | Inventory, carried minutes, lifetime eaten, revision, unique reward per eligible run and delivery acknowledgement |
 | v4 | `friends`, `equipment`, `eggs`, `run_partners` | Collection, equipped friend, at most one active egg and original companion per run |
 | v5 | `environment` | Optional single row of validated local preferences. A missing row uses defaults. |
+| v6 | `planner`, `subjects`, `tasks` | Local goals by weekday, daily pins, privacy, calendar horizon, ordered subjects and tasks with unique series dates |
+| v6 | `run_context`, `productive`, `reflections` | Frozen identifiers and labels, timestamped effort by attempt, optional answer per completed linked run |
 
 A failed transaction rolls back. A damaged or newer database must be preserved. [Restore a verified copy](USER_GUIDE.md#find-your-saves-or-restore-a-backup) in a fresh folder when needed. A Git tag restores code only.
+
+### Study journal and time attribution
+
+[Journal](../src/Journal.tsx) and [forms](../src/JournalForms.tsx) use [local date helpers](../src/planner.ts). The main process controls the resizable panel and restores its previous compact bounds. Only the panel receives the planner. Desktop snapshots omit the journal and strip the active title when privacy is on.
+
+[Planner storage](../desktop/planner.ts) validates edits before writing. Subject and task records use stable UUIDs and ordered JSON with subtasks, dates, preferences, recurrence and completion state. The original task anchors a series. A unique series and occurrence date prevents duplicate expansion. A moved occurrence keeps its original key. Edited, started, completed, archived and explicitly deleted copies are protected from regeneration. Deletion retains a tombstone. Date iteration uses local noon and calendar arithmetic, independent of DST day length.
+
+A focus request supplies identifiers and a duration. Main checks subject membership, routine, minutes and companion ownership, then freezes identifiers, names, colour, estimate, routine and partner. Renaming or archiving a record does not change run credit. An ordinary timer uses empty associations. The temporary focus overrides expire after the return animation. The last real pet visibility lives separately from disposable test scenes.
+
+1. In the run transaction, read the previous saved position. Project the live session up to the command timestamp, capped at the end. On a pause or rewind use the clock before the transition.
+2. Intersect the new interval with productive phases only. Store elapsed start, duration in milliseconds, phase ordinal, kind, UTC start, local date and starting UTC offset. Split at local midnight and UTC offset changes. Coalesce successive checkpoints only when both the run clock and the wall clock are contiguous in the same attempt, phase, local date and offset. Daily and subject totals come from these rows.
+3. The key `(run_id, attempt, from_ms)`, persisted elapsed position and immutable terminal status protect against duplicate callbacks. Phase restart banks the old attempt before incrementing its counter. A single timer reset ends the old run. Replaying a minute adds one genuine minute of effort but gives no extra reward credit.
+4. Recovery resumes from the last saved bank with a fresh start timestamp. After a crash the unsaved tail can be lost. Closed time and unobserved historical intervals are never estimated. Interrupted runs keep their status and effort. Reward logic uses the existing completed phase receipts separately.
+5. The same completion transaction queues an optional task reflection. The panel waits until delivery has settled. Only the first answer is accepted. A manual check or reflection cannot add time or trigger a harvest.
+
+The Study planner demo creates its own SQLite database in memory and closes it on exit. Mode-checked commands cannot write preview work into normal storage. Its accelerated laps use the same phase clock and separate sample balances.
 
 ### Reward invariants
 
@@ -77,4 +95,4 @@ A failed transaction rolls back. A damaged or newer database must be preserved. 
 
 The [animation viewer](../src/Viewer.tsx) has a private playhead. Practice inventory and [collection changes](../desktop/practice.ts) stay in memory. The [Environment demo](../src/EnvironmentView.tsx) uses temporary settings, stage and companion choices. The main process accepts a fixed 198 × 180 RGBA bitmap only in Test mode and writes its own PNG filename under `.local/photos/`.
 
-The automated suites use temporary databases. The two interactive test entries start separate Electron profiles. See [the test matrix](DEVELOPMENT.md#testing) before changing any of these boundaries.
+The automated suites use temporary databases. The interactive test entries start separate Electron profiles. See [the test matrix](DEVELOPMENT.md#testing) before changing any of these boundaries.

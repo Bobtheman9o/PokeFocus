@@ -1,6 +1,6 @@
 # PokéFocus user guide
 
-[Home](../README.md) · [Study](#study) · [Routines](#start-a-study-routine) · [Berries](#bring-home-your-first-basket) · [Eggs](#meet-your-first-new-companion) · [Garden settings](#make-the-garden-your-own) · [Recovery](#find-your-saves-or-restore-a-backup)
+[Home](../README.md) · [Timer](#study) · [Study journal](#study-journal) · [Routines](#start-a-study-routine) · [Berries](#bring-home-your-first-basket) · [Eggs](#meet-your-first-new-companion) · [Garden settings](#make-the-garden-your-own) · [Recovery](#find-your-saves-or-restore-a-backup)
 
 For a first visit, open **Test mode → Garden demo** and choose **Deliver +5**. If you want to start studying now, leave Test mode, set a duration in **Timer** and press **Start**. You can minimise the panel while you work.
 
@@ -31,6 +31,43 @@ Want company without a timer? Turn on **Desktop pet** while stopped. Your compan
 
 You can drag the panel by its title. On smaller screens, scroll inside the panel if needed. If you have one screen, the list will have one choice. Windows decides how much space to reserve for the taskbar. An auto-hidden taskbar can temporarily overlap the route when it opens.
 
+## Study journal
+
+Select **Study** beside Pokédex to open the resizable journal. Drag its edges to change the size. Scroll inside a page or a long form. **← Timer** restores the compact panel. A running timer continues while you look around.
+
+**Try it safely** with **Test mode → Study planner demo**. Add a task, rearrange the stars and run a 10-second lap. Open **Session complete · Reflect** when the lap finishes. **Exit demo** discards every practice change. **Normal timer** restores the Desktop pet setting you had before Test mode.
+
+![Example study day with three hand-picked priorities](../art/planner-today.png)
+
+### Start with one task
+
+1. On **Today**, type a title and press **Enter**. Quick entry schedules it for today with a 25-minute estimate. Use **Details** to fill in more, or click a title later. Clear the study date for an unscheduled task. Clear the estimate if you prefer.
+2. Select ☆ to pin a task for today. Use the arrows to reorder your three choices. Unpin with ★. A new day starts with its own list. Pinning does not move study dates.
+3. Choose **Start Focus → Start now**. Adjust the routine, timer duration or companion before starting. Task routine takes priority, followed by subject preference, then the active routine or timer. A subject companion applies to that session only. Choose **Start Focus** on a subject for general revision. Ordinary timers still work on their own.
+4. Hover over your companion for the countdown, subject and task. For privacy, scroll to the bottom of any Study page and select **Hide task names in the desktop bubble**. Subject and time stay visible. Ghost mode keeps the entire desktop click-through and hides hover information.
+
+![Task-linked focus timer](../art/planner-hover.png)
+
+### Make a plan
+
+- **Subjects** lets you add your own or choose **Add IB starter list**. Set names, colours, icons, level and preferences. Use arrows to reorder. Archiving hides a subject from new choices while preserving its tasks and time. **Archived subjects** lets you restore it.
+- **Today** shows studied time, remaining scheduled work and completed tasks. Rows show studied time first and estimate second. Use **Edit goals** to set each weekday. Zero means rest. Defaults are two hours on weekdays and three at weekends. **Reschedule** lets you choose which items to move if the remaining work would take you over your goal.
+- Use the filters below the Top 3 or choose **All tasks** to include future and archived work. Use **•••** for duplicates, manual ordering, rescheduling, archive, restore and deletion. Deletion requires confirmation and leaves the time record intact.
+- **Upcoming** shows a 31-day agenda from the selected date, or a monthly calendar. Choose a day and add work directly. A square marks a study day, a diamond marks a deadline and a tick marks completed work. Click the day for details when events overlap. Drag an open task from the day list onto a calendar date, or edit **Study on**. **Due date** and optional **Due time** stay independent. Without a time, a deadline becomes overdue the next local day.
+- **Repeat** uses the first study date as the original task. Daily, weekday, weekly or custom repeats get separate checkboxes, subtasks and totals. Edit the original to change untouched future tasks. Editing a later occurrence only changes that copy. Archive the original to stop untouched future repeats. The journal prepares at least six weeks ahead and expands when browsing upcoming dates, up to about two years ahead.
+
+[Task editor](../art/planner-editor.png) · [Subjects](../art/planner-subjects.png) · [Calendar](../art/planner-calendar.png)
+
+### Finish or come back later
+
+After a task session, **Session complete · Reflect** waits inside the app until the delivery has finished. Select an outcome, optionally write a short note and save, skip or start another session. Closing the dialogue leaves it available. **Finished the task** ticks it off. You can also check or reopen a task yourself. Passing an estimate never marks it finished.
+
+![Optional session reflection](../art/planner-reflection.png)
+
+The journal keeps preparation, focus, review and ordinary timer time, including interrupted attempts. Pauses, breaks, time while the app was closed and demos are excluded. Ending a 25-minute timer after 15 minutes keeps those 15 minutes. Restarting a phase keeps the effort before the restart and adds the new time you actually study. Only a completed eligible run earns rewards, once per run. Ticking off a task earns nothing by itself.
+
+Task and subject identities are fixed at the start of each session. If you rename, move or archive a task during a lap, the original subject keeps that lap’s credit. Today uses local midnight. Detailed time tracking begins with this upgrade. Older runs and existing progress are preserved. Your titles, notes, goals and time records live in the same [local save and backups](#find-your-saves-or-restore-a-backup).
+
 ## Say hello
 
 Turn on **Desktop pet** or start a session. Hover over the visible companion for about a fifth of a second. Follow the speech bubble with your pointer to keep reading while the pet moves on. You can click through the bubble into your work. An idle companion shows its name and friendship level.
@@ -42,7 +79,7 @@ Turn on **Desktop pet** or start a session. Hover over the visible companion for
 | Hold and drag, then release | Pick up your companion. It returns to the current point on its lap. The clock keeps running. |
 | Right-click | Check time, pause or resume, restart, open the panel, visit the garden, hide the pet or end an active session. Click outside or press Escape in the menu to dismiss it. |
 
-Restart and End ask before discarding progress. Restart waits for you to start again. **Next** shows the next phase. It cannot skip study. Gestures never add or subtract berries, productive time, egg progress or friendship. Let the companion finish landing, hatching or carrying its basket before interacting again.
+Restart and End ask for confirmation. The journal keeps time already studied. Restart waits for you to start again. **Next** shows the next phase. It cannot skip study. Gestures never add or subtract berries, productive time, egg progress or friendship. Let the companion finish landing, hatching or carrying its basket before interacting again.
 
 Use **Pet** in the title bar to choose **Full**, **Study** for quiet reactions and controls, or **Ghost** for complete click-through. In Ghost mode the button reads **Ghost**. Here you can adjust the hover delay, bubble size, effects, awareness, petting and dragging. Garden reduced motion also quiets the desktop and disables dragging.
 

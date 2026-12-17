@@ -1,4 +1,6 @@
 import { DatabaseSync } from 'node:sqlite'
+import { account, completion, planningSchema, changePlan, readPlanner, samplePlanner } from './planner'
+import type { Context, JournalEdit } from '../src/planner'
 import { defaults, validSettings, type Settings } from '../src/environment'
 import { changeBook, collectionSchema, loadCollection, startCollection, studyTogether } from './collection'
 import type { BookAction } from '../src/collection'
@@ -9,7 +11,15 @@ import { initial, read, styles, type Session } from '../src/session'
 import { starter, validMinutes, validRoutine, type Library, type Routine } from '../src/routines'
 
 export type Run = { id: string; startedAt: number }
-type Checkpoint = { run: Run; session: Session; now: number; end?: boolean }
+type Checkpoint = {
+  run: Run
+  session: Session
+  now: number
+  end?: boolean
+  before?: Session
+  restart?: boolean
+  context?: Context
+}
 
 export function firstLibrary(monitor: number): Library {
   return {
@@ -65,6 +75,7 @@ const schema = [
    CREATE INDEX unseen ON harvests(seen) WHERE seen=0`,
   collectionSchema,
   'CREATE TABLE environment (id INTEGER PRIMARY KEY CHECK(id=1), settings TEXT NOT NULL)',
+  planningSchema,
 ]
 
 // Only the main process owns this connection. The library blob preserves
@@ -75,9 +86,10 @@ export class Saves {
   constructor(
     private directory: string,
     monitor: number,
+    private disposable = false,
   ) {
-    mkdirSync(directory, { recursive: true })
-    this.db = new DatabaseSync(join(directory, 'study.sqlite'))
+    if (!disposable) mkdirSync(directory, { recursive: true })
+    this.db = new DatabaseSync(disposable ? ':memory:' : join(directory, 'study.sqlite'))
     try {
       this.db.exec('PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL; PRAGMA busy_timeout=1000')
       const row = this.db.prepare('PRAGMA user_version').get()!
@@ -150,7 +162,7 @@ export class Saves {
     return { library, pending: { session, run: { id: String(row.id), startedAt: Number(row.started_at) } } }
   }
   save(library?: Library, point?: Checkpoint) {
-    if (point?.session.mode) throw Error('Test sessions cannot be saved')
+    if (point && !!point.session.mode !== this.disposable) throw Error('Test sessions cannot be saved')
     if (!point && !library) return
     let award = 0
     this.transaction(() => {
@@ -161,6 +173,25 @@ export class Saves {
   }
   collection() {
     return loadCollection(this.db)
+  }
+  planner() {
+    return readPlanner(this.db)
+  }
+  editPlan(e: JournalEdit, now: number, owned: string[]) {
+    this.transaction(() => changePlan(this.db, e, now, owned))
+    return this.planner()
+  }
+  demoPlan(now: number) {
+    if (!this.disposable) throw Error('Demo requires disposable database')
+    this.transaction(() => samplePlanner(this.db, now))
+    return this.planner()
+  }
+  context(run: string): Context | undefined {
+    const r = this.db.prepare('SELECT context FROM run_context WHERE run_id=?').get(run)
+    if (r) {
+      const c = JSON.parse(String(r.context))
+      if (c.task || c.subject) return c
+    }
   }
   // Use terminal phase receipts, including verified pre-harvest sessions.
   // Earlier laps of an abandoned routine do not count.
@@ -231,8 +262,11 @@ export class Saves {
     })
     return accepted
   }
-  private record({ run, session: s, now, end }: Checkpoint) {
+  private record({ run, session: s, now, end, before, restart, context }: Checkpoint) {
     const t = read(s, now)
+    const previous = this.db.prepare('SELECT elapsed_ms FROM runs WHERE id=?').get(run.id)
+    const bank = Number(previous?.elapsed_ms ?? 0)
+    if (!restart && bank > t.totalElapsed) return 0
     const status = t.complete ? 'completed' : end ? 'ended' : 'active'
     const plan = JSON.stringify({ minutes: s.minutes, routine: s.routine, fromGarden: s.fromGarden })
     const write = this.db
@@ -248,6 +282,9 @@ export class Saves {
       status,
     )
     if (!result.changes) return 0
+    account(this.db, run.id, before ?? s, now, bank, !!restart, context)
+    if (context && !this.disposable)
+      this.db.prepare('INSERT OR IGNORE INTO run_partners VALUES(?,?)').run(run.id, context.partner)
     this.db
       .prepare('INSERT OR IGNORE INTO run_partners SELECT ?,partner FROM equipment WHERE id=1')
       .run(run.id)
@@ -261,13 +298,14 @@ export class Saves {
       const done = i < t.phaseIndex || t.complete
       if (!done && !end) break
       const p = phases[i],
-        ms = p.minutes * 60000
+        ms = s.mode ? 10000 : p.minutes * 60000
       insert.run(run.id, i, p.kind, p.name, ms, done ? ms : t.elapsed, done ? 'completed' : 'ended')
     }
     if (!t.complete) return 0
     // Only the transition into completed qualifies. Historical terminal
     // rows cannot pass the upsert above, even after a schema upgrade.
     const { amount, minutes, eligible } = harvest(s, this.pantry().minutes)
+    completion(this.db, run.id, now, amount)
     if (!eligible) return 0
     this.db.prepare('INSERT INTO harvests VALUES(?,?,?,?)').run(run.id, eligible, amount, amount ? 0 : 1)
     studyTogether(this.db, run.id, eligible)
@@ -299,7 +337,7 @@ export class Saves {
   }
   close() {
     try {
-      if (this.dirty) this.backup()
+      if (this.dirty && !this.disposable) this.backup()
     } finally {
       this.db.close()
     }

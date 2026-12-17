@@ -5,7 +5,7 @@ import { read, celebrateMs, exitMs, type Command } from '../src/session'
 import { Study } from './study'
 import { Contact } from './contact'
 import { Saves } from './storage'
-import { desktopMs, tripAge } from '../src/rewards'
+import { desktopMs, deliveryMs, tripAge } from '../src/rewards'
 
 const home = join(__dirname, '..')
 let panel: BrowserWindow
@@ -16,6 +16,8 @@ let saves: Saves
 let ready = false
 let photos = ''
 let handoff: ReturnType<typeof setTimeout> | undefined
+let compact: Electron.Rectangle | undefined
+let expanded: Electron.Rectangle | undefined
 const displays = () =>
   screen.getAllDisplays().map((d: Display, i) => ({
     id: d.id,
@@ -41,10 +43,13 @@ function persist(work: () => void) {
 }
 
 function sync() {
+  if (study.settle(Date.now()) && !study.journal) layoutPanel()
   const view = snapshot()
+  const { planner, ...desktop } = view
+  if (desktop.context && planner?.privateTitles) desktop.context = { ...desktop.context, title: '' }
   const state = view.session
   for (const window of [panel, overlay]) {
-    if (!window.isDestroyed()) window.webContents.send('snapshot', view)
+    if (!window.isDestroyed()) window.webContents.send('snapshot', window === panel ? view : desktop)
   }
   clearTimeout(handoff)
   const now = Date.now()
@@ -68,23 +73,53 @@ function sync() {
       Math.max(1, Math.ceil(wait)),
     )
   }
+  if (!carrying && t.returned && view.context && !demo && travel < deliveryMs) {
+    handoff = setTimeout(sync, Math.ceil((deliveryMs - travel) / trip!.rate) + 1)
+  }
   if (carrying ? !demo && !state.visible : !state.visible || t.leaving || t.returned) overlay.hide()
   else if (ready) {
     if (!overlay.isVisible()) overlay.showInactive()
     if (!overlay.isAlwaysOnTop()) overlay.setAlwaysOnTop(true, 'pop-up-menu')
   }
-  contact.sync(view)
+  contact.sync(desktop)
 }
 
 function layoutPanel() {
   const area = screen.getDisplayMatching(panel.getBounds()).workArea
   const { session, library } = study
+  if (study.journal) {
+    if (!compact) compact = panel.getBounds()
+    const bounds = expanded ?? { width: 1020, height: 806 }
+    const width = Math.min(bounds.width, area.width),
+      height = Math.min(bounds.height, area.height - 8)
+    panel.setResizable(true)
+    panel.setMinimumSize(Math.min(420, area.width), Math.min(460, area.height - 8))
+    panel.setBounds({
+      width,
+      height,
+      x: Math.round(area.x + (area.width - width) / 2),
+      y: Math.round(area.y + (area.height - height) / 2),
+    })
+    return
+  }
+  if (compact) {
+    expanded = panel.getBounds()
+    panel.setMinimumSize(0, 0)
+    panel.setResizable(false)
+  }
   const height = Math.min(
-    session.mode === 40 ? 898 : session.mode ? 870 : library.tab === 'routines' ? 864 : 758,
+    session.mode === 40
+      ? 898
+      : session.mode
+        ? 870
+        : library.tab === 'routines' || session.routine
+          ? 864
+          : 758,
     area.height - 12,
   )
   const width = Math.min(436, area.width)
-  const { x, y } = panel.getBounds()
+  const { x, y } = compact ?? panel.getBounds()
+  compact = undefined
   panel.setBounds({
     width,
     height,
@@ -130,10 +165,18 @@ export function dispatch(c: Command) {
     }
     return
   }
-  const old = study.session,
+  const journal = study.journal,
+    old = study.session,
     tab = study.library.tab
   persist(() => study.dispatch(c, Date.now(), displays()))
-  if (old.mode !== study.session.mode || tab !== study.library.tab || old.monitor !== study.session.monitor)
+  if (
+    journal !== study.journal ||
+    (!study.journal &&
+      (old.mode !== study.session.mode ||
+        tab !== study.library.tab ||
+        old.monitor !== study.session.monitor ||
+        !!old.routine !== !!study.session.routine))
+  )
     layout()
   else sync()
 }
@@ -155,12 +198,12 @@ function setup(root: string, cursor?: () => Electron.Point) {
     return
   }
   const autosave = setInterval(() => {
-    if (study.session.since === null || study.session.mode) return
+    if (study.session.since === null || (study.session.mode && !study.journal)) return
     const before = study.error
     const active = snapshot().active
     if (!active) return
     persist(() => study.checkpoint(Date.now()))
-    if (study.error !== before || !snapshot().active) sync()
+    if (study.error !== before || !snapshot().active || study.journal) sync()
   }, 5000)
   app.once('will-quit', () => {
     clearTimeout(handoff)

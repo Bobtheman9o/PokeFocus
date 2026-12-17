@@ -83,10 +83,16 @@ export function Speech({ info }: { info: ReturnType<typeof label> }) {
         <i className={'timeIcon ' + info.state} />
         {info.title}
       </div>
-      {info.detail && <div>{info.detail}</div>}
+      {info.detail && <div className="sayDetail">{info.detail}</div>}
       {info.state !== 'Idle' && info.state !== 'Complete' && (
         <>
           <strong>{info.clock}</strong>
+          {info.subject && (
+            <div className="saySubject" style={{ borderColor: info.colour }}>
+              {info.subject}
+            </div>
+          )}
+          {info.task && <div className="sayTask">{info.task}</div>}
           {!info.lines.length && (
             <div className="littleTrack">
               <i style={{ width: info.progress * 100 + '%' }} />
@@ -95,7 +101,9 @@ export function Speech({ info }: { info: ReturnType<typeof label> }) {
         </>
       )}
       {info.lines.map((l, i) => (
-        <div key={i}>{l}</div>
+        <div className="sayDetail" key={i}>
+          {l}
+        </div>
       ))}
       <svg viewBox="0 0 15 8" className="sayTip">
         <path fill="#49312c" d="M0 0h15v2h-2v2h-2v2H9v2H6V6H4V4H2V2H0z" />

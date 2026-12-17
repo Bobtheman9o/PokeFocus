@@ -23,7 +23,22 @@
 
 ![Rain at sunset, fireflies and a lantern at night, and blossoms in a spring shower](art/environment.gif)
 
-**Milestone 4D · Private Windows prototype.** Start a timer and watch your companion leave Snorlax’s garden. As you work, it travels around the edge of your screen. Minimise the panel and hover over your friend to check the time.
+**Milestone 5A · Private Windows prototype.** Start a timer and watch your companion leave Snorlax’s garden. As you work, it travels around the edge of your screen. Minimise the panel and hover over your friend to check the time.
+
+## Pick your next task
+
+Open **Study**, type a task and press **Enter**. Pin your Top 3, then choose **Start Focus → Start now**. Your companion takes the first lap. If you stop 15 minutes into a 25-minute timer, your task keeps those 15 minutes. Only finishing the timer earns berries.
+
+![Study journal with Today’s Top 3, daily progress and workload in the fictional planner demo](art/planner-today.png)
+
+| Subjects | Upcoming |
+| :---: | :---: |
+| ![Subject icons, totals and tasks](art/planner-subjects.png) | ![Monthly study dates and deadlines](art/planner-calendar.png) |
+| Use your own list or start with ten editable IB subjects. | Pick a study day and keep the original deadline. |
+
+[Task editor](art/planner-editor.png) · [Desktop timer](art/planner-hover.png) · [Optional reflection](art/planner-reflection.png) · [Planner guide](docs/USER_GUIDE.md#study-journal)
+
+**Try it first** in **Test mode → Study planner demo**. The example schoolwork and ten-second laps run in memory. Exit to discard the practice journal.
 
 ## Say hello on your desktop
 
@@ -49,7 +64,7 @@ Only completed timers and routines earn rewards. Breaks are excluded. Spare prod
 
 ![Pikachu, Dewbun, Squirtle, Charmander, Bulbasaur, Snivy, Popplio and Mew running, celebrating and carrying baskets](art/companions.gif)
 
-Start with **Pikachu**. After 30 productive minutes, hatch **Dewbun** in the Garden. Then choose one egg at a time for Squirtle, Charmander, Bulbasaur, Snivy, Popplio or Mew. Eggs take between one and twelve hours after Dewbun.
+Start with **Pikachu**. After 30 productive minutes in completed sessions, hatch **Dewbun** in the Garden. Then choose one egg at a time for Squirtle, Charmander, Bulbasaur, Snivy, Popplio or Mew. Eggs take between one and twelve hours after Dewbun.
 
 The **Pokédex** keeps nicknames, favourites and friendship progress. The companion you start a session with earns the credit for finishing it. Five friendship levels unlock cosmetic badges. [See the incubation times and friendship levels](docs/USER_GUIDE.md#meet-your-first-new-companion).
 
@@ -62,7 +77,7 @@ The **Pokédex** keeps nicknames, favourites and friendship progress. The compan
 
 **Garden → Customise** follows the local clock through sunrise, daytime, golden hour, sunset and night. Four seasons and seven offline weather patterns change the sky, foliage, ground and light. Choose your own combination, reduce motion or turn on the optional synthesised soundscapes. Audio starts off.
 
-Nine decorations unlock from lifetime productive study, from a flower patch at one hour to a golden statue at 100 hours. Time away never costs progress.
+Nine decorations unlock from lifetime productive study in completed sessions, from a flower patch at one hour to a golden statue at 100 hours. Time away never costs progress.
 
 **Try it in a minute.** With the timer stopped, open **Test mode → Environment demo**. Preview all the decorations, run a day in 72 seconds or use **Photo** to save a clean garden PNG. Garden and Collection demos let you try feeding and hatching with temporary progress.
 
@@ -107,6 +122,7 @@ After the Windows setup, use `npm start` to rebuild and launch. Close an idle in
 | `npm run smoke` | Check desktop movement, routines and rewards on an interactive Windows desktop. |
 | `npm run environment-smoke` | Check layouts, photo export, visibility and muted audio on an interactive desktop. |
 | `npm run interaction-smoke` | Check the hover timer, capture cancellation, pause, resume, reset, Ghost and demo isolation on Windows. |
+| `npm run planner-smoke` | Check the journal, task laps, privacy, reflection, screenshots and compact layout on Windows. |
 | `npm run sheet` | Regenerate the Pikachu pose sheet and app icon. |
 | `npm run garden-sheet` · `npm run collection-sheet` | Render garden and hatching review sheets. |
 | `npm run roster-sheet` · `npm run environment-sheet` | Render the companion and seasonal review sheets. |
@@ -118,7 +134,7 @@ The last four sheet commands accept `-- --gif` with FFmpeg on PATH. [Development
 | Location | Contents |
 | --- | --- |
 | [desktop/](desktop/) | Electron windows, typed bridge, session management and SQLite |
-| [src/](src/) | React views, timer logic, companion animation, garden and audio |
+| [src/](src/) | React views, study journal, timer logic, companion animation, garden and audio |
 | [art/](art/) · [tools/](tools/) | App icon, reference art, previews and their renderers |
 | [tests/](tests/) | Automated suites and separate interactive checks |
 | [docs/](docs/) | [User guide](docs/USER_GUIDE.md), [architecture](docs/ARCHITECTURE.md), [development](docs/DEVELOPMENT.md) and [assets](docs/ASSETS.md) |
@@ -126,9 +142,9 @@ The last four sheet commands accept `-- --gif` with FFmpeg on PATH. [Development
 
 ## Roadmap and known limits
 
-- **Implemented through 4D** — desktop laps, interactive companions, custom routines, recovery, garden rewards, companion collection, weather, decorations and optional sound.
+- **Implemented through 5A** — study journal, linked sessions, daily goals, desktop laps, interactive companions, custom routines, recovery, garden rewards, companion collection, weather, decorations and optional sound.
 - **Quick controls** show the next phase. Skipping remains deferred until the reward engine can exclude skipped work.
-- **Planned** — tasks, subjects, goals, history views, analytics and Windows packaging. See the [roadmap](ROADMAP.md) and [project vision](PROJECT_VISION.md).
+- **Planned** — weekly goals, history views, analytics and Windows packaging. See the [roadmap](ROADMAP.md) and [project vision](PROJECT_VISION.md).
 - **Current limits** — source-based Windows setup, local saves, northern-calendar seasons and a simulated forecast. Clock changes can affect timing. Mixed-DPI monitors, auto-hidden taskbars, long sleep/wake cycles and exclusive fullscreen apps need further physical testing.
 
 See [Contributing](CONTRIBUTING.md) for change review, testing and privacy expectations.

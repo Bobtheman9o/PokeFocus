@@ -179,6 +179,9 @@ export function label(view: Snapshot, now: number) {
   const detail = phase && phase.name !== state && !idle && !t.complete ? phase.name : ''
   return {
     state,
+    subject: idle ? '' : view.context?.name,
+    task: idle || view.planner?.privateTitles ? '' : view.context?.title,
+    colour: view.context?.colour,
     title,
     detail,
     clock: clock(t.remaining),
