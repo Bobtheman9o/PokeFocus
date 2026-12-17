@@ -16,6 +16,10 @@ A Common egg waits beside the meadow path. Thirty productive minutes make it rea
 
 The Pokédex shows only real entries. After Dewbun, choose the next egg for Squirtle, Charmander, Bulbasaur, Snivy, Popplio or Mew. Their [pixel animations](art/companions.gif) adapt the six supplied character references. Each has its own details, from Charmander’s flickering flame to Popplio’s flippers. Pikachu now steps behind the berry basket with both paws tucked around its handle.
 
+## The study journal
+
+The compact timer remains the starting point. Study opens a larger journal for choosing today’s priorities and fitting tasks around deadlines. Keep a plain timer one click away. The journal remembers real effort even on days when a student needs to stop early. A completed lap and a completed assignment are separate decisions.
+
 ## The long-term loop
 
 1. Choose a subject and task, select a companion and choose a timer or saved routine.

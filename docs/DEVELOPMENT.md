@@ -31,11 +31,16 @@ The first dependency install and Electron runtime download require network acces
 | `npm test` | Time, routes, pixels, routines, rewards, collection, environment, migrations and recovery | No |
 | `npm run smoke` | Real Electron windows, single and multi-phase laps, delivery, feeding, growth, hatching and companion checks | Yes |
 | `npm run environment-smoke` | Normal and compact layouts, preferences, demo isolation, photos, visibility, reduced motion and muted audio | Yes |
+| `npm run planner-smoke` | Journal pages, narrow layouts, linked demo lap, title privacy, optional reflection and return to normal | Yes |
 | `npm run interaction-smoke` | Disposable notes, native input bounds, all four edges, interrupted drag, quick menu, Ghost, focus and demo isolation | Yes |
 
 The [Windows workflow](../.github/workflows/windows.yml) runs `npm ci`, `npm run build` and `npm test` on pushes and pull requests targeting `main`. Its GitHub token has read-only contents access. It does not launch the desktop app. Inspect the failed step in the **Actions** tab before retrying a failed run.
 
 ### Interactive Windows checks
+
+Run `npm run planner-smoke` for a fresh isolated profile. Its Electron runner uses the app controls, a simulated hover pointer and screenshots from its own windows. After that build, `node_modules\.bin\electron.cmd build/planner-smoke.cjs --full` also waits for a one-minute ordinary linked timer to finish while minimised. Check that the ordinary duration returns and the reflection stays inside the panel. Use `--manual` instead for up to four minutes of direct keyboard and pointer checks in the fictional journal. Keep the scenarios separate from physical mixed-DPI testing.
+
+The journal tests cover local dates in Europe/Berlin, missed callbacks, replayed phases, pause and recovery, historical context, mode isolation, v5 migration and restoring a disposable copy. The initial 5A check ran on a single 1920 × 1080 work area. Include only reviewed fictional screenshots from `.local/planner-*.png` in the repository.
 
 Use a normal, unlocked Windows desktop. The smoke entry points create temporary profiles under `.local/`. The app in those profiles has its own database and windows. Run these checks sequentially, away from an active study session.
 

@@ -15,6 +15,9 @@ import { GardenState } from './garden'
 import { busy, desktopMs, scene, tripAge } from '../src/rewards'
 import { practiceBook, type Collection } from '../src/collection'
 import { preview } from './practice'
+import { contextFor } from './planner'
+import { day, shift, type Planner, type Context } from '../src/planner'
+import { species } from '../src/collection'
 
 function idle(l: Library): Session {
   const { minutes, size, monitor, style } = l
@@ -49,6 +52,14 @@ function edit(l: Library, c: Command): Library {
 }
 
 export class Study {
+  journal = false
+  private sample?: Saves
+  private plan: Planner
+  private linked?: Context
+  private realPet = false
+  private get ledger() {
+    return this.sample ?? this.saves
+  }
   private productiveMinutes: number
   private settings: Snapshot['settings']
   private book: Collection
@@ -63,6 +74,7 @@ export class Study {
   recovery: boolean
   error: string | null = null
   constructor(private saves: Saves) {
+    this.plan = saves.planner()
     this.productiveMinutes = saves.productiveMinutes()
     this.settings = saves.settings(this.productiveMinutes)
     this.book = saves.collection()
@@ -72,6 +84,7 @@ export class Study {
     this.session = pending?.session ?? idle(library)
     this.run = pending?.run ?? null
     if (this.run) this.partner = saves.runPartner(this.run.id)
+    if (this.run) this.linked = saves.context(this.run.id)
     this.recovery = !!pending
   }
   snapshot(monitors: Monitor[]): Snapshot {
@@ -79,6 +92,10 @@ export class Study {
     const garden = this.session.mode ? this.garden.lab : this.garden.real
     const partner = this.lab?.id ?? this.partner ?? garden.partner ?? collection.equipped
     return {
+      journal: this.journal,
+      planner: this.session.mode && !this.sample ? undefined : this.plan,
+      context: this.linked,
+      planningDemo: !!this.sample,
       collection,
       lab: this.lab,
       settings: this.testTouch ? { ...this.settings, touch: this.testTouch } : this.settings,
@@ -99,10 +116,30 @@ export class Study {
     const monitor = monitors.some((m) => m.id === desired) ? desired : primary
     this.session = { ...this.session, monitor }
   }
+  // A task can override the ordinary timer, routine and companion for one run only.
+  settle(now: number) {
+    if (
+      !this.linked ||
+      this.run ||
+      this.sample ||
+      busy(this.garden.real, now) ||
+      !read(this.session, now).returned
+    )
+      return false
+    this.session = { ...idle(this.library), monitor: this.session.monitor }
+    this.linked = undefined
+    return true
+  }
   checkpoint(now: number) {
     if (!this.run || this.recovery) return
-    const amount = this.saves.save(undefined, { run: this.run, session: this.session, now })
+    const amount = this.ledger.save(undefined, { run: this.run, session: this.session, now })
+    this.plan = this.ledger.planner()
     if (read(this.session, now).complete) {
+      if (this.sample) {
+        this.run = null
+        this.partner = undefined
+        return
+      }
       this.garden.earned(amount ?? 0, now)
       this.productiveMinutes = this.saves.productiveMinutes()
       this.garden.real.returning = this.partner
@@ -122,6 +159,7 @@ export class Study {
   }
   dispatch(c: Command, now: number, monitors: Monitor[]) {
     if (!c || typeof c !== 'object') return
+    this.settle(now)
     const s = this.session,
       l = this.library,
       t = read(s, now)
@@ -131,6 +169,7 @@ export class Study {
         this.saves.save(undefined, { run: this.run, session: s, now, end: true })
         this.run = null
         this.partner = undefined
+        this.linked = undefined
         this.session = { ...idle(l), monitor: s.monitor }
       } else {
         const resumed = update(s, { type: 'start' }, now, monitors)
@@ -155,6 +194,85 @@ export class Study {
       return
     }
     if ((this.practice ?? this.book).discovery && c.type !== 'welcome') return
+    if (c.type === 'journal') {
+      if (
+        typeof c.open !== 'boolean' ||
+        c.demo !== !!s.mode ||
+        this.lab ||
+        this.practice ||
+        this.garden.lab.demo
+      )
+        return
+      if (c.demo) {
+        if (c.open && !this.sample) {
+          if (t.running || this.run) return
+          const sample = new Saves('', s.monitor, true)
+          this.plan = sample.demoPlan(now)
+          this.sample = sample
+          this.session = { ...initial(s.monitor), size: s.size, mode: 10 }
+        } else if (!c.open && this.sample) {
+          this.sample.close()
+          this.sample = undefined
+          this.plan = this.saves.planner()
+          this.session = { ...initial(s.monitor), size: s.size, mode: 10 }
+          this.run = null
+          this.partner = undefined
+          this.linked = undefined
+        }
+      } else if (c.open) {
+        this.plan = this.saves.editPlan({ op: 'through', date: shift(day(now), 42) }, now, [])
+      }
+      this.journal = c.open
+      return
+    }
+    if (c.type === 'plan' || c.type === 'focus') {
+      if (c.demo !== !!this.sample || c.demo !== !!s.mode) return
+      const owned = (this.sample ? species : this.book.friends).map((f) => f.id)
+      if (c.type === 'plan') {
+        this.plan = this.ledger.editPlan(c.edit, now, owned)
+        return
+      }
+      if (
+        this.run ||
+        t.running ||
+        busy(this.garden.real, now) ||
+        (this.linked && !this.sample && t.complete)
+      )
+        return
+      const f = c.value,
+        link = contextFor(this.plan, f, l, owned)
+      if (!link) return
+      const routine = l.routines.find((r) => r.id === f.routine)
+      const session = update(
+        {
+          ...idle(l),
+          monitor: s.monitor,
+          size: s.size,
+          minutes: f.minutes,
+          routine: routine ? copyRoutine(routine) : null,
+          visible: s.visible && !t.complete,
+          mode: this.sample ? (routine ? 40 : 10) : 0,
+        },
+        { type: 'start' },
+        now,
+        monitors,
+      )
+      const run = { id: randomUUID(), startedAt: now }
+      this.ledger.save(undefined, { run, session, now, context: link })
+      this.plan = this.ledger.planner()
+      this.run = run
+      this.linked = link
+      this.session = session
+      this.partner = link.partner
+      this.journal = !!this.sample
+      if (!this.sample) {
+        this.garden.real.returning = undefined
+        this.garden.real.trip = null
+      }
+      return
+    }
+    if (this.sample && (!this.run || !['pause', 'start', 'visibility', 'end', 'reset'].includes(c.type)))
+      return
     if (c.type === 'lab') {
       if (!s.mode || this.run || this.practice || this.garden.lab.demo || (!this.lab && t.running)) return
       if (c.value === null) {
@@ -227,6 +345,11 @@ export class Study {
       return
     }
     if (c.type === 'mode' && this.run) return
+    if (this.linked && !this.run && !this.sample && t.complete) {
+      if (c.type === 'visibility' && (!t.returned || tripAge(this.garden.real.trip, now) < desktopMs))
+        this.session = { ...s, visible: !s.visible }
+      return
+    }
     const pickup = tripAge(this.garden.real.trip, now) < desktopMs
     // The usual celebration ends earlier than pickup. During this extra
     // second the visibility switch still controls the current desktop pet.
@@ -234,14 +357,22 @@ export class Study {
       pickup && t.complete && c.type === 'visibility'
         ? { ...s, visible: !s.visible }
         : update(s, c, now, monitors)
-    if (s.mode || next.mode) {
+    if ((s.mode || next.mode) && !this.sample) {
+      if (!s.mode && next.mode) this.realPet = !!next.beforeTest
       if (s.mode !== next.mode) {
         this.testTouch = undefined
         this.garden.lab = scene()
         this.garden.real.trip = null
         this.garden.real.returning = undefined
       }
-      this.session = next.mode ? next : idle(l)
+      this.session = next.mode
+        ? next
+        : {
+            ...idle(l),
+            visible: this.realPet,
+            monitor: monitors.some((m) => m.id === l.monitor) ? l.monitor : (monitors[0]?.id ?? l.monitor),
+          }
+      this.linked = undefined
       return
     }
     if (!this.run) {
@@ -249,6 +380,7 @@ export class Study {
       if (changed !== l) {
         this.saves.save(changed)
         this.library = changed
+        this.linked = undefined
         this.garden.real.trip = null
         this.garden.real.returning = undefined
         this.session = { ...idle(changed), monitor: s.monitor, visible: s.visible && !t.complete }
@@ -258,7 +390,7 @@ export class Study {
     if (next === s) return
     if (c.type === 'minutes' && (this.run || l.tab !== 'timer')) return
     if (c.type === 'style' && this.run) return
-    if (c.type === 'start' && l.tab === 'routines' && !s.routine) return
+    if (!this.run && c.type === 'start' && l.tab === 'routines' && !s.routine) return
     const library =
       c.type === 'monitor' || c.type === 'minutes' || c.type === 'size' || c.type === 'style'
         ? { ...l, [c.type]: next[c.type] }
@@ -271,15 +403,32 @@ export class Study {
         : next
     // Publish only committed state. Ending a run retains the last position,
     // even though the panel has already calculated its reset state.
-    this.saves.save(
+    this.ledger.save(
       library === l ? undefined : library,
-      run ? { run, now, session: ending ? s : session, end: ending } : undefined,
+      run
+        ? {
+            run,
+            now,
+            session: ending ? s : session,
+            end: ending,
+            before: this.run ? s : undefined,
+            restart: c.type === 'reset' && !ending,
+          }
+        : undefined,
     )
-    this.session = session
+    if (run) this.plan = this.ledger.planner()
+    this.session =
+      ending && this.linked && !this.sample
+        ? { ...idle(l), monitor: s.monitor, visible: session.visible }
+        : session
+    if (ending || (!this.run && !pickup)) this.linked = undefined
     if (run && !this.run) this.partner = this.book.equipped
     if (ending) this.partner = undefined
-    if (!this.run || ending) this.garden.real.returning = undefined
-    if (['start', 'end', 'reset', 'minutes'].includes(c.type) || (c.type === 'visibility' && !pickup))
+    if (!this.sample && ((!this.run && !pickup) || ending)) this.garden.real.returning = undefined
+    if (
+      !this.sample &&
+      (['start', 'end', 'reset', 'minutes'].includes(c.type) || (c.type === 'visibility' && !pickup))
+    )
       this.garden.real.trip = null
     this.library = library
     this.run = ending ? null : run

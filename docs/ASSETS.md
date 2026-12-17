@@ -17,6 +17,12 @@ These images were supplied for visual guidance. The record below distinguishes r
 
 [Dewbun](../src/dewbun.ts) is the woodland hare designed for this project. The [clearing](../src/clearing.ts), [Snorlax](../src/snorlax.ts), [eggs](../src/eggArt.ts), [environment](../src/landscape.ts) and [decorations](../src/decorations.ts) use pixel drawing routines. The desktop app uses [the generated icon](../art/icon.png). Keep that file in source control.
 
+## Study journal
+
+The ten subject glyphs in [JournalArt](../src/JournalArt.tsx) use original pixel patterns and the subject colour. The illustrated banner reuses the project meadow and companion renderer. No new fonts or downloaded icon sets are needed.
+
+[Today](../art/planner-today.png), [editor](../art/planner-editor.png), [subjects](../art/planner-subjects.png), [calendar](../art/planner-calendar.png) and [reflection](../art/planner-reflection.png) come from the fictional planner demo. The [hover bubble](../art/planner-hover.png) is a transparent overlay capture during a one-minute test with a fictional Physics task. See the [interactive checks](DEVELOPMENT.md#interactive-windows-checks) for the capture workflow.
+
 ## Previews
 
 | Generator | Tracked output |

@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build && esbuild main=desktop/start.ts desktop/preload.ts --bundle --platform=node --format=cjs --external:electron --outdir=build --out-extension:.js=.cjs",
     "start": "npm run build && electron .",
     "test": "tsx --test tests/*.test.ts",
+    "planner-smoke": "npm run build && esbuild tests/planner-smoke.ts --bundle --platform=node --format=cjs --external:electron --outfile=build/planner-smoke.cjs && electron build/planner-smoke.cjs",
     "interaction-smoke": "npm run build && esbuild tests/interaction-smoke.ts --bundle --platform=node --format=cjs --external:electron --outfile=build/interaction-smoke.cjs && electron build/interaction-smoke.cjs",
     "sheet": "tsx tools/sheet.ts",
     "garden-sheet": "tsx tools/garden-sheet.ts",

@@ -288,3 +288,37 @@ header .petButton {
 .labControls p {
   margin-bottom: 3px;
 }
+.sayTask,
+.saySubject {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 1em;
+}
+.saySubject {
+  border-left: 4px solid;
+  -webkit-line-clamp: 1;
+  background: #ffe7b9;
+  margin: 3px 0;
+}
+.sayTask {
+  margin-bottom: 5px;
+}
+.speech {
+  max-height: calc(100vh - 16px);
+}
+.speech .sayDetail {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+@media (max-height: 340px) {
+  .speech[data-size] {
+    font-size: 12px;
+  }
+  .speech .sayDetail {
+    -webkit-line-clamp: 1;
+  }
+}

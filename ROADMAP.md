@@ -1,6 +1,6 @@
 # PokéFocus roadmap
 
-**Current playable milestone · 4D** — [Interactive desktop companions](art/interactions.gif) with local save schema v5. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
+**Current playable milestone · 5A** — [Study planner](art/planner-today.png) with local save schema v6. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
 
 Checked items describe implemented work. Open items under previous milestones are follow-up checks or ideas. The planning and distribution sections are future work.
 
@@ -91,9 +91,17 @@ The checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. Keep a 
 - [x] Verify typing, selection, scrolling, transparent gaps, release, hover and menu behaviour on a Windows desktop.
 - [ ] Check physical mixed-DPI displays and unplugging a monitor during a drag. Phase skipping needs explicit skipped outcomes and credit rules before it can ship.
 
-## 5 · Study planning and reflection — planned
+## 5A · Study planner — implemented
 
-- [ ] Add tasks, subjects, daily and weekly goals, study history and analytics.
+- [x] Add a resizable journal with Today’s Top 3, subjects, task editing, subtasks, recurring work, individual daily targets, agenda and calendar.
+- [x] Launch the existing timer with optional task, subject, routine and companion choices. Show task context on hover with an optional privacy control.
+- [x] Keep productive intervals across early stops, restarts and recovery. Preserve the completion rules for berries, eggs, friendship and decorations.
+- [x] Offer an optional reflection after delivery and a disposable accelerated planner demo. Restore Desktop pet visibility on leaving Test mode.
+- [x] Verify the v5 backup, v6 upgrade and restoration using disposable saves.
+
+## Later study milestones · planned
+
+- [ ] Build study history and analytics in 5B using the saved intervals. Weekly targets and further planning features remain future work.
 
 ## 6 · Windows release — planned
 

@@ -91,9 +91,11 @@ export function QuickMenu() {
       {confirm ? (
         <>
           <p>
-            {confirm === 'end'
-              ? 'End this session and lose unfinished progress?'
-              : 'Start this phase over? Progress in this phase will be lost.'}
+            {s.mode
+              ? 'Change this practice lap? No real study time is saved.'
+              : confirm === 'end'
+                ? 'End now? Study time stays. No session reward.'
+                : 'Restart this lap? Time already studied stays logged.'}
           </p>
           <button onClick={() => ask(undefined)}>Keep studying</button>
           <button className="danger" onClick={() => quick(confirm, true)}>

@@ -29,6 +29,10 @@ const monitorOf = ({ session, monitors }: Snapshot) =>
   monitors.find((m) => m.id === session.monitor) ?? monitors[0]
 
 import './touch.css'
+import './journal.css'
+import { Journal } from './Journal'
+import { ReflectionButton, ReflectionForm, FocusForm } from './JournalForms'
+import type { Reflection, Task } from './planner'
 const icons = {
   clock:
     'M6 1h4v2h2v1h2v2h1v5h-2v2h-2v2H5v-2H3v-2H1V6h1V4h2V3h2zM4 5v1H3v5h2v1h1v1h4v-1h1v-1h2V6h-1V5h-2V4H6v1zM7 5h2v3h2v2H7z',
@@ -116,6 +120,8 @@ function Duration({ value, disabled }: { value: number; disabled: boolean }) {
   )
 }
 function Panel() {
+  const [reflection, reflect] = useState<Reflection>()
+  const [again, repeat] = useState<Task>()
   const [data, setData] = useState<Snapshot>()
   const [now, setNow] = useState(Date.now)
   const [debug, toggle] = useState(false)
@@ -148,19 +154,24 @@ function Panel() {
     return off
   }, [])
   const ticking =
-    data && (read(data.session, now).running || busy(data.garden, now) || (!!data.session.mode && debug))
+    data &&
+    ((!data.journal && read(data.session, now).running) ||
+      busy(data.garden, now) ||
+      (!!data.session.mode && debug) ||
+      !!data.planner?.reflections.some((r) => now - r.ended < 2300))
+  const liveJournal = data?.journal && (data.active || ticking)
   useEffect(() => {
-    if (!ticking) return
-    const timer = setInterval(() => setNow(Date.now()), 80)
+    if (!ticking && !data?.journal) return
+    const timer = setInterval(() => setNow(Date.now()), data?.journal ? (liveJournal ? 500 : 15000) : 80)
     return () => clearInterval(timer)
-  }, [ticking])
+  }, [ticking, data?.journal, liveJournal])
   if (!data) return null
   const { session: s, monitors } = data
   const time = read(s, now)
   const { running, complete, remaining, progress } = time
   const paused = !running && !complete && s.bank > 0
   const test = !!s.mode
-  const routines = !test && data.library.tab === 'routines'
+  const routines = !test && (data.context ? !!s.routine : data.library.tab === 'routines')
   const locked = running || (!test && data.active)
   const inGarden = gardenOpen || data.garden.demo
   function choose(tab: 'timer' | 'routines') {
@@ -177,11 +188,11 @@ function Panel() {
         : 'Start'
   const mode = (value: number) => send({ type: 'mode', value })
   return (
-    <main>
+    <main className={data.journal ? 'bookOpen' : ''}>
       <header>
         <Ball />
         <h1>PokéFocus</h1>
-        {!data.lab && !data.recovery && !data.collection.discovery && (
+        {!data.journal && !data.lab && !data.recovery && !data.collection.discovery && (
           <button
             className="petButton"
             title="Interaction settings"
@@ -211,6 +222,8 @@ function Panel() {
           discovery={data.collection.discovery}
           practice={data.collection.practice}
         />
+      ) : data.journal && data.planner ? (
+        <Journal data={data} now={now} />
       ) : data.lab || touch ? (
         <TouchPanel data={data} close={() => setTouch(false)} />
       ) : custom || demo ? (
@@ -270,7 +283,44 @@ function Panel() {
                 >
                   Pokédex
                 </button>
+                <button
+                  className="jTab"
+                  onClick={() => {
+                    visit(false)
+                    browse(false)
+                    send({ type: 'journal', demo: false, open: true })
+                  }}
+                >
+                  Study
+                </button>
               </div>
+            )}
+            {data.planner && (
+              <>
+                <ReflectionButton data={data} now={now} open={reflect} />
+                {reflection && (
+                  <ReflectionForm
+                    item={reflection}
+                    p={data.planner}
+                    close={() => reflect(undefined)}
+                    edit={(edit) => send({ type: 'plan', demo: false, edit })}
+                    again={repeat}
+                  />
+                )}
+                {again && (
+                  <FocusForm
+                    data={data}
+                    p={data.planner}
+                    edit={() => {}}
+                    task={again}
+                    close={() => repeat(undefined)}
+                    start={(value) => {
+                      send({ type: 'focus', demo: false, value })
+                      repeat(undefined)
+                    }}
+                  />
+                )}
+              </>
             )}
             {dex ? (
               <Pokedex data={data} now={now} />
@@ -289,6 +339,11 @@ function Panel() {
                   settings={settings}
                   visit={test ? undefined : () => visit(true)}
                 />
+                {data.context && (
+                  <div className="jContext" style={{ borderColor: data.context.colour || '#ad8a4c' }}>
+                    {[data.context.name, data.context.title].filter(Boolean).join(' · ')}
+                  </div>
+                )}
                 {s.routine && <PhaseLine routine={s.routine} time={time} />}
                 {(!routines || s.routine) && (
                   <>
@@ -373,6 +428,13 @@ function Panel() {
                       </select>
                     </div>
                     <div className="viewers">
+                      <button
+                        className="openViewer plannerDemo"
+                        disabled={running}
+                        onClick={() => send({ type: 'journal', demo: true, open: true })}
+                      >
+                        Study planner demo
+                      </button>
                       <button className="openViewer" onClick={() => show(true)}>
                         Animation viewer
                       </button>
