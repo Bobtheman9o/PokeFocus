@@ -33,6 +33,7 @@ import './journal.css'
 import './statistics.css'
 import { StatisticsDemo } from './StatPages'
 import { Journal } from './Journal'
+import { Trainer, Reward } from './Trainer'
 import { ReflectionButton, ReflectionForm, FocusForm } from './JournalForms'
 import type { Reflection, Task } from './planner'
 const icons = {
@@ -254,6 +255,23 @@ function Panel() {
           {data.error}
         </div>
       )}
+      {data.trainer?.notice &&
+        !data.active &&
+        !data.recovery &&
+        !data.collection.discovery &&
+        !busy(data.garden, now) &&
+        (!complete || time.returned) &&
+        !custom &&
+        !preferences &&
+        !touch &&
+        !draft &&
+        !dex &&
+        !reflection &&
+        !again &&
+        (!data.journal || data.training) &&
+        !document.documentElement.hasAttribute('data-minimized') && (
+          <Reward key={data.trainer.notice.id} data={data} />
+        )}
       {data.recovery ? (
         <Recovery data={data} />
       ) : data.collection.discovery ? (
@@ -262,6 +280,8 @@ function Panel() {
           discovery={data.collection.discovery}
           practice={data.collection.practice}
         />
+      ) : data.training && data.trainer ? (
+        <Trainer data={data} />
       ) : data.statisticsDemo ? (
         <StatisticsDemo now={now} reduced={settings.reduced} />
       ) : data.journal && data.planner ? (
@@ -381,6 +401,12 @@ function Panel() {
                 >
                   Study
                 </button>
+                <button
+                  className="trainerHome"
+                  onClick={() => send({ type: 'trainer', demo: false, edit: { op: 'open' } })}
+                >
+                  Trainer
+                </button>
               </div>
             )}
             {data.planner && (
@@ -424,6 +450,7 @@ function Panel() {
                 <Garden
                   session={s}
                   garden={data.garden}
+                  effect={data.trainer?.look.effect}
                   settings={settings}
                   visit={test ? undefined : () => visit(true)}
                 />
@@ -529,6 +556,13 @@ function Panel() {
                         onClick={() => send({ type: 'journal', demo: true, open: true, statistics: true })}
                       >
                         Statistics demo
+                      </button>
+                      <button
+                        className="openViewer plannerDemo"
+                        disabled={running}
+                        onClick={() => send({ type: 'trainer', demo: true, edit: { op: 'open' } })}
+                      >
+                        Progression demo
                       </button>
                       <button className="openViewer" onClick={() => show(true)}>
                         Animation viewer

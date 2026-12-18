@@ -35,6 +35,7 @@ The first dependency install and Electron runtime download require network acces
 | `npm run planner-smoke` | Journal pages, narrow layouts, linked demo lap, title privacy, optional reflection and return to normal | Yes |
 | `npm run interaction-smoke` | Disposable notes, native input bounds, all four edges, interrupted drag, quick menu, Ghost, focus and demo isolation | Yes |
 | `npm run inspector-smoke` | Test mode frame stepping, zoom levels, overlays, comparison and a disposable panel capture | Yes |
+| `npm run progression-smoke` | Trainer Card, private PNG, journal summary, trophies, demo controls, reward queue and narrow layouts | Yes |
 
 The [Windows workflow](../.github/workflows/windows.yml) runs `npm ci`, `npm run build` and `npm test` on pushes and pull requests targeting `main`. Its GitHub token has read-only contents access. It does not launch the desktop app. Inspect the failed step in the **Actions** tab before retrying a failed run.
 
@@ -66,6 +67,8 @@ For changes to the panel, check keyboard focus, Esc, the normal 436 × 758 and c
 The interaction smoke injects sample positions into its own process. For a real pointer pass after that build, run `.\node_modules\.bin\electron.cmd build/interaction-smoke.cjs --manual`. Use the disposable notes window. Click a gap under the tail, drag a selection across the pet and type. Hover for the clock, then click through it. Double-click, drag, release, right-click, cancel a restart and check the notes keep focus during passive interaction. Close the notes with Alt+F4 while they are focused. The fixture also times out automatically. Check mixed-DPI hardware and display unplugging separately.
 
 ### Preview art
+
+Run `npm run progression-smoke -- --gif` for the fictional trainer screenshots and numbered level-up frames under `.local/`. Inspect the frames, PNG export and compact layouts before publishing. Exercise [the progression tests](../tests/progression.test.ts) on disposable databases. Preserve a v7 migration backup separately when upgrading a profile.
 
 Use `npm run anatomy` for the [character review gallery](../art/review/README.md). Add `-- --gif` with FFmpeg on PATH to render both speeds. For a quick local check, `npm run anatomy -- --quick 0 1 2 3 4 5 6 7` writes travel and pose sheets under `.local/`. Supply only the roster indices you want. Keep the 5B originals and `art/review/baseline.png` fixed. The inspector and comparison sheets use the same atlas.
 

@@ -52,6 +52,13 @@ function edit(l: Library, c: Command): Library {
 }
 
 export class Study {
+  training = false
+  private tour?: Saves
+  rollover(now: number) {
+    if (this.session.mode || this.saves.trainer?.date === day(now)) return false
+    this.saves.refresh(now)
+    return true
+  }
   journal = false
   statisticsDemo = false
   private sample?: Saves
@@ -89,11 +96,16 @@ export class Study {
     this.recovery = !!pending
   }
   snapshot(monitors: Monitor[]): Snapshot {
+    const updated = this.saves.trainerPantry
+    if (!this.session.mode && updated && updated.revision > this.garden.real.pantry.revision)
+      this.garden.real.pantry = updated
     const collection = this.practice ?? this.book
     const garden = this.session.mode ? this.garden.lab : this.garden.real
     const partner = this.lab?.id ?? this.partner ?? garden.partner ?? collection.equipped
     return {
       journal: this.journal,
+      training: this.training,
+      trainer: this.session.mode ? this.tour?.trainer : this.saves.trainer,
       statisticsDemo: this.statisticsDemo,
       planner: this.session.mode && !this.sample ? undefined : this.plan,
       context: this.linked,
@@ -182,6 +194,38 @@ export class Study {
       return
     }
     if (t.complete && this.run) this.checkpoint(now)
+    if (c.type === 'trainer') {
+      const edit = c.edit
+      if (
+        !edit ||
+        c.demo !== !!s.mode ||
+        this.lab ||
+        this.practice ||
+        this.sample ||
+        this.statisticsDemo ||
+        this.garden.lab.demo ||
+        this.book.discovery
+      )
+        return
+      if (edit.op === 'open') {
+        if (this.training || (s.mode && (this.run || t.running))) return
+        if (s.mode) {
+          const tour = new Saves('', s.monitor, true)
+          tour.previewTrainer(now)
+          this.tour = tour
+        } else this.saves.refresh(now)
+        this.journal = this.training = true
+      } else if (edit.op === 'close') {
+        if (!this.training) return
+        this.tour?.close()
+        this.tour = undefined
+        this.journal = this.training = false
+      } else if (this.tour) this.tour.previewTrainer(now, edit)
+      else if (!s.mode && edit.op !== 'simulate' && (this.training || edit.op === 'seen'))
+        this.saves.refresh(now, edit)
+      return
+    }
+    if (this.tour || (this.training && ['mode', 'journal', 'focus', 'plan'].includes(c.type))) return
     if (c.type === 'touch') {
       if (!validPreferences(c.value)) return
       if (s.mode) this.testTouch = structuredClone(c.value)

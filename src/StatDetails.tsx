@@ -325,6 +325,8 @@ export function Companions({ q, r, change, reduced }: PageProps & { reduced: boo
         list={[
           ['Eggs hatched', r.hatches],
           ['Lifetime berries', r.earned],
+          ['Study harvests', r.earned - r.bonus],
+          ['Quest bonuses', r.bonus],
           ['Eaten', r.eaten],
           ['In basket', r.inventory],
         ]}
@@ -359,7 +361,7 @@ const highlights = (r: Report) =>
     ['Tasks completed', String(r.summary.tasks)],
     ['Daily goals reached', r.summary.known ? r.summary.hit + ' of ' + r.summary.known : 'Unknown'],
     ['Most sessions with', r.favourite],
-    ['Berries earned', String(r.summary.berries)],
+    ['Study harvests', String(r.summary.berries)],
     [
       'Best study day',
       r.bestDay ? formatDay(r.bestDay, { weekday: 'long', day: 'numeric', month: 'short' }) : '—',

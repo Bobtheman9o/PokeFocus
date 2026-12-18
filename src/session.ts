@@ -1,3 +1,4 @@
+import type { TrainerState, TrainerCommand } from './progression'
 import type { Lab, Preferences } from './touch'
 import type { Planner, PlanningCommand, Context } from './planner'
 import { actions, type Pose } from './clips'
@@ -36,6 +37,8 @@ export interface Session {
   scrubbing: boolean
 }
 export interface Snapshot {
+  trainer?: TrainerState
+  training?: boolean
   planner?: Planner
   journal?: boolean
   planningDemo?: boolean
@@ -54,6 +57,7 @@ export interface Snapshot {
   error: string | null
 }
 export type Command =
+  | TrainerCommand
   | PlanningCommand
   | { type: 'lab'; value: Lab | null; replay?: boolean }
   | { type: 'touch'; value: Preferences }

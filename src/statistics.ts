@@ -276,6 +276,7 @@ export type Book = {
   friends: Friend[]
   equipped: string
   hatches: number
+  bonus?: number
   inventory: number
   eaten: number
   growth: { stage: number; date: string }[]
@@ -367,6 +368,7 @@ export type Report = {
   inventory: number
   eaten: number
   growth: Book['growth']
+  bonus: number
   earned: number
   legacy: number
 }

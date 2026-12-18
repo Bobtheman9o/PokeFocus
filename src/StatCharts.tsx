@@ -267,7 +267,7 @@ export function Overview(p: PageProps) {
           ['Active days', s.active, compare && delta(s.active, b.active)],
           ['Study streak', r.active + (r.active === 1 ? ' day' : ' days'), 'Best ' + r.best],
           ['Goal streak', r.goals + (r.goals === 1 ? ' day' : ' days'), 'Best ' + r.bestGoals],
-          ['Berries earned', s.berries, compare && delta(s.berries, b.berries)],
+          ['Study harvests', s.berries, compare && delta(s.berries, b.berries)],
         ]}
       />
       <small>

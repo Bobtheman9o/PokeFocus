@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build && esbuild main=desktop/start.ts desktop/preload.ts desktop/statWorker.ts --bundle --platform=node --format=cjs --external:electron --outdir=build --out-extension:.js=.cjs",
     "start": "npm run build && electron .",
     "test": "tsx --test tests/*.test.ts",
+    "progression-smoke": "npm run build && esbuild tests/progression-smoke.ts --bundle --platform=node --format=cjs --external:electron --outfile=build/progression-smoke.cjs && electron build/progression-smoke.cjs",
     "inspector-smoke": "npm run build && esbuild tests/inspector-smoke.ts --bundle --platform=node --format=cjs --external:electron --outfile=build/inspector-smoke.cjs && electron build/inspector-smoke.cjs",
     "statistics-smoke": "npm run build && esbuild tests/statistics-smoke.ts --bundle --platform=node --format=cjs --external:electron --outfile=build/statistics-smoke.cjs && electron build/statistics-smoke.cjs",
     "planner-smoke": "npm run build && esbuild tests/planner-smoke.ts --bundle --platform=node --format=cjs --external:electron --outfile=build/planner-smoke.cjs && electron build/planner-smoke.cjs",

@@ -28,6 +28,7 @@ const berries = (n: number) => n + (n === 1 ? ' berry' : ' berries')
 type Props = {
   session: Session
   garden: Scene
+  effect?: string
   visit?: () => void
   wide?: boolean
   children?: ReactNode
@@ -37,6 +38,7 @@ type Props = {
   layers?: RefObject<HTMLDivElement | null>
 }
 export function Garden({
+  effect,
   session,
   garden,
   visit,
@@ -61,6 +63,20 @@ export function Garden({
         t = read(session, now)
       ctx.clearRect(0, 0, 198, height)
       render.current!(environment(settings, now, cycle), session, garden, now, incubating)
+      if (effect && effect !== 'None' && !busy(garden, now)) {
+        const t = settings.reduced ? 0 : now / 1200
+        for (let i = 0; i < 8; i++) {
+          const x = Math.round(12 + 24 * i + 5 * Math.sin(i + t)),
+            petal = effect === 'Petals'
+          const y = Math.round(
+            petal ? (11 * i + t * 6) % (height - 10) : height * 0.4 + 12 * Math.sin(i * 9 + t),
+          )
+          ctx.fillStyle = petal ? '#e68494' : '#e5ad45'
+          ctx.fillRect(x, y, 2, 2)
+          ctx.fillStyle = petal ? '#ffd3dd' : '#fffea2'
+          ctx.fillRect(x + 1, y - 1, petal ? 2 : 1, 2)
+        }
+      }
       const fast =
         busy(garden, now) || t.leaving || (t.returned && t.elapsed - t.duration < celebrateMs + exitMs)
       if (fast) return 35
@@ -70,7 +86,7 @@ export function Garden({
         ? 5000
         : undefined
     })
-  }, [session, garden, wide, height, incubating, settings, cycle])
+  }, [session, garden, wide, height, incubating, settings, cycle, effect])
   const pending = garden.pantry.pending
   return (
     <div ref={layers} className={'scene' + (wide ? ' fullGarden' : '')}>
@@ -175,6 +191,7 @@ export function GardenView({
       <Garden
         session={s}
         garden={g}
+        effect={data.trainer?.look.effect}
         settings={data.settings}
         wide
         incubating={demo ? null : data.collection.egg}

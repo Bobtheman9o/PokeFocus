@@ -23,7 +23,19 @@
 
 ![Rain at sunset, fireflies and a lantern at night, and blossoms in a spring shower](art/environment.gif)
 
-**Milestone 5B.5 · Private Windows preview.** Start a timer and watch your companion leave Snorlax’s garden. As you work, it travels around the edge of your screen. Minimise the panel and hover over your friend to check the time.
+**Milestone 5C · Private Windows prototype.** Start a timer and watch your companion leave Snorlax’s garden. As you work, it travels around the edge of your screen. Minimise the panel and hover over your friend to check the time.
+
+## Your Trainer Card
+
+![A fictional Trainer Card and the level-up celebration](art/trainer-level.gif)
+
+Every productive minute earns **1 XP**, even if you stop a session early. Pick a portrait, frame your favourite scenery and pin three of the **64 badges** to your card. Export a PNG with your name and study figures hidden. XP stays with you when you take time away.
+
+Three daily quests and three weekly challenges offer XP, extra berries and new styles. A rest day protects your streak. [Meet your trainer](docs/USER_GUIDE.md#trainer-card) · [See the level curve](docs/PROGRESSION.md) · [Explore the trophy cabinet](art/trainer-trophies.png)
+
+| Daily and weekly goals | Portraits and scenery |
+| --- | --- |
+| ![Quest board](art/trainer-quests.png) | ![Customising a card](art/trainer-style.png) |
 
 ## Pick your next task
 
@@ -72,11 +84,11 @@ The built-in **Study Session** lasts 30 minutes.
 | :---: | :---: | :---: | :---: | :--- |
 | 3 min | 17 min | 5 min | 5 min | **25 productive minutes · 5 berries** |
 
-Only completed timers and routines earn rewards. Breaks are excluded. Spare productive minutes carry over, so completing a three-minute timer and a two-minute timer earns one berry. If you quit mid-session, the next launch offers **Resume** or **Discard**.
+Only completed timers and routines earn a regular harvest. Breaks are excluded. Spare productive minutes carry over, so completing a three-minute timer and a two-minute timer earns one berry. If you quit mid-session, the next launch offers **Resume** or **Discard**.
 
 ## Meet the companions
 
-**5B.5 is ready for visual review.** Watch Dewbun bound across the ceiling, Squirtle crawl upside down and Popplio glide on bubbles. [Compare all eight companions](art/review/comparison.png) · [Watch at full speed](art/review/full.gif) · [Watch at half speed](art/review/half.gif)
+Watch Dewbun bound across the ceiling, Squirtle crawl upside down and Popplio glide on bubbles. [Compare all eight companions](art/review/comparison.png) · [Watch at full speed](art/review/full.gif) · [Watch at half speed](art/review/half.gif)
 
 Open **Test mode → Animation viewer → Inspect** to compare the original and revised poses one frame at a time. The [review gallery](art/review/README.md) includes runs, wall climbs, reactions and basket grips.
 
@@ -142,6 +154,7 @@ After the Windows setup, use `npm start` to rebuild and launch. Close an idle in
 | `npm run interaction-smoke` | Check the hover timer, capture cancellation, pause, resume, reset, Ghost and demo isolation on Windows. |
 | `npm run planner-smoke` | Check the journal, task laps, privacy, reflection, screenshots and compact layout on Windows. |
 | `npm run statistics-smoke` | Exercise chart navigation, keyboard controls, demo isolation, exports and responsive layouts on Windows. |
+| `npm run progression-smoke` | Check the Trainer Card, private export, rewards, narrow layouts and demo isolation. |
 | `npm run inspector-smoke` | Check frame stepping, zoom levels, overlays and comparisons in a disposable Windows profile. |
 | `npm run anatomy` | Render the character review sheets. Add `-- --gif` for full and half speed loops. |
 | `npm run sheet` | Regenerate the Pikachu pose sheet and app icon. |
@@ -163,7 +176,7 @@ The last four sheet commands accept `-- --gif` with FFmpeg on PATH. [Development
 
 ## Roadmap and known limits
 
-- **In review for 5B.5** — eight movement styles, revised grips and an [animation inspector](docs/USER_GUIDE.md#inspect-an-animation-without-recording-your-desktop). The stable branch stays at 5B until visual approval.
+- **5C** adds permanent levels, daily and weekly objectives, trophies, decorative unlocks and a printable Trainer Card. **5B.5** added eight movement styles, revised grips and an [animation inspector](docs/USER_GUIDE.md#inspect-an-animation-without-recording-your-desktop).
 - **Implemented through 5B** — offline statistics, history, daily and weekly goals, illustrated reports, study journal, linked sessions, desktop laps, interactive companions, custom routines, recovery, garden rewards, companion collection, weather, decorations and optional sound.
 - **Quick controls** show the next phase. Skipping remains deferred until the reward engine can exclude skipped work.
 - **Historical coverage** — detailed time begins with recorded study intervals. Goal history and dated growth milestones start with the statistics update.

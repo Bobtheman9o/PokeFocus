@@ -23,6 +23,8 @@ The [5B.5 gallery](../art/review/README.md) uses the supplied references above a
 
 ## Study journal
 
+The [trainer artwork](../src/trainerArt.ts) draws six original portraits, landscapes, borders, badge stamps and ribbon colours with local pixel primitives. The collectible card and level-up preview reuse the existing companion registry. [Card](../art/trainer-card.png), [style](../art/trainer-style.png), [objectives](../art/trainer-quests.png), [trophies](../art/trainer-trophies.png) and the [level-up loop](../art/trainer-level.gif) use the fictional Rowan profile. The [first badge](../art/trainer-badge.gif) uses a fresh demo profile.
+
 The ten subject glyphs in [JournalArt](../src/JournalArt.tsx) use original pixel patterns and the subject colour. The illustrated banner reuses the project meadow and companion renderer. No new fonts or downloaded icon sets are needed.
 
 [Today](../art/planner-today.png), [editor](../art/planner-editor.png), [subjects](../art/planner-subjects.png), [calendar](../art/planner-calendar.png) and [reflection](../art/planner-reflection.png) come from the fictional planner demo. The [hover bubble](../art/planner-hover.png) is a transparent overlay capture during a one-minute test with a fictional Physics task. See the [interactive checks](DEVELOPMENT.md#interactive-windows-checks) for the capture workflow.

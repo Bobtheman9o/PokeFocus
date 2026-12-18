@@ -1,0 +1,473 @@
+.group.modeTabs button {
+  font-size: 20px;
+  padding-inline: 3px;
+}
+.group.modeTabs .trainerHome,
+.trainer button[aria-pressed='true'] {
+  --fill: #9ee2ca;
+  --shade: #61ac98;
+}
+.trainer {
+  overflow: auto;
+  min-width: 0;
+  flex: 1;
+  padding: 18px 22px 26px;
+  scrollbar-width: thin;
+  background: radial-gradient(#deab6938 1.4px, transparent 1.5px) 0 0/14px 14px;
+}
+.trainer h2,
+.trainer h3,
+.trReward h3 {
+  font: 400 34px/1 'Jersey 10';
+  margin: 0;
+}
+.trainer h3,
+.trReward h3 {
+  font-size: 29px;
+}
+.trainer p {
+  font-size: 14px;
+  line-height: 1.38;
+  margin: 6px 0;
+}
+.trainer button,
+.trReward button,
+.questMini button {
+  font-size: 23px;
+}
+.trainer small,
+.trReward small {
+  font-size: 13px;
+  color: #795336;
+}
+.trNav,
+.trLine,
+.trFilters,
+.trHeading,
+.trStyle form,
+.trLab,
+.trFaces,
+.trNav nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.trNav {
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.trLab,
+.trFilters {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  padding: 10px 12px 12px;
+  border: 2px solid #876041;
+  background: #f8daad;
+  border-radius: 6px;
+  margin: 0 0 18px;
+  gap: 7px;
+}
+.trLab button,
+.trQuest button,
+.trMedal button,
+.trReward button,
+.questMini button {
+  font-size: 20px;
+  height: 31px;
+  padding-inline: 8px;
+}
+.trLab label {
+  font-size: 14px;
+  gap: 7px;
+  margin-right: auto;
+}
+.trLab input,
+.trFilters select,
+.trStyle select,
+.trStyle input:not([type='checkbox']) {
+  background: #fffae5;
+  border: 2px solid #654734;
+  font: 800 15px Nunito;
+  height: 34px;
+  border-radius: 5px;
+  padding: 2px 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.trColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(298px, 1fr);
+  align-items: start;
+  gap: 19px;
+}
+.trColumns.missions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.trCard {
+  width: 100%;
+  border-radius: 8px;
+  box-shadow: 0 5px #b48155;
+}
+.trPaper,
+.trMedal,
+.trExport,
+.trReward {
+  background: #fff8df;
+  border: 3px solid #553b31;
+  border-radius: 9px;
+  box-shadow:
+    inset 0 0 0 3px #f4d492,
+    0 4px #b48053;
+  padding: 16px;
+  min-width: 0;
+}
+.trExport {
+  margin: 18px 0 6px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+}
+.trainer label {
+  gap: 7px;
+  font-size: 15px;
+}
+.trainer input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: #287767;
+}
+.trHeading {
+  justify-content: flex-start;
+}
+.trHeading b {
+  margin-left: auto;
+  background: #ffe5a0;
+  border: 2px solid var(--ink);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.trIcon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+.trBar {
+  background: #eed4a7;
+  border: 2px solid #60402e;
+  border-radius: 3px;
+  overflow: hidden;
+  height: 13px;
+  flex: 1;
+  min-width: 40px;
+}
+.trBar i {
+  display: block;
+  height: 100%;
+  background: #79c88e;
+  box-shadow:
+    inset 0 3px #b5eb8b,
+    inset 0 -2px #419774;
+}
+.trProfile .trBar {
+  margin: 14px 0 8px;
+}
+.trProfile button {
+  width: 100%;
+  margin: 7px 0;
+}
+.trProfile button:first-of-type,
+.trExport button {
+  --fill: #b8e4a4;
+  --shade: #86ba70;
+}
+.trProfile p:last-child {
+  padding-top: 6px;
+}
+.trStyle {
+  display: grid;
+  gap: 10px;
+}
+.trStyle form {
+  align-items: end;
+  margin-bottom: 3px;
+}
+.trStyle form label {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.trStyle > label {
+  justify-content: space-between;
+}
+.trStyle > label:has(input) {
+  justify-content: start;
+}
+.trStyle select {
+  width: 65%;
+}
+.trFaces {
+  gap: 4px;
+  padding-block: 5px;
+}
+.trFaces button {
+  height: auto;
+  flex: 1;
+  min-width: 0;
+  padding: 4px 1px 5px;
+}
+.trFaces canvas {
+  width: 100%;
+  height: auto;
+}
+.trQuest {
+  background: #ffe9ba;
+  border: 2px solid #d5a467;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 10px 0;
+}
+.trQuest strong,
+.trMedal strong {
+  display: block;
+  font: 400 24px/1.05 'Jersey 10';
+  margin: 2px 0 4px;
+}
+.trQuest .trLine {
+  min-height: 26px;
+  font-size: 14px;
+}
+.trQuest span {
+  color: #804432;
+}
+.trQuest.earned {
+  background: #d6edbd;
+  border-color: #94ba78;
+}
+.trGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(284px, 100%), 1fr));
+  gap: 13px;
+  margin: 10px 0 24px;
+}
+.trMedal {
+  padding: 12px;
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 8px;
+  align-items: center;
+  box-shadow: 0 3px #b48053;
+  background: #fbeac8;
+  border-width: 2px;
+  border-color: #97633e;
+}
+.trMedal.earned {
+  background: #fff9de;
+  border-color: #714337;
+  box-shadow:
+    inset 0 0 0 3px #ffdb86,
+    0 3px #b48053;
+}
+.trMedal small {
+  font-size: 12px;
+}
+.trMedal p,
+.trMedal .trLine {
+  font-size: 13px;
+}
+.trMedal .trBar {
+  height: 9px;
+}
+.trFilters h3 {
+  margin-right: auto;
+}
+.questMini {
+  background: #d1edc2;
+  border: 2px solid #684937;
+  border-radius: 6px;
+  padding: 5px 12px;
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+.questMini summary {
+  cursor: pointer;
+}
+.questMini button {
+  margin: 5px 0;
+}
+.trReward {
+  position: fixed;
+  z-index: 20;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94%, 510px);
+  max-height: 50vh;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  animation: trIn 0.25s steps(6);
+}
+.trReward > div:nth-child(2) {
+  flex: 1;
+}
+.trReward .trBar {
+  margin: 6px 0;
+  height: 10px;
+}
+.trReward .trBar i {
+  animation: trXp 0.8s steps(20);
+}
+.trReward button {
+  margin-block: 5px;
+}
+.trBurst {
+  position: relative;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-width: 64px;
+  animation: trPop 0.55s steps(7);
+}
+.trBurst canvas[width='48'] {
+  width: 82px;
+  height: 82px;
+}
+.trBurst i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #ffc73e;
+  box-shadow:
+    -3px 0 #f58148,
+    0 3px #ee9b40;
+  opacity: 0;
+  animation: trSpark 0.85s steps(10) 0.18s 2;
+}
+.trBurst i:nth-of-type(2) {
+  rotate: 60deg;
+}
+.trBurst i:nth-of-type(3) {
+  rotate: 120deg;
+}
+.trBurst i:nth-of-type(4) {
+  rotate: 180deg;
+}
+.trBurst i:nth-of-type(5) {
+  rotate: 240deg;
+}
+.trBurst i:nth-of-type(6) {
+  rotate: 300deg;
+}
+.trReward.still,
+.trReward.still * {
+  animation: none;
+}
+@keyframes trIn {
+  from {
+    bottom: -80px;
+  }
+}
+@keyframes trXp {
+  from {
+    width: 0;
+  }
+}
+@keyframes trPop {
+  0% {
+    scale: 0.3;
+  }
+  65% {
+    scale: 1.15;
+  }
+}
+@keyframes trSpark {
+  from {
+    opacity: 1;
+    transform: translateY(-13px);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-56px);
+  }
+}
+@media (max-width: 800px) {
+  .trColumns,
+  .trColumns.missions {
+    grid-template-columns: 1fr;
+  }
+  .trNav nav {
+    order: 3;
+    width: 100%;
+    gap: 5px;
+  }
+  .trNav nav button {
+    flex: 1;
+    font-size: 20px;
+    padding-inline: 3px;
+  }
+  .trainer {
+    padding: 12px;
+  }
+  .trStyle {
+    max-width: 460px;
+    width: 100%;
+    justify-self: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trReward,
+  .trReward * {
+    animation: none;
+  }
+}
+@media (min-width: 950px) {
+  .trLab button {
+    font-size: 19px;
+    padding-inline: 5px;
+  }
+  .trLab {
+    gap: 5px;
+  }
+  .trLab input {
+    width: 128px;
+  }
+}
+.lab .viewers .openViewer {
+  height: 24px;
+  padding-bottom: 2px;
+}
+main:has(.lab) .row {
+  height: 42px;
+}
+.trQuest {
+  padding-block: 7px;
+}
+
+.trReward.rankUp:not(.still) .trBar i {
+  animation: rankFill 1.4s steps(18);
+}
+@keyframes rankFill {
+  0% {
+    width: 0;
+  }
+  55%,
+  75% {
+    width: 100%;
+  }
+  76% {
+    width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trReward.rankUp:not(.still) .trBar i {
+    animation: none;
+  }
+}
+.trReward:not(.expanded) {
+  pointer-events: none;
+}
+.trReward button {
+  pointer-events: auto;
+}

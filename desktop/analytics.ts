@@ -423,7 +423,8 @@ export function calculate(book: Book, q: Query, now: number, allRows = false): R
     eaten: book.eaten,
     growth: book.growth,
     hatches: book.hatches,
-    earned,
+    bonus: book.bonus ?? 0,
+    earned: earned + (book.bonus ?? 0),
     legacy,
   }
 }
