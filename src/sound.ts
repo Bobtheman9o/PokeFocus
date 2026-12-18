@@ -1,3 +1,4 @@
+import { panelHidden, onVisibility } from './visible'
 import { useEffect, useRef } from 'react'
 import { environment, type Settings, type Environment } from './environment'
 import { read, type Snapshot } from './session'
@@ -9,6 +10,7 @@ export function soundLevels(s: Settings, e: Environment, hidden: boolean) {
   const dry = (1 - e.rain) * (1 - e.snow)
   const woods = (1 - e.chill) * dry
   return {
+    sfx: s.audio ? s.effects / 100 : 0,
     master: s.audio && (!hidden || s.background) ? s.ambience / 100 : 0,
     rain: select('Gentle rain', e.rain),
     leaves: select('Forest', woods * (1 - e.dark) * 0.64),
@@ -100,9 +102,9 @@ function gardenSound() {
   }
   let next = 0
   function mix(settings: Settings, cycle?: number) {
-    const levels = soundLevels(settings, environment(settings, Date.now(), cycle), document.hidden)
+    const levels = soundLevels(settings, environment(settings, Date.now(), cycle), panelHidden())
     const { leaves, birds, crickets } = levels
-    ramp(ui, settings.effects / 100, 0.055)
+    ramp(ui, levels.sfx, 0.055)
     ramp(timer, settings.alerts / 100, 0.055)
     ramp(bed, levels.master, 0.15)
     ramp(wind, 0.21 * levels.wind + 0.048 * leaves)
@@ -183,10 +185,10 @@ export function useGardenAudio(data: Snapshot | undefined, s: Settings, cycle?: 
     const mix = () => player?.mix(s, cycle)
     mix()
     const id = window.setInterval(mix, 520)
-    document.addEventListener('visibilitychange', mix)
+    const unsubscribe = onVisibility(mix)
     return () => {
       clearInterval(id)
-      document.removeEventListener('visibilitychange', mix)
+      unsubscribe()
     }
   }, [s, cycle])
   useEffect(() => {

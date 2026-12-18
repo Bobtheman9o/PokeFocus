@@ -65,6 +65,9 @@ async function run() {
     assert(size[2] < 3, 'Overflow ' + name)
   }
   const original = snapshot()
+  await click('Settings')
+  await find('#developerMode')
+  await click('Done')
   await click('Test mode')
   await click('Statistics demo')
   await ready()

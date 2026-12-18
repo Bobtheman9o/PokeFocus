@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Timer](#study) · [Study journal](#study-journal) · [Statistics](#study-statistics) · [Routines](#start-a-study-routine) · [Berries](#bring-home-your-first-basket) · [Eggs](#meet-your-first-new-companion) · [Garden settings](#make-the-garden-your-own) · [Recovery](#find-your-saves-or-restore-a-backup)
 
-For a first visit, open **Test mode → Garden demo** and choose **Deliver +5**. If you want to start studying now, leave Test mode, set a duration in **Timer** and press **Start**. You can minimise the panel while you work.
+For a first visit, tick **Settings → Developer mode**, choose **Done**, then open **Test mode → Garden demo** and choose **Deliver +5**. If you want to start studying now, leave Test mode, set a duration in **Timer** and press **Start**. You can minimise the panel while you work.
 
 ## Open the app
 
@@ -12,11 +12,20 @@ For a first visit, open **Test mode → Garden demo** and choose **Deliver +5**.
 
 Once setup is complete, the app works offline. If you updated the source, [rebuild it](DEVELOPMENT.md#working-locally) before using the launcher again. Keep the launcher in its folder. To put it on the desktop, right-click the launcher and choose **Show more options → Send to → Desktop (create shortcut)**.
 
+## Settings
+
+Choose **Settings** in the timer title bar. Changes save automatically. Select **Done** or press Escape to return.
+
+- Enable **Audio** to hear the app. **Music** sets the volume of the existing garden soundscape. Choose **Follow garden** or a specific soundscape. **SFX** controls interface taps. **Timer chime** has its own slider and preview. **Play minimised** keeps the soundscape playing in the background.
+- Change movement, size and monitor under **Desktop companion**. Open **Interactions** for Ghost mode and gestures, or **Garden** for weather and décor. Reduced motion also quiets companion reactions.
+- Tick **Hide task names in the desktop bubble** for privacy.
+- Tick **Developer mode** to show the **Test mode** button beside Desktop pet. Leave it unticked to hide the demos. Exit Test mode before changing saved settings.
+
 ## Study
 
-Click the number beside **Duration** and type 1 to 180 minutes, or use **−** and **+**. The default is 25 minutes. Choose **Pet size** and **Monitor**, then press **Start**.
+Click the number beside **Duration** and type 1 to 180 minutes, or use **−** and **+**. The default is 25 minutes. Choose **Pet size** and **Monitor** in Settings, return with **Done**, then press **Start**.
 
-Set **Movement** before starting. **Natural** is the default, with short walks, bursts and little distractions like ear twitches and face washing. **Continuous** keeps moving. **Energetic** adds more bursts and small hops. The differences are easiest to see on longer sessions. All three finish one lap at zero.
+Set **Settings → Movement** before starting. **Natural** is the default, with short walks, bursts and little distractions like ear twitches and face washing. **Continuous** keeps moving. **Energetic** adds more bursts and small hops. The differences are easiest to see on longer sessions. All three finish one lap at zero.
 
 Want company without a timer? Turn on **Desktop pet** while stopped. Your companion will hang out on the desktop and occasionally look around. If your pet is already there when you start, the lap starts directly on the desktop.
 
@@ -44,7 +53,7 @@ Select **Study** beside Pokédex to open the resizable journal. Drag its edges t
 1. On **Today**, type a title and press **Enter**. Quick entry schedules it for today with a 25-minute estimate. Use **Details** to fill in more, or click a title later. Clear the study date for an unscheduled task. Clear the estimate if you prefer.
 2. Select ☆ to pin a task for today. Use the arrows to reorder your three choices. Unpin with ★. A new day starts with its own list. Pinning does not move study dates.
 3. Choose **Start Focus → Start now**. Adjust the routine, timer duration or companion before starting. Task routine takes priority, followed by subject preference, then the active routine or timer. A subject companion applies to that session only. Choose **Start Focus** on a subject for general revision. Ordinary timers still work on their own.
-4. Hover over your companion for the countdown, subject and task. For privacy, scroll to the bottom of any Study page and select **Hide task names in the desktop bubble**. Subject and time stay visible. Ghost mode keeps the entire desktop click-through and hides hover information.
+4. Hover over your companion for the countdown, subject and task. For privacy, open Settings on the timer and select **Hide task names in the desktop bubble**. Subject and time stay visible. Ghost mode keeps the entire desktop click-through and hides hover information.
 
 ![Task-linked focus timer](../art/planner-hover.png)
 
@@ -121,7 +130,7 @@ Turn on **Desktop pet** or start a session. Hover over the visible companion for
 
 Restart and End ask for confirmation. The journal keeps time already studied. Restart waits for you to start again. **Next** shows the next phase. It cannot skip study. Gestures never add or subtract berries, productive time, egg progress or friendship. Let the companion finish landing, hatching or carrying its basket before interacting again.
 
-Use **Pet** in the title bar to choose **Full**, **Study** for quiet reactions and controls, or **Ghost** for complete click-through. In Ghost mode the button reads **Ghost**. Here you can adjust the hover delay, bubble size, effects, awareness, petting and dragging. Garden reduced motion also quiets the desktop and disables dragging.
+Use **Settings → Interactions** to choose **Full**, **Study** for quiet reactions and controls, or **Ghost** for complete click-through. Here you can adjust the hover delay, bubble size, effects, awareness, petting and dragging. Garden reduced motion also quiets the desktop and disables dragging.
 
 For practice, pick **Test mode → Interaction demo** with the lap stopped. Pick a portrait, edge and timer state. **Freeze route** holds the position while the sample clock continues. Uncheck it to travel. Choose **Done** to return. Changes to interaction preferences in Test mode last only until you leave testing.
 
@@ -199,7 +208,7 @@ Open **Garden → Customise**. Changes save automatically. **Back** or **Esc** r
 - **Scene** lets you set the light, weather and season independently. Set each to **Auto** to follow the local clock, a changing offline forecast and the northern calendar. Spring starts in March, summer in June, autumn in September and winter in December. No location or internet connection is used.
 - **Particles** controls falling rain, snow, petals, leaves and small lights. **Ambient life** controls insects, falling petals and leaves, dew and the companions’ extra reactions. **Reduced motion** holds the ambient scene still while keeping study, deliveries, feeding, growth and hatching working. Light and weather still follow your settings.
 - **Décor** shows your next milestone. Choose an unlocked item to place it in its own spot in the expanded garden. Select it again to put it away. The unlock is permanent. The timer meadow shares the light, season and weather. The egg reveal has its own clear stage.
-- **Sound** starts off. Switch on **Audio** and try **Follow garden** or choose a particular soundscape. **Play minimised** keeps the ambience playing while you study. Adjust **Ambience**, **Interface** and **Timer** independently. **Preview timer chime** plays the short tune you hear when a real timer or the last phase of a routine finishes. All sounds are synthesised locally. Bird calls, insects, rain and fire are stylised sound effects, with no music or recorded wildlife.
+- Open [Settings](#settings) from the timer for sound controls. The Sound tab in the Environment demo affects only that preview.
 
 Sunrise starts at 05:00, daytime at 08:00, golden hour at 16:00, sunset at 19:00 and night at 21:00. Palettes blend across the 25 minutes on either side of each change. The offline forecast picks a pattern in two-hour blocks and blends changes over 16 minutes. Reopening the app preserves the forecast. Manual choices take effect immediately.
 
@@ -267,7 +276,7 @@ If the app cannot read a save, preserve the original folder. For help, describe 
 - If the panel is missing, double-click the launcher again. It brings the existing panel forward.
 - If your companion is missing, check **Desktop pet** and **Monitor**, or use **Reset**.
 - If feeding is dimmed, wait for the delivery or bite to finish and check your berry count.
-- If the garden is silent, open **Garden → Customise → Sound** and check **Audio**, the volume sliders and **Play minimised**. The setting inside the demo only affects that preview.
+- If the garden is silent, open **Settings** and check **Audio**, the volume sliders and **Play minimised**. The setting inside the demo only affects that preview.
 - A visible history screen and an installer are future work.
 - If you move to a new computer or remove project files, the first setup needs internet and Node.js. If the launcher shows an error, share a screenshot of that window with your developer.
 

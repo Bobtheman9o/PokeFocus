@@ -43,6 +43,7 @@ export type Settings = {
   life: boolean
   reduced: boolean
   enabled: Decor['id'][]
+  developer: boolean
   audio: boolean
   ambience: number
   effects: number
@@ -59,6 +60,7 @@ export const defaults: Settings = {
   life: true,
   reduced: false,
   enabled: [],
+  developer: false,
   audio: false,
   ambience: 40,
   effects: 25,
@@ -78,7 +80,7 @@ export function validSettings(s: Settings, minutes: number) {
     [s.particles, s.ambience, s.effects, s.alerts].every(
       (n) => Number.isInteger(n) && n >= 0 && n <= 100,
     ) &&
-    [s.life, s.reduced, s.audio, s.background].every((b) => typeof b === 'boolean') &&
+    [s.developer, s.life, s.reduced, s.audio, s.background].every((b) => typeof b === 'boolean') &&
     Array.isArray(s.enabled) &&
     s.enabled.length <= decorations.length &&
     new Set(s.enabled).size === s.enabled.length &&

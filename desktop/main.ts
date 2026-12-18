@@ -285,7 +285,12 @@ function setup(root: string, cursor?: () => Electron.Point) {
     panel.show()
     showDelivery()
   })
-  panel.on('restore', showDelivery)
+  // Chromium can keep reporting a visible document while Windows minimises it.
+  panel.on('minimize', () => panel.webContents.send('panel-minimized', true))
+  panel.on('restore', () => {
+    panel.webContents.send('panel-minimized', false)
+    showDelivery()
+  })
   screen.on('display-added', layout)
   screen.on('display-removed', layout)
   screen.on('display-metrics-changed', layout)

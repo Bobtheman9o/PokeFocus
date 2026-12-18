@@ -261,3 +261,132 @@ main:has(.lab) footer {
     font-size: 19px;
   }
 }
+.preferences {
+  padding: 0 3px 14px;
+}
+.prefHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 1px 9px;
+}
+.prefHeading strong {
+  font: 34px/1 'Jersey 10';
+}
+.preferences small {
+  color: #755339;
+  font-size: 13px;
+  display: block;
+}
+.prefGroup {
+  margin-bottom: 13px;
+  padding: 10px 13px 12px;
+  border: 2px solid #865f3d;
+  background: #fff9e8;
+  box-shadow: 0 3px #dca765;
+  border-radius: 6px;
+}
+.prefGroup h2 {
+  margin: 0 0 7px;
+  font: 27px/1 'Jersey 10';
+  border-left: 7px solid #699857;
+  padding-left: 9px;
+}
+.preferences .envOptions {
+  gap: 6px;
+}
+.preferences .envOptions .level {
+  grid-template-columns: 28% 1fr 46px;
+  min-height: 26px;
+}
+.preferences .row {
+  height: 43px;
+}
+.preferences .row label {
+  font-size: 15px;
+}
+.preferences .row select,
+.preferences .row button {
+  height: 33px;
+}
+.prefLinks {
+  margin: 7px 0 10px;
+}
+.prefLinks button {
+  font-size: 22px;
+}
+.prefGroup > label {
+  gap: 8px;
+  cursor: pointer;
+  min-height: 30px;
+}
+.preferences input {
+  accent-color: #478653;
+}
+.preferences input[type='checkbox'] {
+  height: 18px;
+  width: 18px;
+  margin: 0;
+}
+.prefGroup small {
+  margin-top: 5px;
+}
+.prefDev {
+  gap: 7px;
+  cursor: pointer;
+  background: #ffedc5;
+  border: 1px solid #ca9757;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+.prefDev:has(:checked) {
+  background: #d6ecae;
+  border-color: #78964c;
+}
+.preferences .level input {
+  appearance: none;
+  border: 2px solid #674934;
+  border-radius: 3px;
+  height: 12px;
+  background: linear-gradient(to right, #89c882 var(--percent), #f4dfb9 var(--percent));
+  box-shadow: inset 0 2px #6b431f28;
+}
+.preferences .level input::-webkit-slider-thumb {
+  appearance: none;
+  height: 20px;
+  width: 15px;
+  background: #ffca67;
+  border: 2px solid #54382e;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 3px #fff3ae,
+    inset 0 -3px #d69542;
+}
+main:has(.focusHome) {
+  display: flex;
+  flex-direction: column;
+}
+main:has(.focusHome) > * {
+  flex-shrink: 0;
+}
+main:has(.focusHome) > section {
+  flex-grow: 1;
+}
+@media (min-height: 700px) {
+  .focusHome .timer {
+    height: 118px;
+  }
+  .focusHome .track {
+    margin-bottom: 38px;
+  }
+  .focusHome .controls {
+    margin-bottom: 30px;
+  }
+  .focusHome .row {
+    height: 76px;
+  }
+  .focusHome + footer {
+    margin-top: 28px;
+  }
+}
