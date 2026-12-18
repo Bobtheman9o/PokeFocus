@@ -106,6 +106,13 @@ The checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. Keep a 
 - [x] Add weekly targets, protected rest days, streaks and a [weekly recap](art/stats-weekly.png) with local observations and export.
 - [x] Check the fictional demo, a 10,000-session SQLite benchmark, responsive layouts, keyboard use and export privacy.
 
+## 5B.5 · Character anatomy and animation — awaiting visual approval
+
+- [x] Redraw all eight companions across desktop travel, interactions, garden idle poses and basket delivery. Keep the 48 × 48 stage, route clock and saves.
+- [x] Match the clickable area to the new silhouettes and leave decorative effects click-through.
+- [x] Add frame inspection in Test mode and preserve the [original and revised gallery](art/review/README.md).
+- [ ] Obtain the owner's visual approval before merging into `main` and tagging the verified milestone.
+
 ## Later study milestones · planned
 
 - [ ] Decide the scope of 5C separately.

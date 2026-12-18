@@ -1,10 +1,11 @@
+import { Inspector } from './Inspector'
 import { useState, useRef, useEffect } from 'react'
 import { type Pose } from './clips'
 import { type Snapshot, type Style, styles, exitMs, celebrateMs } from './session'
 import { locate, geometry } from './route'
 import { paint, companion, exposure } from './companions'
 
-const tabs = ['Clips', 'Compare', 'Pacing'] as const
+const tabs = ['Clips', 'Compare', 'Pacing', 'Inspect'] as const
 const minutesList = [3, 5, 17, 25, 50]
 const edgeNames = ['Ground', 'Right', 'Ceiling', 'Left']
 function Art({ pose, time, grid, id }: { id?: string; pose: Pose; time: number; grid: boolean }) {
@@ -154,7 +155,7 @@ export function Viewer({ data, close }: { data: Snapshot; close: () => void }) {
     setWalk(0)
   }
   useEffect(() => {
-    if (!playing) return
+    if (!playing || tab === 'Inspect') return
     let prev = performance.now(),
       raf = 0
     function draw(now: number) {
@@ -166,7 +167,7 @@ export function Viewer({ data, close }: { data: Snapshot; close: () => void }) {
     }
     raf = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(raf)
-  }, [playing, rate, pace, duration, compare])
+  }, [playing, rate, pace, duration, compare, tab])
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.key === 'Escape') close()
@@ -207,91 +208,97 @@ export function Viewer({ data, close }: { data: Snapshot; close: () => void }) {
           </button>
         ))}
       </div>
-      {pace ? (
-        <div className="paceview">
-          <div className="pick">
-            <select
-              aria-label="Session length"
-              value={minutes}
-              onChange={(e) => {
-                length(+e.target.value)
-                reset()
-              }}
-            >
-              {minutesList.map((n) => (
-                <option key={n} value={n}>
-                  {n} minutes
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Preview style"
-              value={style}
-              onChange={(e) => {
-                choose(e.target.value as Style)
-                reset()
-              }}
-            >
-              {styles.map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
-          </div>
-          <Pacing data={data} minutes={minutes} time={time} style={style} seek={seek} />
-        </div>
+      {tab === 'Inspect' ? (
+        <Inspector initial={companion(id).id} />
       ) : (
         <>
-          {!compare && (
-            <select
-              aria-label="Animation clip"
-              value={pose}
-              onChange={(e) => {
-                setPose(e.target.value as Pose)
-                reset()
-              }}
-            >
-              {actions.map((a) => (
-                <option key={a}>{a}</option>
-              ))}
-            </select>
+          {pace ? (
+            <div className="paceview">
+              <div className="pick">
+                <select
+                  aria-label="Session length"
+                  value={minutes}
+                  onChange={(e) => {
+                    length(+e.target.value)
+                    reset()
+                  }}
+                >
+                  {minutesList.map((n) => (
+                    <option key={n} value={n}>
+                      {n} minutes
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Preview style"
+                  value={style}
+                  onChange={(e) => {
+                    choose(e.target.value as Style)
+                    reset()
+                  }}
+                >
+                  {styles.map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </select>
+              </div>
+              <Pacing data={data} minutes={minutes} time={time} style={style} seek={seek} />
+            </div>
+          ) : (
+            <>
+              {!compare && (
+                <select
+                  aria-label="Animation clip"
+                  value={pose}
+                  onChange={(e) => {
+                    setPose(e.target.value as Pose)
+                    reset()
+                  }}
+                >
+                  {actions.map((a) => (
+                    <option key={a}>{a}</option>
+                  ))}
+                </select>
+              )}
+              <div className={compare ? 'art pair' : 'art'}>
+                {compare ? (
+                  <>
+                    <Art id={id} pose="Walking" time={walkTime} grid={grid} />
+                    <Art id={id} pose="Running" time={time} grid={grid} />
+                  </>
+                ) : (
+                  <Art id={id} pose={pose} time={time} grid={grid} />
+                )}
+              </div>
+              <label className="gridCheck">
+                <input type="checkbox" checked={grid} onChange={() => setGrid(!grid)} /> Pixel grid
+              </label>
+            </>
           )}
-          <div className={compare ? 'art pair' : 'art'}>
-            {compare ? (
-              <>
-                <Art id={id} pose="Walking" time={walkTime} grid={grid} />
-                <Art id={id} pose="Running" time={time} grid={grid} />
-              </>
-            ) : (
-              <Art id={id} pose={pose} time={time} grid={grid} />
-            )}
+          <div className="player">
+            <button onClick={() => step(-1)} aria-label="Previous frame">
+              ‹ Prev
+            </button>
+            <button onClick={() => play(!playing)}>{playing ? 'Pause' : 'Play'}</button>
+            <button onClick={() => step(1)} aria-label="Next frame">
+              Next ›
+            </button>
           </div>
-          <label className="gridCheck">
-            <input type="checkbox" checked={grid} onChange={() => setGrid(!grid)} /> Pixel grid
-          </label>
+          <div className="group speeds">
+            {(pace ? [0.25, 0.5, 1, 2, 16, 60] : [0.25, 0.5, 1, 2]).map((v) => (
+              <button key={v} aria-pressed={rate === v} onClick={() => speed(v)}>
+                {v}×
+              </button>
+            ))}
+          </div>
+          <p>
+            {pace
+              ? 'Drag the timeline or jump to an edge. The camera follows the desktop route. Each step moves 50 ms.'
+              : 'Use Prev and Next to pause and inspect individual frames.'}{' '}
+            The viewer runs independently of your timer.
+          </p>
         </>
       )}
-      <div className="player">
-        <button onClick={() => step(-1)} aria-label="Previous frame">
-          ‹ Prev
-        </button>
-        <button onClick={() => play(!playing)}>{playing ? 'Pause' : 'Play'}</button>
-        <button onClick={() => step(1)} aria-label="Next frame">
-          Next ›
-        </button>
-      </div>
-      <div className="group speeds">
-        {(pace ? [0.25, 0.5, 1, 2, 16, 60] : [0.25, 0.5, 1, 2]).map((v) => (
-          <button key={v} aria-pressed={rate === v} onClick={() => speed(v)}>
-            {v}×
-          </button>
-        ))}
-      </div>
-      <p>
-        {pace
-          ? 'Drag the timeline or jump to an edge. The camera follows the desktop route. Each step moves 50 ms.'
-          : 'Use Prev and Next to pause and inspect individual frames.'}{' '}
-        The viewer runs independently of your timer.
-      </p>
     </section>
   )
 }

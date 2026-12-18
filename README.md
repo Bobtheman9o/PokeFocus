@@ -23,7 +23,7 @@
 
 ![Rain at sunset, fireflies and a lantern at night, and blossoms in a spring shower](art/environment.gif)
 
-**Milestone 5B · Private Windows prototype.** Start a timer and watch your companion leave Snorlax’s garden. As you work, it travels around the edge of your screen. Minimise the panel and hover over your friend to check the time.
+**Milestone 5B.5 · Private Windows preview.** Start a timer and watch your companion leave Snorlax’s garden. As you work, it travels around the edge of your screen. Minimise the panel and hover over your friend to check the time.
 
 ## Pick your next task
 
@@ -75,6 +75,10 @@ The built-in **Study Session** lasts 30 minutes.
 Only completed timers and routines earn rewards. Breaks are excluded. Spare productive minutes carry over, so completing a three-minute timer and a two-minute timer earns one berry. If you quit mid-session, the next launch offers **Resume** or **Discard**.
 
 ## Meet the companions
+
+**5B.5 is ready for visual review.** Watch Dewbun bound across the ceiling, Squirtle crawl upside down and Popplio glide on bubbles. [Compare all eight companions](art/review/comparison.png) · [Watch at full speed](art/review/full.gif) · [Watch at half speed](art/review/half.gif)
+
+Open **Test mode → Animation viewer → Inspect** to compare the original and revised poses one frame at a time. The [review gallery](art/review/README.md) includes runs, wall climbs, reactions and basket grips.
 
 ![Pikachu, Dewbun, Squirtle, Charmander, Bulbasaur, Snivy, Popplio and Mew running, celebrating and carrying baskets](art/companions.gif)
 
@@ -138,6 +142,8 @@ After the Windows setup, use `npm start` to rebuild and launch. Close an idle in
 | `npm run interaction-smoke` | Check the hover timer, capture cancellation, pause, resume, reset, Ghost and demo isolation on Windows. |
 | `npm run planner-smoke` | Check the journal, task laps, privacy, reflection, screenshots and compact layout on Windows. |
 | `npm run statistics-smoke` | Exercise chart navigation, keyboard controls, demo isolation, exports and responsive layouts on Windows. |
+| `npm run inspector-smoke` | Check frame stepping, zoom levels, overlays and comparisons in a disposable Windows profile. |
+| `npm run anatomy` | Render the character review sheets. Add `-- --gif` for full and half speed loops. |
 | `npm run sheet` | Regenerate the Pikachu pose sheet and app icon. |
 | `npm run garden-sheet` · `npm run collection-sheet` | Render garden and hatching review sheets. |
 | `npm run roster-sheet` · `npm run environment-sheet` | Render the companion and seasonal review sheets. |
@@ -157,6 +163,7 @@ The last four sheet commands accept `-- --gif` with FFmpeg on PATH. [Development
 
 ## Roadmap and known limits
 
+- **In review for 5B.5** — eight movement styles, revised grips and an [animation inspector](docs/USER_GUIDE.md#inspect-an-animation-without-recording-your-desktop). The stable branch stays at 5B until visual approval.
 - **Implemented through 5B** — offline statistics, history, daily and weekly goals, illustrated reports, study journal, linked sessions, desktop laps, interactive companions, custom routines, recovery, garden rewards, companion collection, weather, decorations and optional sound.
 - **Quick controls** show the next phase. Skipping remains deferred until the reward engine can exclude skipped work.
 - **Historical coverage** — detailed time begins with recorded study intervals. Goal history and dated growth milestones start with the statistics update.

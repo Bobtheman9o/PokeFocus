@@ -34,6 +34,7 @@ The first dependency install and Electron runtime download require network acces
 | `npm run statistics-smoke` | Five statistics views, keyboard navigation, export, practice isolation and small windows | Yes |
 | `npm run planner-smoke` | Journal pages, narrow layouts, linked demo lap, title privacy, optional reflection and return to normal | Yes |
 | `npm run interaction-smoke` | Disposable notes, native input bounds, all four edges, interrupted drag, quick menu, Ghost, focus and demo isolation | Yes |
+| `npm run inspector-smoke` | Test mode frame stepping, zoom levels, overlays, comparison and a disposable panel capture | Yes |
 
 The [Windows workflow](../.github/workflows/windows.yml) runs `npm ci`, `npm run build` and `npm test` on pushes and pull requests targeting `main`. Its GitHub token has read-only contents access. It does not launch the desktop app. Inspect the failed step in the **Actions** tab before retrying a failed run.
 
@@ -55,6 +56,7 @@ npm run smoke
 .\node_modules\.bin\electron.cmd build/smoke.cjs --restart
 npm run environment-smoke
 npm run interaction-smoke
+npm run inspector-smoke
 ```
 
 The hidden and restart checks use a paused five-minute plan with two seconds left. The hidden check counts the completion notes while muted. The restart check begins another timer during the return. Report these as recovery fixtures. For manual click-through, run `.\node_modules\.bin\electron.cmd build/smoke.cjs --click-test` after the smoke build. Click through Pikachu onto the switch within 60 seconds.
@@ -64,6 +66,10 @@ For changes to the panel, check keyboard focus, Esc, the normal 436 × 758 and c
 The interaction smoke injects sample positions into its own process. For a real pointer pass after that build, run `.\node_modules\.bin\electron.cmd build/interaction-smoke.cjs --manual`. Use the disposable notes window. Click a gap under the tail, drag a selection across the pet and type. Hover for the clock, then click through it. Double-click, drag, release, right-click, cancel a restart and check the notes keep focus during passive interaction. Close the notes with Alt+F4 while they are focused. The fixture also times out automatically. Check mixed-DPI hardware and display unplugging separately.
 
 ### Preview art
+
+Use `npm run anatomy` for the [character review gallery](../art/review/README.md). Add `-- --gif` with FFmpeg on PATH to render both speeds. For a quick local check, `npm run anatomy -- --quick 0 1 2 3 4 5 6 7` writes travel and pose sheets under `.local/`. Supply only the roster indices you want. Keep the 5B originals and `art/review/baseline.png` fixed. The inspector and comparison sheets use the same atlas.
+
+Check the poses at 1× through 4× on cream and navy. Follow the planted foot across each stride, check the change of support at each corner and compare the handle to both paws. In [Inspect](USER_GUIDE.md#inspect-an-animation-without-recording-your-desktop), check the hit mask and edge contacts independently. Record feedback by companion, animation and frame.
 
 After the interaction smoke build, run `.\node_modules\.bin\electron.cmd build/interaction-smoke.cjs --gif` with FFmpeg on PATH to render [the interaction loop](../art/interactions.gif). It captures only the disposable overlay. Keep your real study window separate.
 

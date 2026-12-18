@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { read, type Snapshot, type Monitor } from './session'
 import { cell, geometry, locate, type Frame } from './route'
-import { frameKey, paint, renderSprite } from './companions'
+import { frameKey, paint, hitSprite } from './companions'
 import { pickupFrame } from './harvestArt'
 import { desktopMs, tripAge } from './rewards'
 import { bubbleBox, hit, inside, interactive, label, type Box, type Signal } from './touch'
@@ -188,7 +188,7 @@ export function DesktopPet() {
       const changed = id !== last || x !== painted?.x || y !== painted?.y
       if (id !== last || !pixels) {
         paint(ctx, partner, pose, tick, leftWall, accent)
-        pixels = renderSprite(partner, pose, tick, leftWall, accent)
+        pixels = hitSprite(partner, pose, tick, leftWall, accent)
         last = id
       }
       painted = frame

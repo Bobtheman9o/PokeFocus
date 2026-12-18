@@ -4,6 +4,15 @@
 
 Each milestone tag identifies a working code checkpoint. Versions of the local save format are listed separately. Dates follow the original Git commits.
 
+## 5B.5 · Character anatomy and animation · 18 December 2026
+
+Awaiting the owner's visual approval · SQLite v7 unchanged
+
+- Redrew paws, claws, flippers, feet and grips for all eight companions. Pikachu keeps its side-on run. Dewbun bounds, Squirtle and Charmander crawl, Bulbasaur and Snivy use vines, Popplio glides and Mew floats.
+- Refined waves, petting, drag release, pickup and carrying. Kept the timer and lap geometry intact. The Windows input shape follows the body and leaves vines, bubbles and sparkles click-through.
+- Added [Inspect](docs/USER_GUIDE.md#inspect-an-animation-without-recording-your-desktop) to the Test mode viewer. Preserved the original frames from `d838082` in the [review gallery](art/review/README.md) alongside matching comparisons and two playback speeds.
+- Added checks for clipping, variation, contact, basket alignment, clickable pixels and route timing.
+
 ## Settings · 18 December 2026
 
 - Kept Pet size and Monitor on the main screen. Moved sound, movement and title privacy into [Settings](docs/USER_GUIDE.md#settings). Music uses the existing garden ambience. SFX adjusts taps independently of the completion chime.

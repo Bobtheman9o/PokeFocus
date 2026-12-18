@@ -1,4 +1,4 @@
-import { frameKey, renderSprite } from '../src/companions'
+import { frameKey, hitSprite } from '../src/companions'
 import { actions } from '../src/clips'
 import { geometry } from '../src/route'
 import { BrowserWindow, ipcMain, screen, type WebPreferences } from 'electron'
@@ -237,7 +237,7 @@ export class Contact {
     ].join('/')
     if (this.last && same(this.last, b) && this.mask === key) return
     const shape =
-      this.mask === key ? this.shape : silhouette(f, renderSprite(id, pose, tick, leftWall, accent), outer)
+      this.mask === key ? this.shape : silhouette(f, hitSprite(id, pose, tick, leftWall, accent), outer)
     if (!shape.length) return this.release()
     if (!this.held) w.setIgnoreMouseEvents(true)
     if (!this.last || !same(this.last, b)) w.setBounds(b)
