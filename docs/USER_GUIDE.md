@@ -17,13 +17,13 @@ Once setup is complete, the app works offline. If you updated the source, [rebui
 Choose **Settings** in the timer title bar. Changes save automatically. Select **Done** or press Escape to return.
 
 - Enable **Audio** to hear the app. **Music** sets the volume of the existing garden soundscape. Choose **Follow garden** or a specific soundscape. **SFX** controls interface taps. **Timer chime** has its own slider and preview. **Play minimised** keeps the soundscape playing in the background.
-- Change movement, size and monitor under **Desktop companion**. Open **Interactions** for Ghost mode and gestures, or **Garden** for weather and décor. Reduced motion also quiets companion reactions.
+- Change movement under **Desktop companion**. Pet size and monitor are on the main screen. Open **Interactions** for Ghost mode and gestures, or **Garden** for weather and décor. Reduced motion also quiets companion reactions.
 - Tick **Hide task names in the desktop bubble** for privacy.
 - Tick **Developer mode** to show the **Test mode** button beside Desktop pet. Leave it unticked to hide the demos. Exit Test mode before changing saved settings.
 
 ## Study
 
-Click the number beside **Duration** and type 1 to 180 minutes, or use **−** and **+**. The default is 25 minutes. Choose **Pet size** and **Monitor** in Settings, return with **Done**, then press **Start**.
+Click the number beside **Duration** and type 1 to 180 minutes, or use **−** and **+**. The default is 25 minutes. Choose **Pet size** and **Monitor** on the timer screen, then press **Start**.
 
 Set **Settings → Movement** before starting. **Natural** is the default, with short walks, bursts and little distractions like ear twitches and face washing. **Continuous** keeps moving. **Energetic** adds more bursts and small hops. The differences are easiest to see on longer sessions. All three finish one lap at zero.
 

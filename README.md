@@ -38,7 +38,7 @@ Open **Study**, type a task and press **Enter**. Pin your Top 3, then choose **S
 
 [Task editor](art/planner-editor.png) · [Desktop timer](art/planner-hover.png) · [Optional reflection](art/planner-reflection.png) · [Planner guide](docs/USER_GUIDE.md#study-journal)
 
-Open **Settings** on the timer for Music (garden ambience), SFX, timer chime, movement, pet size, monitor, privacy and interactions. Tick **Developer mode** and choose **Done** to reveal Test mode.
+Adjust **Pet size** and **Monitor** directly on the timer. Open **Settings** for Music (garden ambience), SFX, timer chime, movement, privacy and interactions. Tick **Developer mode** and choose **Done** to reveal Test mode.
 
 **Try it first** in **Test mode → Study planner demo**. The example schoolwork and ten-second laps run in memory. Exit to discard the practice journal.
 

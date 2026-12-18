@@ -77,8 +77,14 @@ async function check() {
  })()`)
   assert(await js("document.querySelector('.labToggle')===null"))
   await capture('home')
+  assert(await js("document.querySelector('#monitor').options.length>0"))
+  const priorSize = snapshot().session.size
+  await click('.focusHome .row .group button:nth-child(3)')
+  assert.equal(snapshot().session.size, 3)
+  await click('.focusHome .row .group button:nth-child(' + priorSize + ')')
   await click('.petButton')
   await capture('preferences')
+  assert(await js("!!document.querySelector('#style')&&!document.querySelector('#monitor')"))
   await click('#developerMode')
   const volume = async (label: string, n: number) => {
     await js(`(()=>{

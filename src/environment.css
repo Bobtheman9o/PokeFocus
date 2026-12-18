@@ -373,20 +373,11 @@ main:has(.focusHome) > * {
 main:has(.focusHome) > section {
   flex-grow: 1;
 }
-@media (min-height: 700px) {
+@media (min-height: 740px) {
   .focusHome .timer {
-    height: 118px;
+    height: 100px;
   }
   .focusHome .track {
-    margin-bottom: 38px;
-  }
-  .focusHome .controls {
     margin-bottom: 30px;
-  }
-  .focusHome .row {
-    height: 76px;
-  }
-  .focusHome + footer {
-    margin-top: 28px;
   }
 }

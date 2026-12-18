@@ -198,56 +198,23 @@ function Panel() {
       : paused && (!s.routine || time.elapsed > 0)
         ? 'Resume'
         : 'Start'
-  const displayControls = (
-    <>
-      {' '}
-      <div className="row">
-        <label htmlFor="style">
-          <Icon name="play" />
-          Movement
-        </label>
-        <select
-          id="style"
-          disabled={locked || paused}
-          value={s.style}
-          onChange={(e) => send({ type: 'style', value: e.target.value as Style })}
-        >
-          {styles.map((v) => (
-            <option key={v}>{v}</option>
-          ))}
-        </select>
-      </div>
-      <div className="row">
-        <label>
-          <Icon name="size" />
-          Pet size
-        </label>
-        <div className="group">
-          {[1, 2, 3, 4].map((n) => (
-            <button key={n} aria-pressed={s.size === n} onClick={() => send({ type: 'size', value: n })}>
-              {n}×
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="row">
-        <label htmlFor="monitor">
-          <Icon name="monitor" />
-          Monitor
-        </label>
-        <select
-          id="monitor"
-          value={s.monitor}
-          onChange={(e) => send({ type: 'monitor', value: +e.target.value })}
-        >
-          {monitors.map((m) => (
-            <option value={m.id} key={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </select>
-      </div>
-    </>
+  const movementControl = (
+    <div className="row">
+      <label htmlFor="style">
+        <Icon name="play" />
+        Movement
+      </label>
+      <select
+        id="style"
+        disabled={locked || paused}
+        value={s.style}
+        onChange={(e) => send({ type: 'style', value: e.target.value as Style })}
+      >
+        {styles.map((v) => (
+          <option key={v}>{v}</option>
+        ))}
+      </select>
+    </div>
   )
   const update = (patch: Partial<Settings>) =>
     send({ type: 'environment', value: { ...data.settings, ...patch } })
@@ -336,7 +303,7 @@ function Panel() {
           </div>
           <div className="prefGroup">
             <h2>Desktop companion</h2>
-            {displayControls}
+            {movementControl}
             <div className="group prefLinks">
               <button onClick={() => setTouch(true)}>Interactions ›</button>
               <button onClick={() => setCustom(true)}>Garden ›</button>
@@ -630,7 +597,41 @@ function Panel() {
                     <Duration value={s.minutes} disabled={running || paused} />
                   </div>
                 )}
-                {test && displayControls}
+                {test && movementControl}
+                <div className="row">
+                  <label>
+                    <Icon name="size" />
+                    Pet size
+                  </label>
+                  <div className="group">
+                    {[1, 2, 3, 4].map((n) => (
+                      <button
+                        key={n}
+                        aria-pressed={s.size === n}
+                        onClick={() => send({ type: 'size', value: n })}
+                      >
+                        {n}×
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="row">
+                  <label htmlFor="monitor">
+                    <Icon name="monitor" />
+                    Monitor
+                  </label>
+                  <select
+                    id="monitor"
+                    value={s.monitor}
+                    onChange={(e) => send({ type: 'monitor', value: +e.target.value })}
+                  >
+                    {monitors.map((m) => (
+                      <option value={m.id} key={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </>
             )}
           </section>
