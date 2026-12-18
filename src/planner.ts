@@ -174,6 +174,7 @@ export type Context = {
 }
 export type Reflection = { run: string; context: Context; ms: number; berries: number; ended: number }
 export type PlanData = {
+  weekly?: number | null
   tasks: Task[]
   subjects: Subject[]
   top: Record<string, string[]>
@@ -204,12 +205,12 @@ export type JournalEdit =
     }
   | { op: 'pin'; id: string; date: string }
   | { op: 'schedule'; ids: string[]; date: string }
-  | { op: 'goals'; values: number[] }
+  | { op: 'goals'; values: number[]; weekly?: number | null }
   | { op: 'privacy'; hide: boolean }
   | { op: 'through'; date: string }
   | { op: 'reflect'; run: string; result: (typeof outcomes)[number]; note: string }
 export type PlanningCommand =
-  | { type: 'journal'; open: boolean; demo: boolean }
+  | { type: 'journal'; open: boolean; demo: boolean; statistics?: boolean }
   | { type: 'plan'; edit: JournalEdit; demo: boolean }
   | { type: 'focus'; value: Focus; demo: boolean }
 export function focusDefaults(

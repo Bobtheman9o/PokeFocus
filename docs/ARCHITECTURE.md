@@ -58,6 +58,7 @@ The launch profile lives under `.local/`. The save database is `.local/data/stud
 | v5 | `environment` | Optional single row of validated local preferences. A missing row uses defaults. |
 | v6 | `planner`, `subjects`, `tasks` | Local goals by weekday, daily pins, privacy, calendar horizon, ordered subjects and tasks with unique series dates |
 | v6 | `run_context`, `productive`, `reflections` | Frozen identifiers and labels, timestamped effort by attempt, optional answer per completed linked run |
+| v7 | `goal_history`, `run_clock`, `growth_dates` | Effective local schedules and weekly override, available run offsets and partial tracking flag, dates of new feeding thresholds |
 
 A failed transaction rolls back. A damaged or newer database must be preserved. [Restore a verified copy](USER_GUIDE.md#find-your-saves-or-restore-a-backup) in a fresh folder when needed. A Git tag restores code only.
 
@@ -83,6 +84,18 @@ The Study planner demo creates its own SQLite database in memory and closes it o
 - The same transaction updates the garden, assigned friend and incubating egg. Historical sessions never receive retroactive berries or friendship. Decoration thresholds use the sum of verified, fully completed productive phases in completed runs, including older history.
 - Feeding checks both the revision and the permitted amount inside a transaction. Available berries plus lifetime eaten equals the total granted. The five growth sizes follow lifetime eaten.
 - [Collection storage](../desktop/collection.ts) records the new friend and hatch result together before the reveal. An unseen discovery survives closing the app. Acknowledging a delivery or discovery does not issue it again.
+
+## Statistics and history
+
+The [panel bridge](../desktop/statistics.ts) checks the sender, main frame, open journal, mode and [request shape](../src/statistics.ts). Only the panel can request reports. A main-process [worker](../desktop/statWorker.ts) owns the fixed read-only SQLite connection while the journal is open. It reads a consistent snapshot, checks SQLite data_version for changes and caches the last query for a 15-second clock bucket. Refresh follows journal changes, filters and date changes. No statistics travel with the desktop snapshot.
+
+The [projection](../desktop/statsData.ts) joins one-to-one run records. It reads receipts and productive intervals separately, preventing a phase-by-interval multiplication. The [aggregator](../desktop/analytics.ts) uses raw recorded milliseconds, local dates and offsets. Splitting at hour boundaries assigns both occurrences of a repeated hour to that hour. Never manufacture intervals for older receipts. Pre-v7 start and end times use matching span offsets when available and otherwise the local zone. Task completion and companion acquisition dates use the local zone for their stored timestamps.
+
+Group subjects by stable ID and keep frozen names searchable. A time range selects matching intervals and run endpoints. Terminal counts use the end date once. The previous window stops at the equivalent local time during an incomplete period. Completion rates divide completed runs by completed plus interrupted runs. Estimates pair the lifetime effort for each completed task with its positive estimate. Partner, routine and outcome filters restrict tasks to those associated with matching sessions. Active tasks and friendship are current values. New goal schedules start on their recorded date. The v7 migration seeds the known schedule on upgrade day only. New growth dates commit with feeding.
+
+Habits require three active days and five sessions to highlight a time pattern. A weekly subject comparison requires two active days and two tracked sessions for the subject per period and a change of at least ten minutes. Further notes use five terminal results, three paired tasks or three known goal days with at least one success. At most three appear. The rules run locally.
+
+Only answered notes can be revised through the statistics write path. The [demo](../desktop/statsDemo.ts) builds fictional data in memory without opening the real database. [Exports](../desktop/statExports.ts) protect text against spreadsheet formulas and default to omitting titles and notes. CSV uses the complete matching set. PNG accepts a fixed 960 × 680 bitmap. The native dialog owns the destination. No raw file handle, SQL or renderer-supplied path crosses the bridge.
 
 ## Rendering and sound
 

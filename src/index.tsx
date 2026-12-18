@@ -30,6 +30,8 @@ const monitorOf = ({ session, monitors }: Snapshot) =>
 
 import './touch.css'
 import './journal.css'
+import './statistics.css'
+import { StatisticsDemo } from './StatPages'
 import { Journal } from './Journal'
 import { ReflectionButton, ReflectionForm, FocusForm } from './JournalForms'
 import type { Reflection, Task } from './planner'
@@ -222,6 +224,8 @@ function Panel() {
           discovery={data.collection.discovery}
           practice={data.collection.practice}
         />
+      ) : data.statisticsDemo ? (
+        <StatisticsDemo now={now} reduced={settings.reduced} />
       ) : data.journal && data.planner ? (
         <Journal data={data} now={now} />
       ) : data.lab || touch ? (
@@ -434,6 +438,13 @@ function Panel() {
                         onClick={() => send({ type: 'journal', demo: true, open: true })}
                       >
                         Study planner demo
+                      </button>
+                      <button
+                        className="openViewer plannerDemo"
+                        disabled={running}
+                        onClick={() => send({ type: 'journal', demo: true, open: true, statistics: true })}
+                      >
+                        Statistics demo
                       </button>
                       <button className="openViewer" onClick={() => show(true)}>
                         Animation viewer

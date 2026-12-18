@@ -4,7 +4,8 @@ import type { Context, JournalEdit } from '../src/planner'
 import { defaults, validSettings, type Settings } from '../src/environment'
 import { changeBook, collectionSchema, loadCollection, startCollection, studyTogether } from './collection'
 import type { BookAction } from '../src/collection'
-import { canFeed, harvest, type Pantry } from '../src/rewards'
+import { canFeed, harvest, stage, type Pantry } from '../src/rewards'
+import { day } from '../src/planner'
 import { mkdirSync, readdirSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { initial, read, styles, type Session } from '../src/session'
@@ -76,6 +77,11 @@ const schema = [
   collectionSchema,
   'CREATE TABLE environment (id INTEGER PRIMARY KEY CHECK(id=1), settings TEXT NOT NULL)',
   planningSchema,
+  `CREATE TABLE IF NOT EXISTS goal_history(date TEXT PRIMARY KEY, targets TEXT NOT NULL, weekly INTEGER);
+   CREATE TABLE IF NOT EXISTS growth_dates(stage INTEGER PRIMARY KEY, stamp INTEGER NOT NULL, date TEXT NOT NULL);
+   CREATE TABLE IF NOT EXISTS run_clock(id TEXT PRIMARY KEY REFERENCES runs(id), start_offset INTEGER, end_offset INTEGER, partial INTEGER NOT NULL);
+   CREATE INDEX IF NOT EXISTS runs_recent ON runs(started_at DESC);
+   INSERT OR IGNORE INTO run_clock SELECT id,NULL,NULL,1 FROM runs WHERE status='active' AND id NOT IN (SELECT run_id FROM run_context);`,
 ]
 
 // Only the main process owns this connection. The library blob preserves
@@ -103,6 +109,12 @@ export class Saves {
             this.db.exec(schema[index])
             if (index === 0) this.writeLibrary(firstLibrary(monitor))
             if (index === 3) startCollection(this.db)
+            if (index === 6) {
+              const goals = this.planner().goals
+              this.db
+                .prepare('INSERT OR IGNORE INTO goal_history VALUES(?,?,NULL)')
+                .run(day(), JSON.stringify(goals))
+            }
             this.db.exec('PRAGMA user_version=' + (index + 1))
           }
           this.load()
@@ -250,10 +262,25 @@ export class Saves {
       if (this.pantry().revision === revision) this.db.exec('UPDATE harvests SET seen=1 WHERE seen=0')
     })
   }
-  feed(count: number, revision: number) {
+  editNote(id: string, note: string) {
+    if (typeof id !== 'string' || id.length > 180 || typeof note !== 'string' || note.length > 600)
+      return false
+    let updated = false
+    this.transaction(() => {
+      updated = !!this.db
+        .prepare('UPDATE reflections SET note=? WHERE run_id=? AND result IS NOT NULL')
+        .run(note, id).changes
+    })
+    return updated
+  }
+  feed(count: number, revision: number, now = Date.now()) {
     let accepted = false
     this.transaction(() => {
-      if (!canFeed(this.pantry(), count, revision)) return
+      const before = this.pantry()
+      if (!canFeed(before, count, revision)) return
+      for (let i = stage(before.eaten) + 1; i <= stage(before.eaten + count); i++) {
+        this.db.prepare('INSERT OR IGNORE INTO growth_dates VALUES(?,?,?)').run(i, now, day(now))
+      }
       this.db
         .prepare('UPDATE garden SET berries=berries-?, eaten=eaten+?, revision=revision+1 WHERE id=1')
         .run(count, count)
@@ -282,6 +309,16 @@ export class Saves {
       status,
     )
     if (!result.changes) return 0
+    this.db
+      .prepare(
+        `INSERT INTO run_clock VALUES(?,?,?,0)
+    ON CONFLICT(id) DO UPDATE SET end_offset=excluded.end_offset`,
+      )
+      .run(
+        run.id,
+        previous ? null : -new Date(run.startedAt).getTimezoneOffset(),
+        status === 'active' ? null : -new Date(now).getTimezoneOffset(),
+      )
     account(this.db, run.id, before ?? s, now, bank, !!restart, context)
     if (context && !this.disposable)
       this.db.prepare('INSERT OR IGNORE INTO run_partners VALUES(?,?)').run(run.id, context.partner)

@@ -39,6 +39,7 @@ export interface Snapshot {
   planner?: Planner
   journal?: boolean
   planningDemo?: boolean
+  statisticsDemo?: boolean
   context?: Context
   lab?: Lab
   settings: Settings

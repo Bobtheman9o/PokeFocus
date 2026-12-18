@@ -4,6 +4,15 @@
 
 Each milestone tag identifies a working code checkpoint. Versions of the local save format are listed separately. Dates follow the original Git commits.
 
+## 5B · Study statistics · 18 December 2026
+
+`milestone-5b` · SQLite v7
+
+- Opened [Statistics](docs/USER_GUIDE.md#study-statistics) inside Study. Added shared filters, period comparisons, bar charts, subject and task details, activity maps, paginated history, reflection note editing and a companion podium.
+- Added effective-dated goals, a weekly target, two types of streak, recorded growth dates, local session offsets and illustrated weekly reports. The v6 intervals remain the source of study time. Existing rewards are unchanged.
+- Added local UTF-8 CSV and PNG export with private text off by default. Added an isolated fictional demo with five sizes, a Windows walkthrough and an automated 10,000-session worker benchmark.
+- Preserved the previous build at `milestone-5a` (`c51def3`). Opening an older save creates a verified migration backup first.
+
 ## 5A · Study journal · 17 December 2026
 
 `milestone-5a` · SQLite v6

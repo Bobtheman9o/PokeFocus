@@ -1,6 +1,6 @@
 # PokéFocus roadmap
 
-**Current playable milestone · 5A** — [Study planner](art/planner-today.png) with local save schema v6. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
+**Current playable milestone · 5B** — [Study statistics](art/stats-overview.png) with local save schema v7. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
 
 Checked items describe implemented work. Open items under previous milestones are follow-up checks or ideas. The planning and distribution sections are future work.
 
@@ -99,9 +99,16 @@ The checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. Keep a 
 - [x] Offer an optional reflection after delivery and a disposable accelerated planner demo. Restore Desktop pet visibility on leaving Test mode.
 - [x] Verify the v5 backup, v6 upgrade and restoration using disposable saves.
 
+## 5B · Study statistics — implemented
+
+- [x] Add an interactive time chart, [subject comparisons](art/stats-subjects.png), calendar and hour heatmaps, searchable history and animated companion podium.
+- [x] Reuse saved intervals, frozen run labels and actual rewards. Show known legacy receipts and record new goal schedules, run offsets and growth dates after a verified upgrade.
+- [x] Add weekly targets, protected rest days, streaks and a [weekly recap](art/stats-weekly.png) with local observations and export.
+- [x] Check the fictional demo, a 10,000-session SQLite benchmark, responsive layouts, keyboard use and export privacy.
+
 ## Later study milestones · planned
 
-- [ ] Build study history and analytics in 5B using the saved intervals. Weekly targets and further planning features remain future work.
+- [ ] Decide the scope of 5C separately.
 
 ## 6 · Windows release — planned
 

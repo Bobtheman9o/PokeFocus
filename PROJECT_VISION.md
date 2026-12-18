@@ -20,6 +20,8 @@ The Pokédex shows only real entries. After Dewbun, choose the next egg for Squi
 
 The compact timer remains the starting point. Study opens a larger journal for choosing today’s priorities and fitting tasks around deadlines. Keep a plain timer one click away. The journal remembers real effort even on days when a student needs to stop early. A completed lap and a completed assignment are separate decisions.
 
+The [Statistics pages](docs/USER_GUIDE.md#study-statistics) let the student revisit a week with their companion. Views of time, goals and habits describe recorded effort. A rest day protects a streak and a missed goal costs nothing. A local report can stay on the device.
+
 ## The long-term loop
 
 1. Choose a subject and task, select a companion and choose a timer or saved routine.

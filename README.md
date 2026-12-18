@@ -23,7 +23,7 @@
 
 ![Rain at sunset, fireflies and a lantern at night, and blossoms in a spring shower](art/environment.gif)
 
-**Milestone 5A · Private Windows prototype.** Start a timer and watch your companion leave Snorlax’s garden. As you work, it travels around the edge of your screen. Minimise the panel and hover over your friend to check the time.
+**Milestone 5B · Private Windows prototype.** Start a timer and watch your companion leave Snorlax’s garden. As you work, it travels around the edge of your screen. Minimise the panel and hover over your friend to check the time.
 
 ## Pick your next task
 
@@ -39,6 +39,18 @@ Open **Study**, type a task and press **Enter**. Pin your Top 3, then choose **S
 [Task editor](art/planner-editor.png) · [Desktop timer](art/planner-hover.png) · [Optional reflection](art/planner-reflection.png) · [Planner guide](docs/USER_GUIDE.md#study-journal)
 
 **Try it first** in **Test mode → Study planner demo**. The example schoolwork and ten-second laps run in memory. Exit to discard the practice journal.
+
+## A year in pixels
+
+Open **Study → Statistics** to see how study sessions add up. Pick a bar to revisit the sessions behind it, check where you spent time by subject, or open a day in your activity map. A stop after 15 minutes still leaves 15 minutes of work in your journal.
+
+| [Study time and goals](art/stats-overview.png) | [Activity and habits](art/stats-activity.png) |
+| :---: | :---: |
+| ![Stacked study times, goal markers and Pikachu](art/stats-overview.png) | ![Annual green activity squares and hours of study](art/stats-activity.png) |
+| [Weekly report](art/stats-weekly.png) | [Companion podium](art/stats-companions.png) |
+| ![Snorlax and Pikachu beside a weekly recap](art/stats-weekly.png) | ![Three study companions on the podium](art/stats-companions.png) |
+
+These previews use fictional data. Explore it under **Test mode → Statistics demo**. Your journal works offline, including [session history](art/stats-history.png), [subject timelines](art/stats-breakdown.png) and local CSV or PNG export. [Read the statistics guide](docs/USER_GUIDE.md#study-statistics).
 
 ## Say hello on your desktop
 
@@ -123,6 +135,7 @@ After the Windows setup, use `npm start` to rebuild and launch. Close an idle in
 | `npm run environment-smoke` | Check layouts, photo export, visibility and muted audio on an interactive desktop. |
 | `npm run interaction-smoke` | Check the hover timer, capture cancellation, pause, resume, reset, Ghost and demo isolation on Windows. |
 | `npm run planner-smoke` | Check the journal, task laps, privacy, reflection, screenshots and compact layout on Windows. |
+| `npm run statistics-smoke` | Exercise chart navigation, keyboard controls, demo isolation, exports and responsive layouts on Windows. |
 | `npm run sheet` | Regenerate the Pikachu pose sheet and app icon. |
 | `npm run garden-sheet` · `npm run collection-sheet` | Render garden and hatching review sheets. |
 | `npm run roster-sheet` · `npm run environment-sheet` | Render the companion and seasonal review sheets. |
@@ -142,9 +155,10 @@ The last four sheet commands accept `-- --gif` with FFmpeg on PATH. [Development
 
 ## Roadmap and known limits
 
-- **Implemented through 5A** — study journal, linked sessions, daily goals, desktop laps, interactive companions, custom routines, recovery, garden rewards, companion collection, weather, decorations and optional sound.
+- **Implemented through 5B** — offline statistics, history, daily and weekly goals, illustrated reports, study journal, linked sessions, desktop laps, interactive companions, custom routines, recovery, garden rewards, companion collection, weather, decorations and optional sound.
 - **Quick controls** show the next phase. Skipping remains deferred until the reward engine can exclude skipped work.
-- **Planned** — weekly goals, history views, analytics and Windows packaging. See the [roadmap](ROADMAP.md) and [project vision](PROJECT_VISION.md).
+- **Historical coverage** — detailed time begins with recorded study intervals. Goal history and dated growth milestones start with the statistics update.
+- **Planned** — Windows packaging. See the [roadmap](ROADMAP.md) and [project vision](PROJECT_VISION.md).
 - **Current limits** — source-based Windows setup, local saves, northern-calendar seasons and a simulated forecast. Clock changes can affect timing. Mixed-DPI monitors, auto-hidden taskbars, long sleep/wake cycles and exclusive fullscreen apps need further physical testing.
 
 See [Contributing](CONTRIBUTING.md) for change review, testing and privacy expectations.

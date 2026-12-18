@@ -1,6 +1,6 @@
 # PokéFocus user guide
 
-[Home](../README.md) · [Timer](#study) · [Study journal](#study-journal) · [Routines](#start-a-study-routine) · [Berries](#bring-home-your-first-basket) · [Eggs](#meet-your-first-new-companion) · [Garden settings](#make-the-garden-your-own) · [Recovery](#find-your-saves-or-restore-a-backup)
+[Home](../README.md) · [Timer](#study) · [Study journal](#study-journal) · [Statistics](#study-statistics) · [Routines](#start-a-study-routine) · [Berries](#bring-home-your-first-basket) · [Eggs](#meet-your-first-new-companion) · [Garden settings](#make-the-garden-your-own) · [Recovery](#find-your-saves-or-restore-a-backup)
 
 For a first visit, open **Test mode → Garden demo** and choose **Deliver +5**. If you want to start studying now, leave Test mode, set a duration in **Timer** and press **Start**. You can minimise the panel while you work.
 
@@ -67,6 +67,46 @@ After a task session, **Session complete · Reflect** waits inside the app until
 The journal keeps preparation, focus, review and ordinary timer time, including interrupted attempts. Pauses, breaks, time while the app was closed and demos are excluded. Ending a 25-minute timer after 15 minutes keeps those 15 minutes. Restarting a phase keeps the effort before the restart and adds the new time you actually study. Only a completed eligible run earns rewards, once per run. Ticking off a task earns nothing by itself.
 
 Task and subject identities are fixed at the start of each session. If you rename, move or archive a task during a lap, the original subject keeps that lap’s credit. Today uses local midnight. Detailed time tracking begins with this upgrade. Older runs and existing progress are preserved. Your titles, notes, goals and time records live in the same [local save and backups](#find-your-saves-or-restore-a-backup).
+
+## Study statistics
+
+Open **Study → Statistics**. To explore a populated journal first, use **Test mode → Statistics demo**. Switch between Empty, First week, One month, One year and Large. These examples live in memory. Exit the demo and select **Normal timer** to return to your own study.
+
+![Study totals and an interactive chart using fictional sessions](../art/stats-overview.png)
+
+Choose a date range and use the arrows to move through time. Weeks begin on Monday. **Compare** matches the part of the current period that has elapsed. For example, on Wednesday at 15:00 the previous week ends at Wednesday 15:00 for this comparison. With no previous activity, the app leaves out the percentage. **Filters** carries a subject, task, routine, companion or outcome across pages. Choose **Clear** to remove those filters.
+
+| Page | Try this |
+| --- | --- |
+| Overview | Switch Day, Week or Month. Colour by Phases, Subjects or Total. Hover or focus for exact times. Select a bar to see its sessions. |
+| [Subjects](../art/stats-subjects.png) | Sort the rows, then open a [timeline and task list](../art/stats-breakdown.png). Shares use the current selection. The task list shows full task times, including other dates. For longer lists use the task filter. |
+| [Activity](../art/stats-activity.png) | Switch between a calendar year and the latest 364 days. Use Tab to reach each grid and arrows to move. Select a date with Enter for its subjects and history. The lower grid follows the selected date range. Scroll sideways on narrow screens. |
+| [History](../art/stats-history.png) | Search by task, subject or routine. Expand a row to compare planned phases, saved timer position, effort including retries and actual rewards. Edit the note for an answered reflection and choose **Save note**. Use **Older** for the next 20 sessions. |
+| [Companions](../art/stats-companions.png) | Rank the podium by tracked time or completed sessions. Select a friend for history. Scroll below for lifetime friendship, eggs, berries and Snorlax’s growth dates. |
+
+### Reading your totals
+
+Preparation, focus and review count. Breaks, pauses and time spent with the app closed do not. Stopping a 25-minute timer after 15 minutes records 15 minutes as interrupted. Restarting a phase preserves work from both attempts. Only completed eligible sessions earn friendship and rewards.
+
+Time belongs to the day and hour when you worked. A session crossing midnight can appear on both days. Expand it to see the full duration and the time inside your selection. History groups by start date. Completions, interruptions and rewards count once on the end date. A crash can lose time after the last saved checkpoint.
+
+The lightest green starts with any positive time. Deeper greens start at 30, 60, 120 and 180 minutes. Gold marks a reached goal within your selection. A dot marks rest, a dashed outline marks the future and stripes show dates before known tracking. Older sessions keep their saved receipts. Missing effort, goals and growth dates stay unknown.
+
+Session averages use sessions with positive recorded time in your selection. Typical duration is the median. Daily average includes zero days from the start of known tracking. Estimate comparisons use completed tasks that have both an estimate and tracked time. Patterns describe how you spent time and say nothing about grades.
+
+### Goals and streaks
+
+Choose **Overview → Edit goals**. Daily values are minutes. Zero schedules a rest day. Leave the weekly field empty to add all seven daily targets. Five two-hour weekdays and two three-hour weekend days make **16 hours**. Enter a weekly total in minutes to override this. Changes take effect today.
+
+An active day takes at least five productive minutes. The study streak counts qualifying days and the goal streak counts days you reached a recorded goal. A scheduled rest day holds both streaks without advancing them. Today has until midnight. Missing a goal never takes berries or friendship away. The progress meters and streaks always use the whole journal.
+
+### Weekly reports and private exports
+
+Open **Overview → Weekly report** for the week containing the selected final date. Use **Earlier** and **Later** to browse. [The recap](../art/stats-weekly.png) illustrates your results with the currently equipped companion and garden. Field notes appear when there is enough evidence.
+
+Choose **Export** for a CSV of sessions, daily totals or subjects. For the illustrated PNG, open the weekly report first. CSV durations in milliseconds keep the original precision. The session file includes every matching page. Task titles and private reflection notes each need a separate tick. Subject names, routine names, dates and outcomes can still identify your work. Review files before sharing.
+
+The Windows dialog lets you choose where to save or cancel. Pick a local folder outside cloud sync and the project for private exports. PokéFocus has no statistics upload or account. A folder synchronised by Windows or another app may copy your files.
 
 ## Say hello
 

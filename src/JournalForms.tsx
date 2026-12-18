@@ -617,13 +617,14 @@ export function ReflectionButton({
 }
 export function GoalsForm({ p, edit, close }: BookProps) {
   const [values, set] = useState([...p.goals])
+  const [weekly, customise] = useState(p.weekly?.toString() ?? '')
   return (
     <Sheet title="Daily goals" close={close}>
       <form
         className="jForm"
         onSubmit={(e) => {
           e.preventDefault()
-          edit({ op: 'goals', values })
+          edit({ op: 'goals', values, weekly: weekly === '' ? null : Number(weekly) })
           close()
         }}
       >
@@ -642,6 +643,18 @@ export function GoalsForm({ p, edit, close }: BookProps) {
             />
           </label>
         ))}
+        <label className="whole">
+          Weekly target in minutes
+          <input
+            type="number"
+            min={0}
+            max={10080}
+            placeholder={'Automatic · ' + values.reduce((a, b) => a + b, 0) + ' minutes'}
+            value={weekly}
+            onChange={(e) => customise(e.target.value)}
+          />
+          <small>Leave blank to add the seven daily goals. Changes apply from today.</small>
+        </label>
         <Actions label="Save goals" close={close} />
       </form>
     </Sheet>

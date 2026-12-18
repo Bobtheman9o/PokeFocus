@@ -1,8 +1,13 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { Command, Snapshot } from '../src/session'
+import type { StatRequest, Report } from '../src/statistics'
 import type { Target, EventKind, Quick, Signal } from '../src/touch'
 
 const bridge = {
+  statistics(command: StatRequest): Promise<Report | string> {
+    if (location.hash) return Promise.resolve('Unavailable')
+    return ipcRenderer.invoke('statistics', command)
+  },
   visit(callback: () => void) {
     ipcRenderer.on('visit', callback)
     return () => {
