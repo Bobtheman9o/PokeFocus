@@ -259,7 +259,11 @@ export function TouchPanel({ data, close }: { data: Snapshot; close: () => void 
             Turn on Desktop pet to try it. Double-click for a special greeting. Stroke the head back and
             forth for hearts. Drag and release to send your friend home.
           </p>
-          <p>Try all eight companions in Test mode → Interaction demo.</p>
+          <p>
+            {data.settings.developer
+              ? 'Try all eight companions in Test mode → Interaction demo.'
+              : 'Enable Developer mode in Settings to try the interaction demo.'}
+          </p>
         </div>
       )}
     </section>

@@ -38,6 +38,8 @@ Open **Study**, type a task and press **Enter**. Pin your Top 3, then choose **S
 
 [Task editor](art/planner-editor.png) · [Desktop timer](art/planner-hover.png) · [Optional reflection](art/planner-reflection.png) · [Planner guide](docs/USER_GUIDE.md#study-journal)
 
+Open **Settings** on the timer for Music (garden ambience), SFX, timer chime, movement, pet size, monitor, privacy and interactions. Tick **Developer mode** and choose **Done** to reveal Test mode.
+
 **Try it first** in **Test mode → Study planner demo**. The example schoolwork and ten-second laps run in memory. Exit to discard the practice journal.
 
 ## A year in pixels
@@ -56,7 +58,7 @@ These previews use fictional data. Explore it under **Test mode → Statistics d
 
 <p align="center"><img src="art/interactions.gif" width="540" alt="Hover countdown, a wave, electric sparks, petting, drag and release, and Dewbun’s greeting"></p>
 
-Click for a wave, double-click for a special greeting or stroke your companion’s head. Right-click for **Pause**, **Resume** and other quick controls. Only the visible sprite responds. You can still click through the speech bubble. Choose **Pet → Study** for a quieter lap or **Pet → Ghost** to click through everything. [Try the interaction demo](docs/USER_GUIDE.md#say-hello).
+Click for a wave, double-click for a special greeting or stroke your companion’s head. Right-click for **Pause**, **Resume** and other quick controls. Only the visible sprite responds. You can still click through the speech bubble. Choose **Settings → Interactions → Study** for a quieter lap or **Settings → Interactions → Ghost** to click through everything. [Try the interaction demo](docs/USER_GUIDE.md#say-hello).
 
 ## A study session in motion
 

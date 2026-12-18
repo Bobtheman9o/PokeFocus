@@ -710,16 +710,18 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
           </div>
         </>
       )}
-      <div className="jFooter">
-        <label>
-          <input
-            type="checkbox"
-            checked={p.privateTitles}
-            onChange={(e) => edit({ op: 'privacy', hide: e.target.checked })}
-          />{' '}
-          Hide task names in the desktop bubble
-        </label>
-      </div>
+      {demo && (
+        <div className="jFooter">
+          <label>
+            <input
+              type="checkbox"
+              checked={p.privateTitles}
+              onChange={(e) => edit({ op: 'privacy', hide: e.target.checked })}
+            />{' '}
+            Hide task names in the desktop bubble
+          </label>
+        </div>
+      )}
       {feedback && (
         <div className="jToast" role="status">
           {feedback}

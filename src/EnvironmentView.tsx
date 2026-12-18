@@ -1,3 +1,4 @@
+import { panelHidden } from './visible'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Garden } from './Garden'
 import { initial, type Snapshot } from './session'
@@ -63,6 +64,8 @@ function Level({ name, value, change }: { name: string; value: number; change: (
     <label className="level">
       {name}
       <input
+        style={{ '--percent': (draft ?? value) + '%' } as React.CSSProperties}
+        aria-label={name}
         type="range"
         min="0"
         max="100"
@@ -167,7 +170,7 @@ function Conditions({ settings, cycle }: { settings: Settings; cycle?: number })
     tick(Date.now())
     const id = setInterval(
       () => {
-        if (!document.hidden) tick(Date.now())
+        if (!panelHidden()) tick(Date.now())
       },
       cycle === undefined ? 10000 : 500,
     )
@@ -249,7 +252,7 @@ export function EnvironmentView({ data, settings: s, demo, change, cycle, setCyc
         {saved || <Conditions settings={s} cycle={cycle} />}
       </div>
       <div className="group envTabs">
-        {['Scene', 'Décor', 'Sound'].map((t) => (
+        {(demo ? ['Scene', 'Décor', 'Sound'] : ['Scene', 'Décor']).map((t) => (
           <button key={t} aria-pressed={t === tab} onClick={() => open(t)}>
             {t}
           </button>
@@ -321,29 +324,40 @@ export function EnvironmentView({ data, settings: s, demo, change, cycle, setCyc
           demo={demo}
         />
       ) : (
-        <div className="envOptions">
-          <div className="group switches">
-            <Toggle name="Audio" on={s.audio} toggle={() => update({ audio: !s.audio })} />
-            <Toggle
-              name="Play minimised"
-              on={s.background}
-              toggle={() => update({ background: !s.background })}
-            />
-          </div>
-          <Choice
-            name="Soundscape"
-            values={soundscapes}
-            value={s.sound}
-            change={(sound) => update({ sound })}
-          />
-          <Level name="Ambience" value={s.ambience} change={(ambience) => update({ ambience })} />
-          <Level name="Interface" value={s.effects} change={(effects) => update({ effects })} />
-          <Level name="Timer" value={s.alerts} change={(alerts) => update({ alerts })} />
-          <button className="listen" disabled={!s.audio || !s.alerts} onClick={playChime}>
-            Preview timer chime
-          </button>
-        </div>
+        <SoundOptions settings={s} update={update} />
       )}
     </section>
+  )
+}
+export function SoundOptions({
+  settings: s,
+  update,
+}: {
+  settings: Settings
+  update: (patch: Partial<Settings>) => void
+}) {
+  return (
+    <div className="envOptions">
+      <div className="group switches">
+        <Toggle name="Audio" on={s.audio} toggle={() => update({ audio: !s.audio })} />
+        <Toggle
+          name="Play minimised"
+          on={s.background}
+          toggle={() => update({ background: !s.background })}
+        />
+      </div>
+      <Choice
+        name="Soundscape"
+        values={soundscapes}
+        value={s.sound}
+        change={(sound) => update({ sound })}
+      />
+      <Level name="Music" value={s.ambience} change={(ambience) => update({ ambience })} />
+      <Level name="SFX" value={s.effects} change={(effects) => update({ effects })} />
+      <Level name="Timer chime" value={s.alerts} change={(alerts) => update({ alerts })} />
+      <button className="listen" disabled={!s.audio || !s.alerts} onClick={playChime}>
+        Preview timer chime
+      </button>
+    </div>
   )
 }

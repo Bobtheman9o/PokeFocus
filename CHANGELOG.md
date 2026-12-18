@@ -4,6 +4,11 @@
 
 Each milestone tag identifies a working code checkpoint. Versions of the local save format are listed separately. Dates follow the original Git commits.
 
+## Settings · 18 December 2026
+
+- Moved sound, movement, size, display and title privacy into [Settings](docs/USER_GUIDE.md#settings). Music uses the existing garden ambience. SFX adjusts taps independently of the completion chime.
+- Added a saved Developer mode checkbox. Test mode stays hidden by default. Existing v7 profiles keep their saved audio levels.
+
 ## 5B · Study statistics · 18 December 2026
 
 `milestone-5b` · SQLite v7

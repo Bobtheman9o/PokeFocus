@@ -3,6 +3,12 @@ import type { Command, Snapshot } from '../src/session'
 import type { StatRequest, Report } from '../src/statistics'
 import type { Target, EventKind, Quick, Signal } from '../src/touch'
 
+if (!location.hash)
+  ipcRenderer.on('panel-minimized', (_, hidden: boolean) => {
+    document.documentElement?.toggleAttribute('data-minimized', hidden)
+    document.dispatchEvent(new Event('panelvisibility'))
+  })
+
 const bridge = {
   statistics(command: StatRequest): Promise<Report | string> {
     if (location.hash) return Promise.resolve('Unavailable')

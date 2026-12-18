@@ -18,7 +18,7 @@ import './routines.css'
 import './garden.css'
 import { Pokedex, CollectionDemo, DiscoveryView } from './Pokedex'
 import './collection.css'
-import { EnvironmentView } from './EnvironmentView'
+import { EnvironmentView, SoundOptions } from './EnvironmentView'
 import { defaults, decorations, type Settings } from './environment'
 import { useGardenAudio } from './sound'
 import './environment.css'
@@ -131,10 +131,12 @@ function Panel() {
   const [viewer, show] = useState(false)
   const [gardenOpen, visit] = useState(false)
   const [dex, browse] = useState(false)
+  const [preferences, configure] = useState(false)
   const [touch, setTouch] = useState(false)
   useEffect(
     () =>
       window.companion.visit(() => {
+        configure(false)
         visit(true)
         browse(false)
         setCustom(false)
@@ -144,6 +146,14 @@ function Panel() {
     [],
   )
   const [custom, setCustom] = useState(false)
+  useEffect(() => {
+    if (!preferences || touch || custom) return
+    const back = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') configure(false)
+    }
+    window.addEventListener('keydown', back)
+    return () => window.removeEventListener('keydown', back)
+  }, [preferences, touch, custom])
   const [demo, setDemo] = useState<Settings | null>(null)
   const [cycle, setCycle] = useState<number>()
   const settings = demo ?? data?.settings ?? defaults
@@ -188,22 +198,83 @@ function Panel() {
       : paused && (!s.routine || time.elapsed > 0)
         ? 'Resume'
         : 'Start'
+  const displayControls = (
+    <>
+      {' '}
+      <div className="row">
+        <label htmlFor="style">
+          <Icon name="play" />
+          Movement
+        </label>
+        <select
+          id="style"
+          disabled={locked || paused}
+          value={s.style}
+          onChange={(e) => send({ type: 'style', value: e.target.value as Style })}
+        >
+          {styles.map((v) => (
+            <option key={v}>{v}</option>
+          ))}
+        </select>
+      </div>
+      <div className="row">
+        <label>
+          <Icon name="size" />
+          Pet size
+        </label>
+        <div className="group">
+          {[1, 2, 3, 4].map((n) => (
+            <button key={n} aria-pressed={s.size === n} onClick={() => send({ type: 'size', value: n })}>
+              {n}×
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="row">
+        <label htmlFor="monitor">
+          <Icon name="monitor" />
+          Monitor
+        </label>
+        <select
+          id="monitor"
+          value={s.monitor}
+          onChange={(e) => send({ type: 'monitor', value: +e.target.value })}
+        >
+          {monitors.map((m) => (
+            <option value={m.id} key={m.id}>
+              {m.name}
+            </option>
+          ))}
+        </select>
+      </div>
+    </>
+  )
+  const update = (patch: Partial<Settings>) =>
+    send({ type: 'environment', value: { ...data.settings, ...patch } })
   const mode = (value: number) => send({ type: 'mode', value })
   return (
     <main className={data.journal ? 'bookOpen' : ''}>
       <header>
         <Ball />
         <h1>PokéFocus</h1>
-        {!data.journal && !data.lab && !data.recovery && !data.collection.discovery && (
-          <button
-            className="petButton"
-            title="Interaction settings"
-            aria-label="Interaction settings"
-            onClick={() => setTouch(!touch)}
-          >
-            {touch ? 'Back' : data.settings.touch.mode === 'Ghost' ? 'Ghost' : 'Pet'}
-          </button>
-        )}
+        {!data.journal &&
+          !data.lab &&
+          !data.recovery &&
+          !data.collection.discovery &&
+          !demo &&
+          !custom &&
+          !draft &&
+          !viewer &&
+          !data.collection.practice &&
+          !touch && (
+            <button
+              className="petButton"
+              title={test ? 'Interaction settings' : preferences ? 'Close settings' : 'Settings'}
+              onClick={() => (test ? setTouch(true) : configure(!preferences))}
+            >
+              {test ? 'Pet' : preferences ? 'Done' : 'Settings'}
+            </button>
+          )}
         <button title="Minimize" aria-label="Minimize" onClick={() => send({ type: 'minimize' })}>
           <Icon name="min" />
         </button>
@@ -244,6 +315,52 @@ function Panel() {
             setCycle(undefined)
           }}
         />
+      ) : preferences && !test ? (
+        <section className="preferences environment">
+          <div className="prefHeading">
+            <strong>Settings</strong>
+            <label className="prefDev" title="Show the Test mode button on the timer">
+              <input
+                id="developerMode"
+                type="checkbox"
+                checked={settings.developer}
+                onChange={(e) => update({ developer: e.target.checked })}
+              />{' '}
+              Developer mode
+            </label>
+          </div>
+          <div className="prefGroup">
+            <h2>Sound</h2>
+            <SoundOptions settings={settings} update={update} />
+            <small>Music controls the garden soundscape.</small>
+          </div>
+          <div className="prefGroup">
+            <h2>Desktop companion</h2>
+            {displayControls}
+            <div className="group prefLinks">
+              <button onClick={() => setTouch(true)}>Interactions ›</button>
+              <button onClick={() => setCustom(true)}>Garden ›</button>
+            </div>
+            <label>
+              <input
+                type="checkbox"
+                checked={settings.reduced}
+                onChange={() => update({ reduced: !settings.reduced })}
+              />{' '}
+              Reduce motion
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={data.planner?.privateTitles ?? false}
+                onChange={(e) =>
+                  send({ type: 'plan', demo: false, edit: { op: 'privacy', hide: e.target.checked } })
+                }
+              />{' '}
+              Hide task names in the desktop bubble
+            </label>
+          </div>
+        </section>
       ) : data.collection.practice ? (
         <CollectionDemo data={data} running={running} remaining={remaining} />
       ) : draft ? (
@@ -252,7 +369,7 @@ function Panel() {
         <Viewer data={data} close={() => show(false)} />
       ) : (
         <>
-          <section>
+          <section className={!test && !inGarden && !dex ? 'focusHome' : ''}>
             {!test && (
               <div className="group modeTabs">
                 <button
@@ -513,56 +630,7 @@ function Panel() {
                     <Duration value={s.minutes} disabled={running || paused} />
                   </div>
                 )}
-                <div className="row">
-                  <label htmlFor="style">
-                    <Icon name="play" />
-                    Movement
-                  </label>
-                  <select
-                    id="style"
-                    disabled={locked || paused}
-                    value={s.style}
-                    onChange={(e) => send({ type: 'style', value: e.target.value as Style })}
-                  >
-                    {styles.map((v) => (
-                      <option key={v}>{v}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="row">
-                  <label>
-                    <Icon name="size" />
-                    Pet size
-                  </label>
-                  <div className="group">
-                    {[1, 2, 3, 4].map((n) => (
-                      <button
-                        key={n}
-                        aria-pressed={s.size === n}
-                        onClick={() => send({ type: 'size', value: n })}
-                      >
-                        {n}×
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="row">
-                  <label htmlFor="monitor">
-                    <Icon name="monitor" />
-                    Monitor
-                  </label>
-                  <select
-                    id="monitor"
-                    value={s.monitor}
-                    onChange={(e) => send({ type: 'monitor', value: +e.target.value })}
-                  >
-                    {monitors.map((m) => (
-                      <option value={m.id} key={m.id}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                {test && displayControls}
               </>
             )}
           </section>
@@ -578,19 +646,21 @@ function Panel() {
                 <i />
                 Desktop pet
               </button>
-              <button
-                className="labToggle"
-                disabled={locked}
-                title={locked ? 'End the session to switch modes' : ''}
-                onClick={() => mode(test ? 0 : 10)}
-              >
-                <Icon name={test ? 'clock' : 'test'} />
-                {test
-                  ? data.library.tab === 'routines'
-                    ? 'Back to routines'
-                    : 'Normal timer'
-                  : 'Test mode'}
-              </button>
+              {(test || settings.developer) && (
+                <button
+                  className="labToggle"
+                  disabled={locked}
+                  title={locked ? 'End the session to switch modes' : ''}
+                  onClick={() => mode(test ? 0 : 10)}
+                >
+                  <Icon name={test ? 'clock' : 'test'} />
+                  {test
+                    ? data.library.tab === 'routines'
+                      ? 'Back to routines'
+                      : 'Normal timer'
+                    : 'Test mode'}
+                </button>
+              )}
             </footer>
           )}
         </>

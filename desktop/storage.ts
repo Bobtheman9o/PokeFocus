@@ -226,6 +226,7 @@ export class Saves {
     const prefs = JSON.parse(String(row.settings))
     // Pre-4D profiles have no interaction preferences.
     if (prefs && !Object.hasOwn(prefs, 'touch')) prefs.touch = { ...defaults.touch }
+    if (prefs && !Object.hasOwn(prefs, 'developer')) prefs.developer = false
     if (!validSettings(prefs, minutes)) throw Error('Invalid environment preferences')
     return prefs
   }

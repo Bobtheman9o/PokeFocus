@@ -240,3 +240,33 @@ test('solid decoration pixels stay clear of all five sizes, eight couriers, meal
     assert.equal(overlap.length, 0, d.id + ' at ' + JSON.stringify(overlap.slice(0, 5)))
   }
 })
+test('older sound levels survive adding the developer switch and preferences persist after reopening', () => {
+  const dir = folder()
+  new Saves(dir, 1).close()
+  const db = new DatabaseSync(join(dir, 'study.sqlite'))
+  const old: Partial<Settings> = { ...defaults, ambience: 64, effects: 11, alerts: 38 }
+  delete old.developer
+  db.prepare('INSERT OR REPLACE INTO environment VALUES(1,?)').run(JSON.stringify(old))
+  db.close()
+  const saves = new Saves(dir, 1)
+  assert.deepEqual(saves.settings(0), { ...old, developer: false })
+  const next = { ...saves.settings(0), developer: true }
+  assert(saves.saveSettings(next))
+  assert(!saves.saveSettings({ ...next, developer: 1 } as unknown as Settings))
+  saves.close()
+  const reopened = new Saves(dir, 1)
+  assert.deepEqual(reopened.settings(0), next)
+  reopened.close()
+})
+
+test('Music uses garden ambience and SFX controls taps independently', () => {
+  const e = environment(summer, 0)
+  const settings = { ...summer, audio: true, ambience: 71, effects: 0 }
+  const music = soundLevels(settings, e, false)
+  assert.equal(music.master, 0.71)
+  assert.equal(music.sfx, 0)
+  const taps = soundLevels({ ...settings, ambience: 0, effects: 32 }, e, false)
+  assert.equal(taps.master, 0)
+  assert.equal(taps.sfx, 0.32)
+  assert.equal(soundLevels({ ...settings, audio: false, effects: 100 }, e, false).sfx, 0)
+})

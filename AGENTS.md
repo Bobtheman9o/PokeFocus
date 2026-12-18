@@ -14,6 +14,8 @@ The owner is a beginner. Implement and test changes directly. Explain launch ste
 
 ## Local workflow
 
+- To open demos, tick Settings → Developer mode and choose Done. The saved switch defaults off for existing profiles. Keep Music bound to ambience, SFX to interface effects and Timer chime to alerts. Use disposable profiles for desktop checks.
+
 - The local tag `milestone-1` points to the original working prototype at `9542c8e`. Inspect with `git show milestone-1:src/route.ts`. Preserve the owner's current work when comparing versions.
 - The tag `milestone-1.5` points to `c155aa2` and includes the final side-view running artwork and the milestone 2 brief.
 - The tag `milestone-2` at `8a26bef` includes the working routine engine and the garden brief. Keep a verified pre-upgrade SQLite backup for a rollback. Use a copy in a separate folder if testing an older build.
