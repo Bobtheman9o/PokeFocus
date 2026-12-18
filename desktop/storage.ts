@@ -230,7 +230,7 @@ export class Saves {
         )
         db.prepare('UPDATE outfit SET data=?').run(
           JSON.stringify({
-            avatar: 'Maple',
+            avatar: 'Classic Red',
             border: 'Royal',
             background: 'Moonrise',
             pin: 'Sunburst',
@@ -263,7 +263,7 @@ export class Saves {
       })
       if (metrics.friends >= 3) {
         this.staged.equipped = 'squirtle'
-        this.staged.favourite = 'dewbun'
+        this.staged.favourite = 'pikachu'
       }
     })
   }

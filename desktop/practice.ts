@@ -1,4 +1,5 @@
 import {
+  starterChoices,
   bonds,
   species,
   friend,
@@ -21,7 +22,9 @@ export function preview(book: Collection, c: PracticeAction | BookAction, now: n
     if (value === undefined || !Number.isInteger(value)) return book
     if (c.action === 'egg' && rarities[value]) {
       const rarity = rarities[value]
-      const matches = species.filter((d) => d.rarity === rarity)
+      const matches = species.filter((d) =>
+        rarity === 'Common' ? starterChoices.includes(d.id) : d.rarity === rarity,
+      )
       const result = matches.find((d) => d.id === book.equipped) ?? matches[0]
       return {
         ...book,

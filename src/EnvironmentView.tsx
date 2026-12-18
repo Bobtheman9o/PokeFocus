@@ -209,7 +209,7 @@ export function EnvironmentView({ data, settings: s, demo, change, cycle, setCyc
   useEffect(
     () =>
       window.companion.photoResult((file) =>
-        note(file ? 'Saved in .local/photos/' + file : 'Could not save this photo'),
+        note(file ? 'Saved in .local/seven/photos/' + file : 'Could not save this photo'),
       ),
     [],
   )
@@ -232,7 +232,7 @@ export function EnvironmentView({ data, settings: s, demo, change, cycle, setCyc
         <button onClick={close}>‹ Back</button>
         <strong>{demo ? 'Environment demo' : 'Garden settings'}</strong>
         {demo ? (
-          <button onClick={photo} title="Save the garden as a PNG in .local/photos">
+          <button onClick={photo} title="Save the garden as a PNG in .local/seven/photos">
             Photo
           </button>
         ) : (

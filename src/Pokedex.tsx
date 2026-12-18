@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   bonds,
-  firstEgg,
+  eggChoices,
   type Collection,
   friend,
   incubation,
@@ -50,30 +50,27 @@ function MiniEgg({ kind, pct = 0, reduced = false }: { kind: Rarity; pct?: numbe
 }
 
 function eggLabel(egg: Egg) {
-  return egg.species === firstEgg ? 'Common egg' : companion(egg.species).name + ' egg'
+  return companion(egg.species).name + ' egg'
 }
 
 export function EggPicker({ book, disabled }: { book: Collection; disabled: boolean }) {
   const [id, choose] = useState('')
-  const available = companions.filter((d) => d.unlock === 'egg' && !friend(book, d.id))
+  const available = eggChoices(book)
   if (!available.length) return null
   const choice = available.find((d) => d.id === id)
   const rarity = choice?.rarity
   return (
     <div className="incubator eggPicker">
-      {rarity && rarity !== 'Starter' ? <MiniEgg kind={rarity} /> : <MiniEgg kind="Common" />}
+      <MiniEgg kind={rarity ?? 'Common'} />
       <select value={id} onChange={(e) => choose(e.target.value)} aria-label="Choose your next egg">
         <option value="" disabled>
-          Choose your next egg
+          {book.friends.length === 1 ? `First egg · ${incubation.Common} min` : 'Choose your next egg'}
         </option>
-        {available.map(
-          (d) =>
-            d.rarity !== 'Starter' && (
-              <option key={d.id} value={d.id}>
-                {d.name} · {duration(incubation[d.rarity])}
-              </option>
-            ),
-        )}
+        {available.map((d) => (
+          <option key={d.id} value={d.id}>
+            {d.name} · {duration(incubation[d.rarity])}
+          </option>
+        ))}
       </select>
       <button
         className="equip"
@@ -165,7 +162,7 @@ function backdrop(ctx: CanvasRenderingContext2D, wide: boolean, s: Settings) {
   atmosphere(ctx, e, p, Date.now(), wide)
   return p
 }
-function Field({ id, locked = false, settings }: { id: string; locked?: boolean; settings: Settings }) {
+function Field({ id, rarity, settings }: { id: string; rarity?: string; settings: Settings }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const g = ref.current!.getContext('2d')!
@@ -177,9 +174,9 @@ function Field({ id, locked = false, settings }: { id: string; locked?: boolean;
   return (
     <div className="field">
       <canvas ref={ref} width={198} height={76} aria-hidden />
-      <Portrait id={id} locked={locked} animate={!settings.reduced} />
+      <Portrait id={id} animate={!settings.reduced} />
       <div>№ {number(id)}</div>
-      <div>{locked ? 'Unknown' : companion(id).rarity}</div>
+      <div>{rarity ?? companion(id).rarity}</div>
     </div>
   )
 }
@@ -282,21 +279,25 @@ function EggDetails({ id, data, now }: { id: string; data: Snapshot; now: number
   const d = companion(id)
   const current = egg?.species === id
   if (d.rarity === 'Starter') return null
-  const target = incubation[d.rarity]
+  const choice = eggChoices(data.collection).find((x) => x.id === id)
+  const rarity = choice?.rarity ?? d.rarity
+  const target = incubation[rarity]
   return (
     <div className="unknown">
-      <MiniEgg kind={d.rarity} pct={current ? percent(egg) : 0} reduced={data.settings.reduced} />
-      <b>{id === firstEgg ? 'Who’s inside?' : d.name}</b>
+      <MiniEgg kind={rarity} pct={current ? percent(egg) : 0} reduced={data.settings.reduced} />
+      <b>{d.name}</b>
       <p>
         {current
           ? percent(egg) === 100
             ? 'Your egg is ready! Open Garden to hatch it.'
             : duration(egg.target - egg.minutes) + ' of study left. Hatch your egg in Garden.'
-          : d.rarity + ' egg · ' + duration(target) + ' of study'}
+          : rarity + ' egg · ' + duration(target) + ' of study'}
       </p>
       {!current &&
         (egg ? (
           <small>Hatch your {eggLabel(egg)} first.</small>
+        ) : !choice ? (
+          <small>Hatch a starter first.</small>
         ) : data.active ? (
           <small>Choose your egg after your session.</small>
         ) : (
@@ -331,16 +332,16 @@ export function Pokedex({ data, now }: { data: Snapshot; now: number }) {
           return (
             <button
               key={d.id}
-              title={f?.nickname || (!f && d.id === firstEgg ? 'Unknown' : d.name)}
+              title={f?.nickname || d.name}
               aria-pressed={d.id === id}
               onClick={() => select(d.id)}
               className={f ? 'owned' : book.egg?.species === d.id ? 'warming' : 'locked'}
               aria-label={
-                (f?.nickname || (d.id === firstEgg && !f ? 'Unknown' : d.name)) +
+                (f?.nickname || d.name) +
                 (f ? '' : book.egg?.species === d.id ? ', incubating' : ', unhatched')
               }
             >
-              <Portrait id={d.id} locked={!f && (id !== d.id || id === firstEgg)} />
+              <Portrait id={d.id} locked={!f && id !== d.id} />
               {f?.favourite && (
                 <span className="marker" aria-label="Favourite">
                   ♥
@@ -351,12 +352,12 @@ export function Pokedex({ data, now }: { data: Snapshot; now: number }) {
                   <MiniEgg kind={book.egg.rarity} />
                 </span>
               )}
-              <b>{f?.nickname || (!f && d.id === firstEgg ? '???' : d.name)}</b>
+              <b>{f?.nickname || d.name}</b>
             </button>
           )
         })}
       </div>
-      <Field settings={data.settings} id={id} locked={!found && id === firstEgg} />
+      <Field settings={data.settings} id={id} rarity={eggChoices(book).find((d) => d.id === id)?.rarity} />
       {found ? (
         <Profile key={id} id={id} data={data} now={now} />
       ) : (

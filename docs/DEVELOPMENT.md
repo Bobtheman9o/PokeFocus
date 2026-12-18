@@ -68,9 +68,13 @@ The interaction smoke injects sample positions into its own process. For a real 
 
 ### Preview art
 
+Run `npm run smoke -- --starter` for a short desktop pass through the starter picker, a 30-minute incubation and the compact Pokédex layout. It stops before the timed laps. The full `npm run smoke` includes this check.
+
+Use `npm run trainer-sheet -- --gif` to rebuild the [trainer gallery](../art/trainers/README.md) from production poses. Review standing, idle and celebration frames at native scale and enlarged. The normal launcher uses `.local/seven/` for this milestone. Keep the earlier profile separate.
+
 Run `npm run progression-smoke -- --gif` for the fictional trainer screenshots and numbered level-up frames under `.local/`. Inspect the frames, PNG export and compact layouts before publishing. Exercise [the progression tests](../tests/progression.test.ts) on disposable databases. Preserve a v7 migration backup separately when upgrading a profile.
 
-Use `npm run anatomy` for the [character review gallery](../art/review/README.md). Add `-- --gif` with FFmpeg on PATH to render both speeds. For a quick local check, `npm run anatomy -- --quick 0 1 2 3 4 5 6 7` writes travel and pose sheets under `.local/`. Supply only the roster indices you want. Keep the 5B originals and `art/review/baseline.png` fixed. The inspector and comparison sheets use the same atlas.
+Use `npm run anatomy` for the [character review gallery](../art/review/README.md). Add `-- --gif` with FFmpeg on PATH to render both speeds. For a quick local check, `npm run anatomy -- --quick 0 1 2 3 4 5 6` writes travel and pose sheets under `.local/`. Supply only the roster indices you want. Keep the seven original species blocks in `art/review/baseline.png` fixed. The inspector and comparison sheets use the same atlas.
 
 Check the poses at 1× through 4× on cream and navy. Follow the planted foot across each stride, check the change of support at each corner and compare the handle to both paws. In [Inspect](USER_GUIDE.md#inspect-an-animation-without-recording-your-desktop), check the hit mask and edge contacts independently. Record feedback by companion, animation and frame.
 

@@ -1,3 +1,4 @@
+import { species } from './collection'
 import { monday, weekday } from './planner'
 
 export const balance = {
@@ -27,7 +28,7 @@ export const backgrounds = ['Orchard', 'Harbour', 'Moonrise', 'Amber hills', 'Sa
 export const borders = ['Oak', 'Jade', 'Royal', 'Honeycomb', 'Aurora']
 export const effects = ['None', 'Fireflies', 'Petals']
 export const pins = ['None', 'Sunburst', 'North star', 'Leaf pin']
-export const avatars = ['Fern', 'Skye', 'Maple', 'Marina', 'Briar', 'Nova']
+export const avatars = ['Classic Red', 'Valor', 'Mystic', 'Instinct']
 export const weeklyGifts = [
   'Moonrise',
   'Royal',
@@ -166,7 +167,7 @@ series(
   6,
   'friends',
   'Collect # companions.',
-  [2, 3, 5, 8],
+  [2, 3, 5, species.length],
   ['First hatch', 'Cosy trio', 'Full house', 'Every friend'],
 )
 series(6, 7, 'bond', 'Reach friendship level #.', [3, 5], ['Kindred spirits', 'Best friends'])
@@ -175,7 +176,7 @@ series(
   7,
   'closest',
   'Reach maximum friendship with # companions.',
-  [2, 3, 8],
+  [2, 3, species.length],
   ['Two of a kind', 'Close circle', 'Family portrait'],
 )
 series(
@@ -208,7 +209,7 @@ series(
   5,
   'partners',
   'Study with # different companions.',
-  [2, 4, 8],
+  [2, 4, species.length],
   ['New horizons', 'Adventurers', 'Wandering stars'],
 )
 series(
@@ -238,7 +239,7 @@ export type Outfit = {
 }
 export type Profile = { name: string; notify: boolean; widget: boolean }
 export const defaultLook: Outfit = {
-  avatar: 'Fern',
+  avatar: avatars[0],
   background: 'Orchard',
   border: 'Oak',
   effect: 'None',

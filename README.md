@@ -23,17 +23,21 @@
 
 ![Rain at sunset, fireflies and a lantern at night, and blossoms in a spring shower](art/environment.gif)
 
-**Milestone 5C · Private Windows prototype.** Start a timer and watch your companion leave Snorlax’s garden. As you work, it travels around the edge of your screen. Minimise the panel and hover over your friend to check the time.
+**Milestone 5C.5 · Private Windows prototype.** Start a timer and watch your companion leave Snorlax’s garden. As you work, it travels around the edge of your screen. Minimise the panel and hover over your friend to check the time.
 
 ## Your Trainer Card
 
 ![A fictional Trainer Card and the level-up celebration](art/trainer-level.gif)
 
-Every productive minute earns **1 XP**, even if you stop a session early. Pick a portrait, frame your favourite scenery and pin three of the **64 badges** to your card. Export a PNG with your name and study figures hidden. XP stays with you when you take time away.
+![Four trainers in their idle poses](art/trainers/idle.gif)
+
+[View the trainer gallery](art/trainers/README.md) · [See the exported card](art/trainers/card-red.png)
+
+Every productive minute earns **1 XP**, even if you stop a session early. Choose Classic Red, Valor, Mystic or Instinct, frame your favourite scenery and pin three of the **64 badges** to your card. Export a PNG with your name and study figures hidden. XP stays with you when you take time away.
 
 Three daily quests and three weekly challenges offer XP, extra berries and new styles. A rest day protects your streak. [Meet your trainer](docs/USER_GUIDE.md#trainer-card) · [See the level curve](docs/PROGRESSION.md) · [Explore the trophy cabinet](art/trainer-trophies.png)
 
-| Daily and weekly goals | Portraits and scenery |
+| Daily and weekly goals | Trainers and scenery |
 | --- | --- |
 | ![Quest board](art/trainer-quests.png) | ![Customising a card](art/trainer-style.png) |
 
@@ -68,7 +72,7 @@ These previews use fictional data. Explore it under **Test mode → Statistics d
 
 ## Say hello on your desktop
 
-<p align="center"><img src="art/interactions.gif" width="540" alt="Hover countdown, a wave, electric sparks, petting, drag and release, and Dewbun’s greeting"></p>
+<p align="center"><img src="art/interactions.gif" width="540" alt="Hover countdown, a wave, electric sparks, petting, drag and release, and Squirtle’s greeting"></p>
 
 Click for a wave, double-click for a special greeting or stroke your companion’s head. Right-click for **Pause**, **Resume** and other quick controls. Only the visible sprite responds. You can still click through the speech bubble. Choose **Settings → Interactions → Study** for a quieter lap or **Settings → Interactions → Ghost** to click through everything. [Try the interaction demo](docs/USER_GUIDE.md#say-hello).
 
@@ -88,13 +92,13 @@ Only completed timers and routines earn a regular harvest. Breaks are excluded. 
 
 ## Meet the companions
 
-Watch Dewbun bound across the ceiling, Squirtle crawl upside down and Popplio glide on bubbles. [Compare all eight companions](art/review/comparison.png) · [Watch at full speed](art/review/full.gif) · [Watch at half speed](art/review/half.gif)
+Watch Squirtle crawl upside down and Popplio glide on bubbles. [Compare all seven companions](art/review/comparison.png) · [Watch at full speed](art/review/full.gif) · [Watch at half speed](art/review/half.gif)
 
 Open **Test mode → Animation viewer → Inspect** to compare the original and revised poses one frame at a time. The [review gallery](art/review/README.md) includes runs, wall climbs, reactions and basket grips.
 
-![Pikachu, Dewbun, Squirtle, Charmander, Bulbasaur, Snivy, Popplio and Mew running, celebrating and carrying baskets](art/companions.gif)
+![Pikachu, Squirtle, Charmander, Bulbasaur, Snivy, Popplio and Mew running, celebrating and carrying baskets](art/companions.gif)
 
-Start with **Pikachu**. After 30 productive minutes in completed sessions, hatch **Dewbun** in the Garden. Then choose one egg at a time for Squirtle, Charmander, Bulbasaur, Snivy, Popplio or Mew. Eggs take between one and twelve hours after Dewbun.
+Start with **Pikachu**. In the [Garden](art/choose-egg.png), choose **Squirtle**, **Charmander** or **Bulbasaur**. Your first egg needs 30 productive minutes in completed sessions. The other two take an hour each. Snivy, Popplio and Mew take 3, 6 and 12 hours.
 
 The **Pokédex** keeps nicknames, favourites and friendship progress. The companion you start a session with earns the credit for finishing it. Five friendship levels unlock cosmetic badges. [See the incubation times and friendship levels](docs/USER_GUIDE.md#meet-your-first-new-companion).
 
@@ -102,7 +106,7 @@ The **Pokédex** keeps nicknames, favourites and friendship progress. The compan
 
 | Bring home the harvest | Welcome a new friend |
 | :---: | :---: |
-| <img src="art/garden-preview.gif" width="297" alt="Basket pickup, garden delivery and Snorlax eating berries"> | <img src="art/hatching.gif" width="330" alt="A spotted egg cracks open and Dewbun appears"> |
+| <img src="art/garden-preview.gif" width="297" alt="Basket pickup, garden delivery and Snorlax eating berries"> | <img src="art/hatching.gif" width="330" alt="A spotted egg cracks open and Squirtle appears"> |
 | Feed Snorlax one berry or up to five at once. Growth is permanent across five sizes. | Hatch a ready egg when you choose. Give the new companion a nickname or equip it for your next lap. |
 
 **Garden → Customise** follows the local clock through sunrise, daytime, golden hour, sunset and night. Four seasons and seven offline weather patterns change the sky, foliage, ground and light. Choose your own combination, reduce motion or turn on the optional synthesised soundscapes. Audio starts off.
@@ -133,9 +137,9 @@ npm run build
 
 ## Saves and backups
 
-Progress lives in `.local/data/study.sqlite` on this computer. Git excludes the entire `.local/` folder, including backups, photos and test profiles. **Pushing the repository does not back up your study progress.**
+This review build starts a fresh profile. The earlier development profile remains in its original folder. Progress lives in `.local/seven/data/study.sqlite` on this computer. Git excludes the entire `.local/` folder, including backups, photos and test profiles. **Pushing the repository does not back up your study progress.**
 
-PokéFocus keeps three rolling verified saves and separate pre-upgrade copies under `.local/data/backups/`. For a recovery, close the app first and preserve the original folder. [Follow the backup and restore guide](docs/USER_GUIDE.md#find-your-saves-or-restore-a-backup).
+PokéFocus keeps three rolling verified saves and separate pre-upgrade copies under `.local/seven/data/backups/`. For a recovery, close the app first and preserve the original folder. [Follow the backup and restore guide](docs/USER_GUIDE.md#find-your-saves-or-restore-a-backup).
 
 ## Development
 
@@ -159,6 +163,7 @@ After the Windows setup, use `npm start` to rebuild and launch. Close an idle in
 | `npm run anatomy` | Render the character review sheets. Add `-- --gif` for full and half speed loops. |
 | `npm run sheet` | Regenerate the Pikachu pose sheet and app icon. |
 | `npm run garden-sheet` · `npm run collection-sheet` | Render garden and hatching review sheets. |
+| `npm run trainer-sheet -- --gif` | Draw the trainers, individual frame sheets and both animation loops with FFmpeg. |
 | `npm run roster-sheet` · `npm run environment-sheet` | Render the companion and seasonal review sheets. |
 
 The last four sheet commands accept `-- --gif` with FFmpeg on PATH. [Development and testing](docs/DEVELOPMENT.md) explains the disposable profiles, extra checks and Git workflow.
@@ -176,7 +181,7 @@ The last four sheet commands accept `-- --gif` with FFmpeg on PATH. [Development
 
 ## Roadmap and known limits
 
-- **5C** adds permanent levels, daily and weekly objectives, trophies, decorative unlocks and a printable Trainer Card. **5B.5** added eight movement styles, revised grips and an [animation inspector](docs/USER_GUIDE.md#inspect-an-animation-without-recording-your-desktop).
+- **5C.5** brings seven Pokémon, three starter eggs to choose from and four animated trainers. **5C** adds permanent levels, daily and weekly objectives, trophies, decorative unlocks and a printable Trainer Card. **5B.5** added species-specific movement, revised grips and an [animation inspector](docs/USER_GUIDE.md#inspect-an-animation-without-recording-your-desktop).
 - **Implemented through 5B** — offline statistics, history, daily and weekly goals, illustrated reports, study journal, linked sessions, desktop laps, interactive companions, custom routines, recovery, garden rewards, companion collection, weather, decorations and optional sound.
 - **Quick controls** show the next phase. Skipping remains deferred until the reward engine can exclude skipped work.
 - **Historical coverage** — detailed time begins with recorded study intervals. Goal history and dated growth milestones start with the statistics update.

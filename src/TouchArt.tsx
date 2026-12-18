@@ -29,7 +29,6 @@ const colors: Record<Icon, string[]> = {
 }
 const flares: Record<string, Icon[]> = {
   pikachu: ['bolt', 'star'],
-  dewbun: ['leaf'],
   squirtle: ['drop'],
   charmander: ['flame'],
   bulbasaur: ['flower', 'leaf'],

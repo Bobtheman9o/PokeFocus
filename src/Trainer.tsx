@@ -17,12 +17,24 @@ import {
   type Outfit,
   type DemoAction,
 } from './progression'
-import { avatar, drawCard, emblem } from './trainerArt'
-import { paint } from './companions'
+import { avatar } from './trainers'
+import { drawCard, emblem } from './trainerArt'
+import { paint, companion } from './companions'
 import { formatDay, monday, shift } from './planner'
 import type { Snapshot } from './session'
 import { whileVisible } from './visible'
 import './trainer.css'
+
+function useStillPose(preference: boolean) {
+  const [media] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)'))
+  const [still, setStill] = useState(media.matches)
+  useEffect(() => {
+    const refresh = () => setStill(media.matches)
+    media.addEventListener('change', refresh)
+    return () => media.removeEventListener('change', refresh)
+  }, [media])
+  return preference || still
+}
 
 function stamp(demo: boolean, edit: TrainerCommand['edit']) {
   window.companion.send({ type: 'trainer', demo, edit })
@@ -39,14 +51,14 @@ function Icon({
   icon?: number
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
-  const n = face === undefined ? 20 : 32
+  const n = face === undefined ? 20 : 96
   useEffect(() => {
     const c = ref.current!.getContext('2d')!
     c.clearRect(0, 0, n, n)
     if (face !== undefined) avatar(c, face)
     else emblem(c, b?.symbol ?? icon, b?.tier ?? 2, locked, b ? badges.indexOf(b) : 0)
   }, [face, icon, locked, b, n])
-  return <canvas aria-hidden ref={ref} width={n} height={n} className="trIcon" />
+  return <canvas aria-hidden ref={ref} width={n} height={face === undefined ? n : 128} className="trIcon" />
 }
 function Bar({ value }: { value: number }) {
   return (
@@ -242,6 +254,7 @@ function Style({ t, demo }: Props) {
             onClick={() => update({ avatar: a })}
           >
             <Icon face={i} />
+            <span>{a}</span>
           </button>
         ))}
       </div>
@@ -249,7 +262,7 @@ function Style({ t, demo }: Props) {
         [
           ['background', 'Scenery', backgrounds],
           ['border', 'Frame', borders],
-          ['pin', 'Lapel pin', pins],
+          ['pin', 'Card pin', pins],
           ['effect', 'Garden', effects],
         ] as const
       ).map(([field, label, choices]) => (
@@ -285,7 +298,13 @@ function Style({ t, demo }: Props) {
     </div>
   )
 }
-function Card({ t, demo, style, show }: { style: boolean; show: (tab: Page) => void } & Props) {
+function Card({
+  t,
+  demo,
+  style,
+  show,
+  reduced,
+}: { reduced: boolean; style: boolean; show: (tab: Page) => void } & Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [hide, privateView] = useState(false),
     [result, report] = useState('')
@@ -293,17 +312,30 @@ function Card({ t, demo, style, show }: { style: boolean; show: (tab: Page) => v
   useEffect(() => {
     let ok = true
     const render = () => {
-      if (ok && canvas.current) drawCard(canvas.current.getContext('2d')!, t, hide)
+      if (ok && canvas.current)
+        drawCard(
+          canvas.current.getContext('2d')!,
+          t,
+          hide,
+          reduced ? 0 : Math.floor(performance.now() / 100) * 100,
+        )
     }
-    render()
+    const stop = whileVisible(() => {
+      render()
+      return reduced ? undefined : 100
+    })
     void document.fonts.load('36px "Jersey 10"').then(render)
     return () => {
       ok = false
+      stop()
     }
-  }, [t, hide])
+  }, [t, hide, reduced])
   async function save() {
     await document.fonts.ready
-    const c = canvas.current?.getContext('2d')
+    const output = document.createElement('canvas')
+    output.width = 960
+    output.height = 600
+    const c = output.getContext('2d')
     if (!c) return
     drawCard(c, t, hide)
     report(await window.companion.exportCard(c.getImageData(0, 0, 960, 600).data))
@@ -346,6 +378,7 @@ function Card({ t, demo, style, show }: { style: boolean; show: (tab: Page) => v
             </div>
           </div>
           <Bar value={meter(t.xp).fraction} />
+          <p>Favourite · {companion(t.favourite).name}</p>
           <p>Every productive minute earns 1 XP. Short sessions add up, even when you stop early.</p>
           <button onClick={() => show('Quests')}>
             Quests · {t.quests.filter((q) => q.complete).length} / 6
@@ -392,6 +425,7 @@ function Lab({ t }: { t: TrainerState }) {
   )
 }
 export function Trainer({ data }: { data: Snapshot }) {
+  const still = useStillPose(data.settings.reduced)
   const [tab, show] = useState<Page>('Trainer Card')
   const root = useRef<HTMLDivElement>(null)
   const demo = !!data.session.mode,
@@ -428,7 +462,7 @@ export function Trainer({ data }: { data: Snapshot }) {
           <Tasks t={t} demo={demo} weekly />
         </div>
       ) : (
-        <Card style={tab === 'Style'} show={show} t={t} demo={demo} />
+        <Card reduced={still} style={tab === 'Style'} show={show} t={t} demo={demo} />
       )}
     </div>
   )
@@ -438,7 +472,8 @@ export function Reward({ data }: { data: Snapshot }) {
     n = t.notice!,
     level = rank(n.xp),
     up = level > rank(n.before)
-  const reduced = data.settings.reduced,
+  const reduced = useStillPose(data.settings.reduced),
+    actor = useRef<HTMLCanvasElement>(null),
     ref = useRef<HTMLCanvasElement>(null)
   const demo = !!data.session.mode
   const dismiss = () => stamp(demo, { op: 'seen', id: n.id })
@@ -453,10 +488,15 @@ export function Reward({ data }: { data: Snapshot }) {
       }
       if (up && ref.current)
         paint(ref.current.getContext('2d')!, t.equipped, 'Celebrating', reduced ? 320 : elapsed)
+      if (up && actor.current) {
+        const c = actor.current.getContext('2d')!
+        c.clearRect(0, 0, 96, 128)
+        avatar(c, avatars.indexOf(t.look.avatar), reduced ? 0 : elapsed, !reduced && elapsed < 4000)
+      }
       elapsed += 80
       return expanded && reduced ? undefined : 80
     })
-  }, [expanded, n.id, up, reduced, t.equipped])
+  }, [expanded, n.id, up, reduced, t.equipped, t.look.avatar])
   return (
     <aside
       className={
@@ -465,6 +505,7 @@ export function Reward({ data }: { data: Snapshot }) {
       role="status"
     >
       <div className="trBurst">
+        {up && <canvas width={96} height={128} ref={actor} />}
         {up && <canvas width={48} height={48} ref={ref} />}
         <Icon b={badge} />
         {[0, 1, 2, 3, 4, 5].map((i) => (

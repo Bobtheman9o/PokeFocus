@@ -4,11 +4,17 @@
 
 Each milestone tag identifies a working code checkpoint. Versions of the local save format are listed separately. Dates follow the original Git commits.
 
+## 5C.5 · Trainers and starter eggs · In review
+
+- Choose a first egg from Squirtle, Charmander and Bulbasaur. Complete the [seven-species collection](art/companions.png) and earn the final collection, study partner and friendship badges.
+- Choose one of [four full-body trainers](art/trainers/README.md). Each has idle and celebration frames. The redesigned card pairs your trainer with the equipped Pokémon and exports at 960 × 600.
+- Start a separate development profile under `.local/seven/`. Older saves stay in place.
+
 ## 5C · Trainer progression · 18 December 2026
 
 SQLite v8 · verified pre-upgrade backup
 
-- Introduced the [Trainer Card](docs/USER_GUIDE.md#trainer-card), six portraits, decorative frames, scenery, pins, garden effects and a privacy option for PNG export.
+- Introduced the [Trainer Card](docs/USER_GUIDE.md#trainer-card), trainer portraits, decorative frames, scenery, pins, garden effects and a privacy option for PNG export.
 - Added 100 permanent levels, 64 badges across nine categories, three daily quests, one daily replacement and three Monday-based weekly challenges.
 - Recognised existing study intervals and historical achievements. Kept historical harvests, eggs and friendship intact. Statistics now separate bonus berries and regular harvests.
 - Added a skippable reward summary, an optional journal widget and the isolated Progression demo.
@@ -17,7 +23,7 @@ SQLite v8 · verified pre-upgrade backup
 
 `milestone-5b.5` · owner approved the artwork · SQLite v7 unchanged
 
-- Redrew paws, claws, flippers, feet and grips for all eight companions. Pikachu keeps its side-on run. Dewbun bounds, Squirtle and Charmander crawl, Bulbasaur and Snivy use vines, Popplio glides and Mew floats.
+- Redrew paws, claws, flippers, feet and grips for all seven companions. Pikachu keeps its side-on run. Squirtle and Charmander crawl, Bulbasaur and Snivy use vines, Popplio glides and Mew floats.
 - Refined waves, petting, drag release, pickup and carrying. Kept the timer and lap geometry intact. The Windows input shape follows the body and leaves vines, bubbles and sparkles click-through.
 - Added [Inspect](docs/USER_GUIDE.md#inspect-an-animation-without-recording-your-desktop) to the Test mode viewer. Preserved the original frames from `d838082` in the [review gallery](art/review/README.md) alongside matching comparisons and two playback speeds.
 - Added checks for clipping, variation, contact, basket alignment, clickable pixels and route timing.
@@ -65,22 +71,22 @@ SQLite v8 · verified pre-upgrade backup
 
 `milestone-4c` · `3dadbd8` · SQLite v5
 
-- Added local-time lighting, four seasons, seven offline weather patterns and environmental reactions across the eight companions.
+- Added local-time lighting, four seasons, seven offline weather patterns and environmental reactions across the seven companions.
 - Added nine permanent study-time decorations, optional synthesised audio, reduced motion and a temporary Environment demo with clean PNG export.
 - Stored preferences separately. Verified earlier productive study counts toward decorations without reissuing rewards. [Compare the seasonal palettes](art/environment-review.png).
 
-## 4B · Eight companions · 17 December 2026
+## 4B · Expanded collection · 17 December 2026
 
 `milestone-4b` · `f4dd1b5` · SQLite v4
 
-- Added Squirtle, Charmander, Bulbasaur, Snivy, Popplio and Mew, with egg choices after Dewbun.
-- Added practice delivery choices and redrew Pikachu’s and Dewbun’s basket grips. [Watch the roster](art/companions.gif).
+- Added Squirtle, Charmander, Bulbasaur, Snivy, Popplio and Mew, with further egg choices.
+- Added practice delivery choices and redrew Pikachu’s basket grip. [Watch the roster](art/companions.gif).
 
 ## 4A · First hatch · 17 December 2026
 
 `milestone-4a` · `0ba91e9` · SQLite v4
 
-- Added the Pokédex, Dewbun, one incubating egg, a saved hatch reveal, nicknames, favourites and friendship badges.
+- Added the Pokédex, one incubating egg, a saved hatch reveal, nicknames, favourites and friendship badges.
 - Preserved the companion assigned to each active run. Added isolated collection practice.
 
 ## 3 · Snorlax’s garden · 16 December 2026

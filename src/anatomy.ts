@@ -118,20 +118,6 @@ const pads = {
     '..344443',
     '...3333',
   ],
-  bunny: [
-    '..33333',
-    '.3444443',
-    '34555544',
-    '35544444',
-    '34444443',
-    '.344443',
-    '.344443',
-    '34455443',
-    '34566554',
-    '35555554',
-    '34434443',
-    '.332333',
-  ],
   turtle: [
     '...33333',
     '..3445544',
@@ -180,7 +166,7 @@ export function grip(
   const rows = pads[kind]
   const end = root + dx,
     bottom = 46 - up - (tuck ? 3 : 0)
-  const top = 35 + bob - (kind === 'bunny' ? 0 : 1)
+  const top = 34 + bob
   const colors =
     kind === 'pika' ? (near ? electric : [0, 1, 5, 4, 3, 2, 7]) : near ? undefined : [0, 1, 2, 2, 3, 4, 5]
   for (let j = top; j <= bottom; j++) {

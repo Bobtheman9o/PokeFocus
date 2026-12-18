@@ -115,8 +115,8 @@ export async function preview(
   }
   await away()
   await frame(22)
-  await mark('Meet Dewbun')
-  dispatch({ type: 'lab', value: { ...lab, id: 'dewbun' } })
+  await mark('Meet Squirtle')
+  dispatch({ type: 'lab', value: { ...lab, id: 'squirtle' } })
   await frame(7)
   await near()
   await frame(2)

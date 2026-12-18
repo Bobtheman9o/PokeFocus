@@ -9,7 +9,7 @@ PokéFocus runs locally on Windows. The Electron main process owns the session a
 ```text
 Start PokeFocus.cmd
   └─ desktop/start.ts → desktop/main.ts
-       ├─ Study → Saves → .local/data/study.sqlite
+       ├─ Study → Saves → .local/seven/data/study.sqlite
        ├─ panel   ← snapshots / commands → React controls and garden
        ├─ overlay ← snapshots             → transparent companion canvas
        └─ Contact → shaped input window and transient quick menu
@@ -33,7 +33,7 @@ The overlay covers the display’s usable `workArea`, including its origin. It i
 2. [Contact](../desktop/contact.ts) validates the frame description, rebuilds the same sprite in main and clips a small, non-focusable window using [Electron setShape](https://www.electronjs.org/docs/latest/api/browser-window#winsetshaperects-windows-linux-experimental). [Silhouette conversion](../src/touch.ts) intersects contributing physical rows and rounds opaque runs inward in display-independent units. Windows can enforce a minimum window size. The native region keeps even the unused parts of that window click-through. Never pass an empty shape, which would restore a rectangle.
 3. Keep the visual window permanently mouse-transparent, including effects and speech. Refresh input as frames move. A short lease, display changes, hide, invalid bounds, missing frames, renderer failure and Ghost all release the region. Unsupported platforms fall back to click-through. The input window observes its own Windows mouse activation message because Windows can consume the first press on a non-activating window.
 4. [Gestures](../src/gestures.ts) separates single and double presses, counts rapid taps, requires reversals in screen and sprite coordinates for petting and uses a six-unit drag threshold. Capture cancellation returns to the moving target. Corner and finish clips have priority. Only the intentionally opened [quick menu](../src/TouchPanel.tsx) takes focus. Blur, Escape and action selection close it. Main checks the session and phase again and dispatches existing commands. There is no skip command.
-5. Full, Study and Ghost preferences share the validated v5 environment settings object. Old v5 records receive defaults when read. Test preferences and the eight-companion lab stay in memory. All displays use the existing session projection. The lab can freeze the drawn position independently.
+5. Full, Study and Ghost preferences share the validated v5 environment settings object. Old v5 records receive defaults when read. Test preferences and the seven-companion lab stay in memory. All displays use the existing session projection. The lab can freeze the drawn position independently.
 
 ## One clock and one run plan
 
@@ -47,7 +47,7 @@ The clock uses system timestamps. Manual clock changes and sleep/wake behaviour 
 
 ## Storage and migrations
 
-The launch profile lives under `.local/`. The save database is `.local/data/study.sqlite`. Each migration appends to the schema array and updates SQLite’s `user_version`. Before upgrading an existing database, the app uses `VACUUM INTO` and checks the copy with `PRAGMA quick_check`. Migration backups are separate from the three newest regular copies.
+The launch profile lives under `.local/seven/`. The save database is `.local/seven/data/study.sqlite`. Each migration appends to the schema array and updates SQLite’s `user_version`. Before upgrading an existing database, the app uses `VACUUM INTO` and checks the copy with `PRAGMA quick_check`. Migration backups are separate from the three newest regular copies.
 
 | Added in | Tables | Contract |
 | --- | --- | --- |
@@ -86,7 +86,13 @@ The Study planner demo creates its own SQLite database in memory and closes it o
 - Feeding checks both the revision and the permitted amount inside a transaction. Available berries plus lifetime eaten equals the total granted. The five growth sizes follow lifetime eaten.
 - [Collection storage](../desktop/collection.ts) records the new friend and hatch result together before the reveal. An unseen discovery survives closing the app. Acknowledging a delivery or discovery does not issue it again.
 
+### Starter choices
+
+[Collection rules](../src/collection.ts) feed both the picker and the [SQLite transaction](../desktop/collection.ts). A new profile owns only Pikachu and starts with an empty nest. The first selection offers three 30-minute Common eggs. Subsequent choices exclude owned species and use their normal times. The hatch transaction checks species, rarity and duration again. Trophy thresholds and card totals use registry length.
+
 ## Trainer progression
+
+[Trainer poses](../src/trainers.ts) rasterise 96 × 128 contours with whole-pixel offsets. The panel plays individual idle and celebration beats only while visible. Reduced motion fixes the pose. A separate export canvas renders a deterministic standing frame, including the equipped partner and the three showcase slots.
 
 [The main-process ledger](../desktop/progression.ts) settles in the same transaction as the action that produced the effort, task, hatch or feeding change. The panel receives only committed state. The desktop overlay gets no trainer profile. The [balance module](../src/progression.ts) holds thresholds, objective rules, permanent badge identifiers and cosmetic choices.
 
@@ -111,7 +117,7 @@ Only answered notes can be revised through the statistics write path. The [demo]
 ## Rendering and sound
 
 - [Companions](../src/companions.ts) maps species to movement styles, frame timing, poses, carry art and badges. [Clips](../src/clips.ts), [pixel primitives](../src/pixels.ts) and [shared drawing](../src/drawing.ts) keep frames crisp. Cache keys include pose exposure, direction and accents.
-- [Anatomy](../src/anatomy.ts) places shaded pixel rows and derives planted and lifting positions from stride frames. [Wall poses](../src/wallArt.ts) handle support and turns for Pikachu, Dewbun, Squirtle and Charmander. [Species-specific limbs](../src/friendLimbs.ts) include flippers and vine grips. [Basket grips](../src/grips.ts) follow the handle bends on the existing 64 × 48 delivery stage. The release after a drag tucks the feet within the existing 440 ms return.
+- [Anatomy](../src/anatomy.ts) places shaded pixel rows and derives planted and lifting positions from stride frames. [Wall poses](../src/wallArt.ts) handle support and turns for Pikachu, Squirtle and Charmander. [Species-specific limbs](../src/friendLimbs.ts) include flippers and vine grips. [Basket grips](../src/grips.ts) follow the handle bends on the existing 64 × 48 delivery stage. The release after a drag tucks the feet within the existing 440 ms return.
 - The sprite cache holds up to 256 rendered frames. Frames without effects use their own alpha for input. A weak map associates layered frames with a body mask that excludes decorative pixels. Both the desktop renderer and native contact window use `hitSprite` for the same pose, direction, time and accent. This keeps vines, bubbles and stars click-through.
 - [GardenFrame](../src/gardenFrame.ts) caches the meadow terrain, material palettes and lighting for the timer and expanded clearing. [Environment](../src/environment.ts) resolves local time, season and weather. Offline forecasts use repeatable two-hour blocks and 16-minute transitions.
 - [Atmosphere](../src/atmosphere.ts) and [decorations](../src/decorations.ts) draw behind the nest and [foreground](../src/clearing.ts). Delivery, feeding, growth and hatching take priority. [Visibility handling](../src/visible.ts) cancels hidden drawing and redraws from current time on restore.
@@ -121,6 +127,6 @@ Only answered notes can be revised through the statistics write path. The [demo]
 
 [Inspect](../src/Inspector.tsx) shares [frame selection](../src/inspection.ts) with the [gallery renderer](../tools/anatomy.ts). Both use the production registry and a fixed [5B atlas](../art/review/baseline.png) for comparison. The panel loads the atlas on demand. A second clip follows the fraction of the primary cycle, independent of the study clock.
 
-The [animation viewer](../src/Viewer.tsx) has a private playhead. Practice inventory and [collection changes](../desktop/practice.ts) stay in memory. The [Environment demo](../src/EnvironmentView.tsx) uses temporary settings, stage and companion choices. The main process accepts a fixed 198 × 180 RGBA bitmap only in Test mode and writes its own PNG filename under `.local/photos/`.
+The [animation viewer](../src/Viewer.tsx) has a private playhead. Practice inventory and [collection changes](../desktop/practice.ts) stay in memory. The [Environment demo](../src/EnvironmentView.tsx) uses temporary settings, stage and companion choices. The main process accepts a fixed 198 × 180 RGBA bitmap only in Test mode and writes its own PNG filename under `.local/seven/photos/`.
 
 The automated suites use temporary databases. The interactive test entries start separate Electron profiles. See [the test matrix](DEVELOPMENT.md#testing) before changing any of these boundaries.

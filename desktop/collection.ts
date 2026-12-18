@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite'
 import {
-  firstEgg,
+  eggChoices,
   incubation,
   nickname,
   species,
@@ -32,16 +32,9 @@ export const collectionSchema = `
  );`
 
 export function startCollection(db: DatabaseSync) {
-  const hatchling = species.find((d) => d.id === firstEgg && d.unlock === 'egg')
-  if (!hatchling || hatchling.rarity === 'Starter') throw Error('Missing first egg')
   db.prepare('INSERT INTO friends(id,obtained) VALUES (?,?)').run(starterId, Date.now())
   db.prepare('INSERT INTO equipment VALUES(1,?)').run(starterId)
   db.prepare("INSERT INTO run_partners SELECT id,? FROM runs WHERE status='active'").run(starterId)
-  db.prepare('INSERT INTO eggs(rarity,target,species) VALUES(?,?,?)').run(
-    hatchling.rarity,
-    incubation[hatchling.rarity],
-    hatchling.id,
-  )
 }
 export function loadCollection(db: DatabaseSync): Collection {
   const friends = db
@@ -101,8 +94,8 @@ export function studyTogether(db: DatabaseSync, run: string, minutes: number) {
 
 export function changeBook(db: DatabaseSync, c: BookAction, now: number) {
   if (c.type === 'incubate') {
-    const choice = species.find((d) => d.id === c.id && d.unlock === 'egg')
-    if (!choice || choice.rarity === 'Starter') return
+    const choice = eggChoices(loadCollection(db)).find((d) => d.id === c.id)
+    if (!choice) return
     // The target comes from the registry. A stale selection must never
     // replace a warming egg or repeat a completed discovery.
     db.prepare(
@@ -115,7 +108,12 @@ export function changeBook(db: DatabaseSync, c: BookAction, now: number) {
   if (c.type === 'hatch') {
     if (!Number.isSafeInteger(c.egg)) return
     const egg = db.prepare('SELECT * FROM eggs WHERE id=? AND result IS NULL AND minutes=target').get(c.egg)
-    if (!egg || !species.some((d) => d.id === egg.species && d.unlock === 'egg' && d.rarity === egg.rarity))
+    if (
+      !egg ||
+      !eggChoices(loadCollection(db)).some(
+        (d) => d.id === egg.species && d.rarity === egg.rarity && incubation[d.rarity] === egg.target,
+      )
+    )
       return
     db.prepare('INSERT INTO friends(id,obtained) VALUES(?,?)').run(egg.species, now)
     db.prepare('UPDATE eggs SET result=species,hatched=? WHERE id=?').run(now, c.egg)

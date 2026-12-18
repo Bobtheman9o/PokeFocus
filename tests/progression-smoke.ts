@@ -1,5 +1,6 @@
+import { avatars } from '../src/progression'
 import { app, BrowserWindow, dialog, nativeImage } from 'electron'
-import { launch, snapshot } from '../desktop/main'
+import { dispatch, launch, snapshot } from '../desktop/main'
 import { setTimeout as wait } from 'node:timers/promises'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -35,6 +36,16 @@ async function run() {
   await photo('timer')
   await click('Trainer')
   await photo('new')
+  const original = snapshot().settings
+  dispatch({ type: 'environment', value: { ...original, reduced: true } })
+  await wait(300)
+  assert(snapshot().settings.reduced)
+  const sample = () => js("document.querySelector('.trCard').toDataURL()")
+  const still = await sample()
+  await wait(2100)
+  assert(still === (await sample()), 'Reduced motion should freeze the trainer and companion')
+  dispatch({ type: 'environment', value: original })
+  await wait(300)
   await click('Style')
   await click('Journal quest summary', 'label')
   assert(!snapshot().trainer!.profile.widget)
@@ -54,7 +65,7 @@ async function run() {
   await click('Progression demo')
   await photo('card')
   await click('Hide name and study stats', 'label')
-  const filePath = join(folder, 'export.png')
+  let filePath = join(folder, 'export.png')
   dialog.showSaveDialog = async () => ({ canceled: false, filePath })
   await click('Export PNG', 'button', 600)
   assert.deepEqual(nativeImage.createFromPath(filePath).getSize(), { width: 960, height: 600 })
@@ -75,7 +86,19 @@ async function run() {
   await click('Long term')
   await click('Style')
   await photo('style')
-  await click('Nova')
+  for (const [i, name] of avatars.entries()) {
+    await click(name)
+    assert.equal(snapshot().trainer!.look.avatar, name)
+    const scene = i % 2 ? 'Orchard' : 'Moonrise'
+    await js(
+      `(()=>{const s=document.querySelector('.trStyle select');s.value='${scene}';s.dispatchEvent(new Event('change',{bubbles:true}))})()`,
+    )
+    await wait(240)
+    assert.equal(snapshot().trainer!.look.background, scene)
+    filePath = join(local, 'export-' + i + '.png')
+    await click('Export PNG', 'button', 510)
+    assert.deepEqual(nativeImage.createFromPath(filePath).getSize(), { width: 960, height: 600 })
+  }
   await photo('avatar')
   await click('Trainer Card')
   async function frames(prefix: string) {

@@ -4,7 +4,9 @@ PokéFocus is a cozy Windows 11 study companion. The reward for concentrating is
 
 ## Two connected places
 
-The chosen companion leaves the sleeping Snorlax in the meadow, completes one desktop lap for each phase and brings home berries after the last lap. Saved routines, interrupted-session recovery, the garden, permanent growth and an eight-entry Pokédex are available now. Users can also invite their companion onto the desktop without a timer.
+The [Trainer Card](art/trainers/README.md) pairs your full-body trainer and equipped Pokémon in a scene you can keep. A glance, a wave or a ball toss brings the trainer to life. Reduced motion keeps the card still.
+
+The chosen companion leaves the sleeping Snorlax in the meadow, completes one desktop lap for each phase and brings home berries after the last lap. Saved routines, interrupted-session recovery, the garden, permanent growth and a seven-entry Pokédex are available now. Users can also invite their companion onto the desktop without a timer.
 
 **The desktop** gives the user a quiet sense of time. A small animated companion traces the inside of one display’s usable perimeter. It starts at the lower left, runs right, jumps to the wall, climbs, swings across the top, descends the left wall, lands and celebrates. Its route represents elapsed time. The pace varies naturally with short rests, blinks and curious looks. Different companions can have their own ways of travelling. Hovering over the pet shows the time without taking typing focus. The visible sprite responds to clicks, petting and dragging. The speech bubble and empty space stay click-through. Ghost restores click-through everywhere. The user controls size, screen, visibility and interaction.
 
@@ -12,9 +14,9 @@ The chosen companion leaves the sleeping Snorlax in the meadow, completes one de
 
 ## A first discovery
 
-A Common egg waits beside the meadow path. Thirty productive minutes make it ready to hatch. The owner chooses when to meet Dewbun, a round blue woodland hare with leaf ears, a small flower and a white tail. The [hatching sequence](art/hatching.gif) celebrates a discovery already saved locally. Friendship belongs to the companion that accompanied each completed study session. Badges commemorate time together. A change of companion never takes away friendship.
+With Pikachu by your side, choose Squirtle, Charmander or Bulbasaur to hatch after 30 productive minutes. The [hatching sequence](art/hatching.gif) celebrates a discovery already saved locally. Friendship belongs to the companion that accompanied each completed study session. Badges commemorate time together. A change of companion never takes away friendship.
 
-The Pokédex shows only real entries. After Dewbun, choose the next egg for Squirtle, Charmander, Bulbasaur, Snivy, Popplio or Mew. Their [pixel animations](art/companions.gif) adapt the six supplied character references. Each has its own details, from Charmander’s flickering flame to Popplio’s flippers. Pikachu now steps behind the berry basket with both paws tucked around its handle.
+The Pokédex contains the seven Pokémon from the supplied artwork. After the first hatch, choose from the two remaining starters, Snivy, Popplio and Mew. Their [pixel animations](art/companions.gif) adapt the six supplied character references. Each has its own details, from Charmander’s flickering flame to Popplio’s flippers. Pikachu now steps behind the berry basket with both paws tucked around its handle.
 
 ## The study journal
 

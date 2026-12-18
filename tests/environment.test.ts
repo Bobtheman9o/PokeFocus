@@ -199,7 +199,7 @@ test('follow garden chooses sound by weather and night, with silent defaults and
   assert.equal(gardenGesture(e, 3800, true)?.sleep, true)
   assert.equal(gardenGesture({ ...e, life: false }, 3800, true), undefined)
 })
-test('solid decoration pixels stay clear of all five sizes, eight couriers, meals, the basket and egg', () => {
+test('solid decoration pixels stay clear of all five sizes, seven couriers, meals, the basket and egg', () => {
   const pixels = frame(198, 180)
   const e = environment({ ...summer, time: 'Night' }, 0)
   for (let t = 0; t < 5000; t += 120) {

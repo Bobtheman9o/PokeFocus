@@ -8,7 +8,7 @@ import { meadow } from '../src/meadow'
 import { clearing } from '../src/clearing'
 import { initial } from '../src/session'
 import { scene } from '../src/rewards'
-import { rarities, stages, firstEgg } from '../src/collection'
+import { rarities, stages } from '../src/collection'
 import { actions } from '../src/clips'
 
 mkdirSync('.local', { recursive: true })
@@ -16,12 +16,12 @@ const { g, image } = frame(600, 474)
 g.fillStyle = '#ffefc9'
 g.fillRect(0, 0, 600, 474)
 for (const [i, p] of actions.entries())
-  hero(g, 11 + (i % 12) * 48, Math.floor(i / 12) * 50, p, 228, false, firstEgg)
+  hero(g, 11 + (i % 12) * 48, Math.floor(i / 12) * 50, p, 228, false, 'squirtle')
 for (let i = 0; i < 8; i++) {
   const tile = frame(64, 48)
   tile.g.fillStyle = '#b9e2c6'
   tile.g.fillRect(0, 0, 64, 48)
-  pickupFrame(tile.g, [10, 515, 1030, 1430, 1880, 2220, 2450, 2770][i], 5, 0, firstEgg)
+  pickupFrame(tile.g, [10, 515, 1030, 1430, 1880, 2220, 2450, 2770][i], 5, 0, 'squirtle')
   PNG.bitblt(tile.image, image, 0, 0, 64, 48, 13 + i * 72, 102)
 }
 for (const [i, rarity] of rarities.entries()) {
@@ -33,7 +33,7 @@ function timed(t: number) {
   const tile = frame(198, 180)
   PNG.bitblt(backdrop.image, tile.image, 0, 0, 198, 180, 0, 0)
 
-  hatch(tile.g, 'Common', firstEgg, t)
+  hatch(tile.g, 'Common', 'squirtle', t)
   return tile.image
 }
 for (const [i, t] of [0, 1470, 2940, 3460].entries()) {
@@ -45,7 +45,7 @@ meadow(large.g, true)
 clearing(
   large.g,
   initial(1),
-  { ...scene(), partner: firstEgg, pantry: { ...scene().pantry, eaten: 360 } },
+  { ...scene(), partner: 'squirtle', pantry: { ...scene().pantry, eaten: 360 } },
   4200,
   true,
 )
@@ -61,7 +61,7 @@ for (let i = 0; i < 6; i++)
     ['Walking', 'Running', 'Climbing', 'Hanging', 'Washing', 'Celebrating'][i] as (typeof actions)[number],
     350,
     false,
-    firstEgg,
+    'squirtle',
   )
 writeFileSync('art/collection-review.png', PNG.sync.write(scale(image, 2)))
 if (process.argv.includes('--gif')) {

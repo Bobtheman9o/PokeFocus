@@ -185,7 +185,7 @@ test('basket rim is stationary through approach, lifts as one and keeps both ben
     }
 })
 
-test('drag, release and inspection preserve the exact route clock for all eight partners', () => {
+test('drag, release and inspection preserve the exact route clock for all seven partners', () => {
   const m = { id: 1, name: 'Test', width: 1440, height: 860, dpi: 1 }
   const s = { ...initial(1), visible: true, minutes: 5, since: 0 }
   const g = new Gestures()

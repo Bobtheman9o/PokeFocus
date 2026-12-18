@@ -1,3 +1,4 @@
+import { species } from '../src/collection'
 import { test, type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
@@ -372,7 +373,7 @@ test('practice is deterministic, respects initial pet settings and cannot change
   assert.deepEqual(a, example('One year', base))
   assert(a.entries.some((e) => e.endDay !== e.date))
   assert(a.entries.some((e) => e.status === 'Interrupted'))
-  assert.equal(a.friends.length, 8)
+  assert.equal(a.friends.length, species.length)
   const weekly = calculate(a, query(base, { view: 'Weekly' }), base)
   assert(weekly.observations.length <= 3)
   send({ type: 'journal', demo: true, open: false, statistics: true })
