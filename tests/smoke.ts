@@ -85,7 +85,11 @@ async function smoke() {
     }
     assert.equal(overlay.isVisible(), !hidden)
     await wait(2290)
-    assert.equal(snapshot().garden.pantry.berries, 1)
+    const bonus = snapshot().trainer!.quests.reduce(
+      (n, q) => n + (q.complete ? (q.period === 'daily' ? 1 : 2) : 0),
+      0,
+    )
+    assert.equal(snapshot().garden.pantry.berries, 1 + bonus)
     assert.equal(overlay.isVisible(), !hidden)
     if (restart) {
       dispatch({ type: 'start' })
@@ -106,7 +110,7 @@ async function smoke() {
       await savePanel('hidden-delivery')
     }
     assert.equal(snapshot().garden.pantry.pending, 1)
-    assert.equal(snapshot().garden.pantry.berries, 1)
+    assert.equal(snapshot().garden.pantry.berries, 1 + bonus)
     console.log(hidden ? 'Hidden reward delivery passed' : 'Immediate restart passed')
     return
   }

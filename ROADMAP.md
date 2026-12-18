@@ -1,6 +1,6 @@
 # PokéFocus roadmap
 
-**Current playable milestone · 5B** — [Study statistics](art/stats-overview.png) with local save schema v7. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
+**Current playable milestone · 5C** — [Trainer progression](docs/PROGRESSION.md) with local save schema v8. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
 
 Checked items describe implemented work. Open items under previous milestones are follow-up checks or ideas. The planning and distribution sections are future work.
 
@@ -106,16 +106,23 @@ The checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. Keep a 
 - [x] Add weekly targets, protected rest days, streaks and a [weekly recap](art/stats-weekly.png) with local observations and export.
 - [x] Check the fictional demo, a 10,000-session SQLite benchmark, responsive layouts, keyboard use and export privacy.
 
-## 5B.5 · Character anatomy and animation — awaiting visual approval
+## 5B.5 · Character anatomy and animation — implemented
 
 - [x] Redraw all eight companions across desktop travel, interactions, garden idle poses and basket delivery. Keep the 48 × 48 stage, route clock and saves.
 - [x] Match the clickable area to the new silhouettes and leave decorative effects click-through.
 - [x] Add frame inspection in Test mode and preserve the [original and revised gallery](art/review/README.md).
-- [ ] Obtain the owner's visual approval before merging into `main` and tagging the verified milestone.
+- [x] Owner approved the [artwork review](https://github.com/Bobtheman9o/PokeFocus/pull/5). Tagged `milestone-5b.5` at `2ddbed0`.
 
-## Later study milestones · planned
+## 5C · Trainer progression — implemented
 
-- [ ] Decide the scope of 5C separately.
+- [x] Add a [Trainer Card](art/trainer-card.png) with six avatars, styles, three pinned trophies and private PNG export.
+- [x] Credit recorded productive time once, carry fractional minutes, and separate bonus berries from study harvests.
+- [x] Offer 100 levels, daily quests, weekly challenges, 64 permanent achievements, garden effects and optional notifications.
+- [x] Exercise progression in disposable profiles and an in-memory demo.
+
+## 6A · Design audit — planned
+
+- [ ] Review the complete experience before optimisation and packaging.
 
 ## 6 · Windows release — planned
 

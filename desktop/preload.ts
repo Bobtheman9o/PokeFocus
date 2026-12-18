@@ -10,6 +10,10 @@ if (!location.hash)
   })
 
 const bridge = {
+  exportCard(pixels: Uint8ClampedArray): Promise<string> {
+    if (location.hash) return Promise.resolve('Unavailable')
+    return ipcRenderer.invoke('card-export', pixels)
+  },
   statistics(command: StatRequest): Promise<Report | string> {
     if (location.hash) return Promise.resolve('Unavailable')
     return ipcRenderer.invoke('statistics', command)

@@ -4,6 +4,7 @@ import { clock } from './routines'
 import { busy } from './rewards'
 import { Glyph, Postcard } from './JournalArt'
 import { Statistics } from './StatPages'
+import { QuestSummary } from './Trainer'
 import {
   Sheet,
   GoalsForm,
@@ -414,6 +415,7 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
       )}
       {tab === 'Today' && (
         <>
+          {data.trainer?.profile.widget && <QuestSummary t={data.trainer} />}
           <div className="jBanner">
             <div className="jProgress">
               <div>

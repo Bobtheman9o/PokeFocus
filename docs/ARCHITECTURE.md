@@ -59,6 +59,7 @@ The launch profile lives under `.local/`. The save database is `.local/data/stud
 | v6 | `planner`, `subjects`, `tasks` | Local goals by weekday, daily pins, privacy, calendar horizon, ordered subjects and tasks with unique series dates |
 | v6 | `run_context`, `productive`, `reflections` | Frozen identifiers and labels, timestamped effort by attempt, optional answer per completed linked run |
 | v7 | `goal_history`, `run_clock`, `growth_dates` | Effective local schedules and weekly override, available run offsets and partial tracking flag, dates of new feeding thresholds |
+| v8 | Trainer, XP ledger, quest instances and receipts, trophy cabinet, style ownership and pending summaries | [Trainer progression](#trainer-progression) |
 
 A failed transaction rolls back. A damaged or newer database must be preserved. [Restore a verified copy](USER_GUIDE.md#find-your-saves-or-restore-a-backup) in a fresh folder when needed. A Git tag restores code only.
 
@@ -80,10 +81,20 @@ The Study planner demo creates its own SQLite database in memory and closes it o
 
 ### Reward invariants
 
-- Terminal outcomes are immutable. Only a new eligible completion inserts a harvest. [Rewards](../src/rewards.ts) sum Preparation, Focus and Review, add carried minutes and grant one berry per five minutes. Breaks and abandoned sessions earn nothing.
+- Terminal outcomes are immutable. Only a new eligible completion inserts a harvest. [Rewards](../src/rewards.ts) sum Preparation, Focus and Review, add carried minutes and grant one berry per five minutes. Breaks and abandoned sessions yield no ordinary harvest.
 - The same transaction updates the garden, assigned friend and incubating egg. Historical sessions never receive retroactive berries or friendship. Decoration thresholds use the sum of verified, fully completed productive phases in completed runs, including older history.
 - Feeding checks both the revision and the permitted amount inside a transaction. Available berries plus lifetime eaten equals the total granted. The five growth sizes follow lifetime eaten.
 - [Collection storage](../desktop/collection.ts) records the new friend and hatch result together before the reveal. An unseen discovery survives closing the app. Acknowledging a delivery or discovery does not issue it again.
+
+## Trainer progression
+
+[The main-process ledger](../desktop/progression.ts) settles in the same transaction as the action that produced the effort, task, hatch or feeding change. The panel receives only committed state. The desktop overlay gets no trainer profile. The [balance module](../src/progression.ts) holds thresholds, objective rules, permanent badge identifiers and cosmetic choices.
+
+- `xp_awards` keys time credits by cumulative whole minutes. It also stores uniquely keyed achievement and quest bonuses. The v8 migration records prior span lengths in `trainer_prior` so extending a restored interval counts only new time for quests.
+- `quest_definitions` and `challenges` store the chosen objectives by period, start date and slot. `replacements` limits swaps to one per day. `trainer_tasks`, `trainer_focus` and `completed_study` store qualifying completions. A late checkpoint processes earlier local dates crossed by the run before publishing the latest view.
+- `quest_completions` and `bonus_berries` share a unique key. Available plus eaten equals the sum of harvests and bonus credits. Only harvests animate basket deliveries. The statistics companion page shows both sources, while run history keeps the original per-session harvest.
+- `trophies`, `cosmetics`, `outfit` and `trainer` separate permanent unlocks from appearance and preferences. `trainer_notices` is a durable queue. Acknowledging a group removes only rows through its last ID. The demo uses a separate in-memory database.
+- [Trainer Card export](../src/trainerArt.ts) draws directly into a fixed canvas. The main process validates the sender, view and pixel length and owns the Save dialog.
 
 ## Statistics and history
 

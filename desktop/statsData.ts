@@ -126,6 +126,7 @@ export function readBook(db: DatabaseSync, now: number): Book {
     }),
     friends: friends.friends,
     equipped: friends.equipped,
+    bonus: Number(db.prepare('SELECT coalesce(sum(amount),0) n FROM bonus_berries').get()!.n),
     inventory: garden.berries,
     eaten: garden.eaten,
     hatches: rows('SELECT count(*) n FROM eggs WHERE result IS NOT NULL')[0].n,

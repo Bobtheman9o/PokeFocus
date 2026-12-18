@@ -32,6 +32,7 @@ study-export*
 session-export*
 PokeFocus-*.csv
 PokeFocus-Weekly-report-*.png
+PokeFocus-Trainer*.png
 
 # Machine credentials and environment files
 .env

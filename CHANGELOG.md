@@ -4,9 +4,18 @@
 
 Each milestone tag identifies a working code checkpoint. Versions of the local save format are listed separately. Dates follow the original Git commits.
 
+## 5C · Trainer progression · 18 December 2026
+
+SQLite v8 · verified pre-upgrade backup
+
+- Introduced the [Trainer Card](docs/USER_GUIDE.md#trainer-card), six portraits, decorative frames, scenery, pins, garden effects and a privacy option for PNG export.
+- Added 100 permanent levels, 64 badges across nine categories, three daily quests, one daily replacement and three Monday-based weekly challenges.
+- Recognised existing study intervals and historical achievements. Kept historical harvests, eggs and friendship intact. Statistics now separate bonus berries and regular harvests.
+- Added a skippable reward summary, an optional journal widget and the isolated Progression demo.
+
 ## 5B.5 · Character anatomy and animation · 18 December 2026
 
-Awaiting the owner's visual approval · SQLite v7 unchanged
+`milestone-5b.5` · owner approved the artwork · SQLite v7 unchanged
 
 - Redrew paws, claws, flippers, feet and grips for all eight companions. Pikachu keeps its side-on run. Dewbun bounds, Squirtle and Charmander crawl, Bulbasaur and Snivy use vines, Popplio glides and Mew floats.
 - Refined waves, petting, drag release, pickup and carrying. Kept the timer and lap geometry intact. The Windows input shape follows the body and leaves vines, bubbles and sparkles click-through.

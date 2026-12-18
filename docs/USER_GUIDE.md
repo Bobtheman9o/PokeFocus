@@ -40,6 +40,24 @@ Want company without a timer? Turn on **Desktop pet** while stopped. Your compan
 
 You can drag the panel by its title. On smaller screens, scroll inside the panel if needed. If you have one screen, the list will have one choice. Windows decides how much space to reserve for the taskbar. An auto-hidden taskbar can temporarily overlap the route when it opens.
 
+## Trainer Card
+
+Select **Trainer** on the timer. Choose **Style** to enter a name, pick one of six portraits and change your scenery, frame, lapel pin or garden effect. Press **Save** for the name. The other controls save automatically. Your favourite comes from Pokédex favourites, with study time breaking ties. If you have no favourites, the card uses your most studied friend.
+
+Open **Trophies** to browse the nine categories. **Almost there** shows up to three badges in progress. Filter by category or unlock state. Pin up to three unlocked badges to show on your card. Unpin one to make space. **Earlier study** means the app can verify the achievement but the original date is unknown.
+
+Choose **Export PNG** to save a 960 × 600 image. Tick **Hide name and study stats** first to replace your name with Trainer and hide study time, session count and streak. Check the preview before saving. Your level, XP, badges and companion species stay visible.
+
+### Daily quests and weekly challenges
+
+Open **Quests** to see [both lists](../art/trainer-quests.png). Pick **Replace** on one unfinished daily quest to use the day's free swap. You keep all previous rewards. Objectives refresh by local date and on Mondays. Rewards arrive automatically. **Skip** closes the animation and keeps everything you earned.
+
+Open the **Daily quests** summary in **Study → Today** for a quick check. To hide it or mute quest notifications, choose **Trainer → Style**. Rest days protect the streak. [See XP amounts and the level table](PROGRESSION.md).
+
+### Try progression without using your save
+
+Enable **Settings → Developer mode → Done**, then **Test mode → Progression demo**. Try **New**, **Long term** or **All badges**. Adjust the demo date, try a level-up, unlock a badge or complete quests. Use **Exit demo** to discard the example and **Normal timer** to leave Test mode. Any PNG you explicitly export stays in its chosen folder.
+
 ## Study journal
 
 Select **Study** beside Pokédex to open the resizable journal. Drag its edges to change the size. Scroll inside a page or a long form. **← Timer** restores the compact panel. A running timer continues while you look around.
@@ -160,7 +178,7 @@ The little portraits show the next handful. All seven colors share one count. Th
 
 Each five study minutes earns a berry. A completed three-minute timer leaves **3 / 5 min** in the garden. Complete another two minutes for the berry, even after restarting the app. A 17-minute timer gives three berries and saves two minutes.
 
-Routines pay once at the very end. Preparation, Focus and Review count, regardless of their names. Breaks, pauses and repeated attempts add no time to the reward. Finish the starter routine for five berries. Ending early or discarding earns nothing. You keep all previous progress. When upgrading from a version that predates berries, older completed sessions stay in your history. Only new sessions earn berries.
+Routine harvests pay once at the very end. Preparation, Focus and Review count, regardless of their names. Breaks, pauses and repeated attempts add no time to this harvest. Finish the starter routine for five berries. Ending early or discarding skips the regular harvest. You keep the XP for recorded effort, including time on earlier attempts. Quest bonuses go directly into the basket. Older completed sessions stay in your history.
 
 If you miss the arrival, look for the delivery message in the preview. The garden can replay a delivery without adding the berries again. Feeding is saved as soon as the bite begins. If your timer finishes mid-bite, the reward is saved right away and your companion waits for Snorlax to finish.
 

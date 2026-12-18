@@ -47,7 +47,7 @@ function persist(work: () => void) {
 function sync() {
   if (study.settle(Date.now()) && !study.journal) layoutPanel()
   const view = snapshot()
-  const { planner, ...desktop } = view
+  const { planner, trainer, ...desktop } = view
   if (desktop.context && planner?.privateTitles) desktop.context = { ...desktop.context, title: '' }
   const state = view.session
   for (const window of [panel, overlay]) {
@@ -201,6 +201,15 @@ function setup(root: string, cursor?: () => Electron.Point) {
     return
   }
   const autosave = setInterval(() => {
+    if (!study.session.mode && (study.session.since === null || !study.snapshot([]).active)) {
+      let changed = false
+      try {
+        changed = study.rollover(Date.now())
+      } catch {
+        study.error = 'Could not refresh today’s quests.'
+      }
+      if (changed) sync()
+    }
     if (study.session.since === null || (study.session.mode && !study.journal)) return
     const before = study.error
     const active = snapshot().active
@@ -276,6 +285,42 @@ function setup(root: string, cursor?: () => Electron.Point) {
     win.webContents.on('render-process-gone', () => app.quit())
   }
   closeStatistics = statistics(panel, root, study, saves)
+  let exporting = false
+  ipcMain.handle('card-export', async (event, pixels: unknown) => {
+    if (
+      exporting ||
+      !study.training ||
+      event.sender !== panel.webContents ||
+      event.senderFrame !== panel.webContents.mainFrame ||
+      !(pixels instanceof Uint8ClampedArray) ||
+      pixels.length !== 960 * 600 * 4
+    )
+      return 'Unavailable'
+    exporting = true
+    try {
+      const file = await dialog.showSaveDialog(panel, {
+        title: 'Export Trainer Card',
+        defaultPath: 'PokeFocus-Trainer.png',
+        filters: [{ name: 'PNG', extensions: ['png'] }],
+      })
+      if (file.canceled || !file.filePath) return 'Cancelled'
+      if (!file.filePath.toLowerCase().endsWith('.png') || file.filePath.startsWith('\\\\'))
+        return 'Choose a local PNG'
+      const data = Buffer.from(pixels)
+      for (let i = 0; i < data.length; i += 4) {
+        const red = data[i]
+        data[i] = data[i + 2]
+        data[i + 2] = red
+        data[i + 3] = 255
+      }
+      writeFileSync(file.filePath, nativeImage.createFromBitmap(data, { width: 960, height: 600 }).toPNG())
+      return 'Card saved'
+    } catch {
+      return 'Could not save this image'
+    } finally {
+      exporting = false
+    }
+  })
   panel.on('closed', () => app.quit())
   function showDelivery() {
     study.replay(Date.now())

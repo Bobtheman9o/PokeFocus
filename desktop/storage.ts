@@ -1,3 +1,8 @@
+import { progressionSchema, prepareTrainer, reconcile, changeTrainer } from './progression'
+import type { TrainerState, Change } from '../src/progression'
+import { badges, rank, thresholds, weeklyGifts, type DemoAction } from '../src/progression'
+import { practiceBook } from '../src/collection'
+import { validDay } from '../src/planner'
 import { DatabaseSync } from 'node:sqlite'
 import { account, completion, planningSchema, changePlan, readPlanner, samplePlanner } from './planner'
 import type { Context, JournalEdit } from '../src/planner'
@@ -82,6 +87,7 @@ const schema = [
    CREATE TABLE IF NOT EXISTS run_clock(id TEXT PRIMARY KEY REFERENCES runs(id), start_offset INTEGER, end_offset INTEGER, partial INTEGER NOT NULL);
    CREATE INDEX IF NOT EXISTS runs_recent ON runs(started_at DESC);
    INSERT OR IGNORE INTO run_clock SELECT id,NULL,NULL,1 FROM runs WHERE status='active' AND id NOT IN (SELECT run_id FROM run_context);`,
+  progressionSchema,
 ]
 
 // Only the main process owns this connection. The library blob preserves
@@ -89,10 +95,14 @@ const schema = [
 export class Saves {
   private db: DatabaseSync
   private dirty = false
+  trainer?: TrainerState
+  trainerPantry?: Pantry
+  private staged?: TrainerState
   constructor(
     private directory: string,
     monitor: number,
     private disposable = false,
+    opened = Date.now(),
   ) {
     if (!disposable) mkdirSync(directory, { recursive: true })
     this.db = new DatabaseSync(disposable ? ':memory:' : join(directory, 'study.sqlite'))
@@ -115,27 +125,147 @@ export class Saves {
                 .prepare('INSERT OR IGNORE INTO goal_history VALUES(?,?,NULL)')
                 .run(day(), JSON.stringify(goals))
             }
+            if (index === 7) {
+              prepareTrainer(this.db, day(opened))
+              if (!disposable) this.progress(opened, undefined, true)
+            }
             this.db.exec('PRAGMA user_version=' + (index + 1))
           }
           this.load()
           this.collection()
         })
       }
+      if (!disposable && !this.trainer) this.refresh(opened)
     } catch (error) {
       this.db.close()
       throw error
     }
   }
   private transaction(work: () => void) {
+    this.staged = undefined
     this.db.exec('BEGIN IMMEDIATE')
     try {
       work()
+      const pantry = this.staged ? this.pantry() : undefined
       this.db.exec('COMMIT')
+      if (this.staged) {
+        this.trainer = this.staged
+        this.trainerPantry = pantry
+      }
       this.dirty = true
     } catch (error) {
       this.db.exec('ROLLBACK')
       throw error
     }
+  }
+  private progress(now: number, run?: string, migration = false, edit?: Change, finish?: string) {
+    if (this.disposable) return
+    const inputs = {
+      plan: this.planner(),
+      book: this.collection(),
+      library: this.load().library,
+      decor: this.productiveMinutes(),
+    }
+    if (edit) changeTrainer(this.db, inputs, day(now), edit)
+    this.staged = reconcile(this.db, inputs, day(now), { run, migration, finish })
+  }
+  refresh(now: number, edit?: Change) {
+    this.transaction(() => this.progress(now, undefined, false, edit))
+  }
+  // Only an in-memory instance can exercise simulated progress.
+  previewTrainer(now: number, edit?: Change | DemoAction) {
+    if (!this.disposable) throw Error('Use an isolated demo')
+    this.transaction(() => {
+      const action = edit?.op === 'simulate' ? edit.action : undefined
+      const reset = !this.trainer || action === 'new' || action === 'seasoned' || action === 'complete'
+      const date =
+        edit?.op === 'simulate' && action === 'date' && validDay(edit.date ?? '')
+          ? edit.date!
+          : (this.trainer?.date ?? day(now))
+      const db = this.db
+      if (reset) {
+        for (const table of [
+          'bonus_berries',
+          'quest_completions',
+          'xp_awards',
+          'trainer_notices',
+          'cosmetics',
+          'outfit',
+          'trophies',
+          'replacements',
+          'challenges',
+          'trainer',
+        ])
+          db.exec('DELETE FROM ' + table)
+        db.exec('UPDATE garden SET berries=0,revision=0')
+        prepareTrainer(db, '1900-01-01')
+      }
+      const inputs = { plan: this.planner(), book: practiceBook(now), library: firstLibrary(1), decor: 0 }
+      const metrics: Record<string, number> = reset
+        ? { friends: 1, bond: 1, size: 1, minutes: 0 }
+        : { ...this.trainer!.metrics }
+      if (action === 'seasoned' || action === 'complete' || !edit) {
+        Object.assign(metrics, {
+          minutes: 2650,
+          active: 12,
+          best: 19,
+          days: 52,
+          sessions: 93,
+          focus: 1675,
+          review: 295,
+          subjects: 4,
+          partners: 5,
+          tasks: 18,
+          routines: 15,
+          friends: 6,
+          bond: 4,
+          closest: 0,
+          eaten: 90,
+          size: 3,
+          decor: 7,
+        })
+        if (action === 'complete') for (const b of badges) metrics[b.metric] = b.target
+        db.prepare('UPDATE trainer SET profile=?').run(
+          JSON.stringify({ name: 'Rowan', widget: true, notify: true }),
+        )
+        db.prepare('UPDATE outfit SET data=?').run(
+          JSON.stringify({
+            avatar: 'Maple',
+            border: 'Royal',
+            background: 'Moonrise',
+            pin: 'Sunburst',
+            effect: 'Fireflies',
+            showcase: ['minutes-60', 'best-7', 'friends-5'],
+          }),
+        )
+        for (const id of weeklyGifts.slice(0, action === 'complete' ? undefined : 4))
+          db.prepare("INSERT INTO cosmetics VALUES(?,'demo')").run(id)
+      }
+      if (edit && edit.op !== 'simulate') changeTrainer(db, inputs, date, edit)
+      if (action === 'gain') metrics.minutes += 5
+      if (action === 'badge') {
+        const next =
+          badges.find((b) => b.metric === 'sessions' && !this.trainer!.unlocked[b.id]) ??
+          badges.find((b) => !this.trainer!.unlocked[b.id])
+        if (next) metrics[next.metric] = next.target
+      }
+      let demoBonus = 0
+      if (action === 'level' || action === 'many') {
+        const xp = this.trainer!.xp
+        const up = thresholds[Math.min(99, rank(xp) + (action === 'level' ? 0 : 3))] - xp
+        if (up > 0) demoBonus = up
+      }
+      this.staged = reconcile(db, inputs, date, {
+        demoMetrics: metrics,
+        demoQuest: action === 'quest',
+        demoBonus,
+        migration: reset,
+      })
+      if (metrics.friends >= 3) {
+        this.staged.equipped = 'squirtle'
+        this.staged.favourite = 'dewbun'
+      }
+    })
   }
   private writeLibrary(l: Library) {
     validate(l)
@@ -179,7 +309,12 @@ export class Saves {
     let award = 0
     this.transaction(() => {
       if (library) this.writeLibrary(library)
-      if (point) award = this.record(point)
+      if (point) {
+        award = this.record(point)
+        const time = read(point.session, point.now)
+        const finish = time.complete ? day(point.now - (time.totalElapsed - time.totalDuration)) : undefined
+        this.progress(point.now, point.run.id, false, undefined, finish)
+      }
     })
     return award
   }
@@ -190,7 +325,10 @@ export class Saves {
     return readPlanner(this.db)
   }
   editPlan(e: JournalEdit, now: number, owned: string[]) {
-    this.transaction(() => changePlan(this.db, e, now, owned))
+    this.transaction(() => {
+      changePlan(this.db, e, now, owned)
+      this.progress(now)
+    })
     return this.planner()
   }
   demoPlan(now: number) {
@@ -241,7 +379,10 @@ export class Saves {
     return String(this.db.prepare('SELECT partner FROM run_partners WHERE run_id=?').get(id)!.partner)
   }
   manage(c: BookAction, now: number) {
-    this.transaction(() => changeBook(this.db, c, now))
+    this.transaction(() => {
+      changeBook(this.db, c, now)
+      this.progress(now)
+    })
     return this.collection()
   }
   pantry(): Pantry {
@@ -286,6 +427,7 @@ export class Saves {
         .prepare('UPDATE garden SET berries=berries-?, eaten=eaten+?, revision=revision+1 WHERE id=1')
         .run(count, count)
       this.db.exec('UPDATE harvests SET seen=1 WHERE seen=0')
+      this.progress(now)
       accepted = true
     })
     return accepted
