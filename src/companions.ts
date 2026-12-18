@@ -1,3 +1,4 @@
+import { bodyPixels } from './pixels'
 import { actions, clips, type Pose } from './clips'
 import { species, type Species, starterId } from './collection'
 import { sprite } from './pikachu'
@@ -118,7 +119,18 @@ export function frameKey(id: string | undefined, pose: Pose, ms: number, left = 
   return [id ?? starterId, pose, exposure(id, pose, ms), +left, accent].join(':')
 }
 export function renderSprite(id: string | undefined, pose: Pose, ms: number, left = false, accent = 0) {
-  return companion(id).frame(pose, exposure(id, pose, ms), left, accent)
+  const key = frameKey(id, pose, ms, left, accent)
+  let rgba = tiles.get(key)
+  if (!rgba) {
+    rgba = companion(id).frame(pose, exposure(id, pose, ms), left, accent)
+    if (tiles.size >= 256) tiles.delete(tiles.keys().next().value!)
+    tiles.set(key, rgba)
+  }
+  return rgba
+}
+const tiles = new Map<string, Uint32Array>()
+export function hitSprite(...args: Parameters<typeof renderSprite>) {
+  return bodyPixels(renderSprite(...args))
 }
 const atlas = new Map<string, ImageData>()
 export function paint(

@@ -17,6 +17,10 @@ These images were supplied for visual guidance. The record below distinguishes r
 
 [Dewbun](../src/dewbun.ts) is the woodland hare designed for this project. The [clearing](../src/clearing.ts), [Snorlax](../src/snorlax.ts), [eggs](../src/eggArt.ts), [environment](../src/landscape.ts) and [decorations](../src/decorations.ts) use pixel drawing routines. The desktop app uses [the generated icon](../art/icon.png). Keep that file in source control.
 
+## Companion review
+
+The [5B.5 gallery](../art/review/README.md) uses the supplied references above and the project's existing character drawings, including Dewbun. [Wall poses](../src/wallArt.ts), [limbs](../src/friendLimbs.ts) and [grips](../src/grips.ts) draw the revised silhouettes in code. The [original sheet](../art/review/before.png), [original loop](../art/review/before.gif) and [frame atlas](../art/review/baseline.png) preserve the artwork from `d838082`. The [inspector screenshot](../art/review/inspector.png) shows a disposable Test mode profile.
+
 ## Study journal
 
 The ten subject glyphs in [JournalArt](../src/JournalArt.tsx) use original pixel patterns and the subject colour. The illustrated banner reuses the project meadow and companion renderer. No new fonts or downloaded icon sets are needed.
@@ -30,6 +34,7 @@ The [overview](../art/stats-overview.png), [activity maps](../art/stats-activity
 | Generator | Tracked output |
 | --- | --- |
 | [sheet.ts](../tools/sheet.ts) | [Pose sheet](../art/animation-review.png) and [icon](../art/icon.png) |
+| [anatomy.ts](../tools/anatomy.ts) | [Before and after](../art/review/comparison.png), [basket grips](../art/review/basket.png), [full speed](../art/review/full.gif) and [half speed](../art/review/half.gif) |
 | [garden-sheet.ts](../tools/garden-sheet.ts) | [Growth and feeding sheet](../art/garden-review.png) and [delivery animation](../art/garden-preview.gif) |
 | [collection-sheet.ts](../tools/collection-sheet.ts) | [Egg designs](../art/collection-review.png) and [hatch animation](../art/hatching.gif) |
 | [roster-sheet.ts](../tools/roster-sheet.ts) | [Companion sheet](../art/companions.png) and [roster animation](../art/companions.gif) |

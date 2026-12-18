@@ -1,3 +1,4 @@
+import { clips } from './clips'
 import type { Frame } from './route'
 import { companion } from './companions'
 import { clamp, distance, inside, type Box, type Point, type Preferences, type Signal } from './touch'
@@ -5,6 +6,19 @@ import { clamp, distance, inside, type Box, type Point, type Preferences, type S
 export type Mood = 'hello' | 'peek' | 'joy' | 'confused' | 'huff' | 'pet' | 'notice' | 'held' | 'land'
 type Motion = { mood: Mood; start: number; duration: number }
 export const accents = { wave: 3, pet: 4, huff: 5, held: 6, confused: 7, joy: 8 } as const
+// The return uses the same held tiles as the drag, then draws the
+// tucked feet from the leap just before the landing reaction.
+export const releaseFrames = [
+  ['Tail flick', 1],
+  ['Tail flick', 2],
+  ['Tail flick', 3],
+  ['Tail flick', 4],
+  ['Tail flick', 5],
+  ['Jumping', 2],
+  ['Jumping', 3],
+  ['Jumping', 4],
+] as const
+export const releaseMs = 440
 export class Gestures {
   cursor?: Point
   private down?: Point & { offset: Point }
@@ -172,12 +186,13 @@ export class Gestures {
   position(base: Frame, now: number, dpi: number, w: number, h: number) {
     const pos = this.drag ?? this.fall
     if (!pos) return base
-    const u = this.fall ? clamp((now - this.fall.start) / 440, 0, 1) : 0
+    const u = this.fall ? clamp((now - this.fall.start) / releaseMs, 0, 1) : 0
     if (u === 1) {
       this.fall = undefined
       this.play('land', now, 250)
       return base
     }
+    const [pose, i] = releaseFrames[Math.floor(u * releaseFrames.length)]
     const ease = u * u * (3 - 2 * u)
     const x = clamp(pos.x * dpi, 0, w),
       y = clamp(pos.y * dpi, 0, h)
@@ -185,8 +200,8 @@ export class Gestures {
       ...base,
       x: Math.round(clamp(x + (base.x - x) * ease - this.velocity * dpi * (1 - u), 0, w)),
       y: Math.round(clamp(y + (base.y - y) * ease - Math.sin(u * Math.PI) * 9 * base.scale, 0, h)),
-      pose: 'Tail flick' as const,
-      tick: now + this.velocity * 24,
+      pose: this.fall ? pose : ('Tail flick' as const),
+      tick: this.fall ? i * clips[pose][1] : now + this.velocity * 24,
       accent: accents.held,
     }
   }

@@ -100,11 +100,15 @@ Only answered notes can be revised through the statistics write path. The [demo]
 ## Rendering and sound
 
 - [Companions](../src/companions.ts) maps species to movement styles, frame timing, poses, carry art and badges. [Clips](../src/clips.ts), [pixel primitives](../src/pixels.ts) and [shared drawing](../src/drawing.ts) keep frames crisp. Cache keys include pose exposure, direction and accents.
+- [Anatomy](../src/anatomy.ts) places shaded pixel rows and derives planted and lifting positions from stride frames. [Wall poses](../src/wallArt.ts) handle support and turns for Pikachu, Dewbun, Squirtle and Charmander. [Species-specific limbs](../src/friendLimbs.ts) include flippers and vine grips. [Basket grips](../src/grips.ts) follow the handle bends on the existing 64 × 48 delivery stage. The release after a drag tucks the feet within the existing 440 ms return.
+- The sprite cache holds up to 256 rendered frames. Frames without effects use their own alpha for input. A weak map associates layered frames with a body mask that excludes decorative pixels. Both the desktop renderer and native contact window use `hitSprite` for the same pose, direction, time and accent. This keeps vines, bubbles and stars click-through.
 - [GardenFrame](../src/gardenFrame.ts) caches the meadow terrain, material palettes and lighting for the timer and expanded clearing. [Environment](../src/environment.ts) resolves local time, season and weather. Offline forecasts use repeatable two-hour blocks and 16-minute transitions.
 - [Atmosphere](../src/atmosphere.ts) and [decorations](../src/decorations.ts) draw behind the nest and [foreground](../src/clearing.ts). Delivery, feeding, growth and hatching take priority. [Visibility handling](../src/visible.ts) cancels hidden drawing and redraws from current time on restore.
 - [Sound](../src/sound.ts) creates a panel-only Web Audio graph when enabled. Ambience, interface and completion gains are independent. Background ambience can continue while drawing is suspended.
 
 ## Practice and export
+
+[Inspect](../src/Inspector.tsx) shares [frame selection](../src/inspection.ts) with the [gallery renderer](../tools/anatomy.ts). Both use the production registry and a fixed [5B atlas](../art/review/baseline.png) for comparison. The panel loads the atlas on demand. A second clip follows the fraction of the primary cycle, independent of the study clock.
 
 The [animation viewer](../src/Viewer.tsx) has a private playhead. Practice inventory and [collection changes](../desktop/practice.ts) stay in memory. The [Environment demo](../src/EnvironmentView.tsx) uses temporary settings, stage and companion choices. The main process accepts a fixed 198 × 180 RGBA bitmap only in Test mode and writes its own PNG filename under `.local/photos/`.
 

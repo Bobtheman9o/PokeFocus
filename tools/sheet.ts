@@ -1,3 +1,4 @@
+import { caption as letters } from './glyphs'
 import { PNG } from 'pngjs'
 import { writeFileSync } from 'node:fs'
 import { sprite } from '../src/pikachu'
@@ -13,24 +14,13 @@ function rect(x: number, y: number, w: number, h: number, c: number) {
   for (let v = y; v < y + h; v++)
     for (let u = x; u < x + w; u++) sheet.data.writeUInt32LE(c >>> 0, (v * width + u) * 4)
 }
-const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
-const glyphs =
-  '25755 65656 74447 65556 74647 74644 74557 55755 72227 11152 55655 44447 57755 57775 75557 75744 75573 75655 74717 72222 55557 55552 55775 55255 55222 71247 75557 26227 71747 71717 55711 74717 74757 71111 75757 75717'.split(
-    ' ',
-  )
 function caption(text: string, x: number, y: number, color: number) {
-  for (const [j, l] of [...text.toUpperCase()].entries()) {
-    const glyph = glyphs[alphabet.indexOf(l)]
-    if (!glyph) continue
-    for (let v = 0; v < 5; v++)
-      for (let u = 0; u < 3; u++)
-        if (Number(glyph[v]) & (4 >> u)) rect(x + j * 8 + 2 * u, y + 2 * v, 2, 2, color)
-  }
+  letters(text, (a, b) => rect(x + 2 * a, y + 2 * b, 2, 2, color))
 }
 rect(0, 0, width, sheet.height, 0xffd9f4ff)
 rect(0, 0, width, top, 0xff353046)
-caption('PokeFocus   1 5', 7, 14, 0xffa4dcff)
-rect(112, 22, 2, 2, 0xffa4dcff)
+caption('PokeFocus 5B 5', 7, 14, 0xffa4dcff)
+rect(104, 22, 2, 2, 0xffa4dcff)
 for (let i = 0; i < 10; i++) caption(String(i + 1).padStart(2, '0'), gutter + i * tile + 42, 14, 0xffd9f4ff)
 for (const [row, pose] of actions.entries()) {
   const y = top + tile * row

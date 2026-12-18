@@ -22,6 +22,17 @@ const colors = [
 const palette = colors.map((c, i) =>
   i ? parseInt(c.slice(4, 6) + c.slice(2, 4) + c.slice(0, 2), 16) | 0xff000000 : 0,
 )
+// Cosmetic layers are visible but never become native input targets.
+const masks = new WeakMap<Uint32Array, Uint32Array>()
+export const bodyPixels = (rgba: Uint32Array) => masks.get(rgba) ?? rgba
+export function recordMask(rgba: Uint32Array, mask: Uint32Array) {
+  masks.set(rgba, mask)
+}
+// Diagnostic for exhaustive frame checks, including pixels outside the output buffer.
+let audit: ((x: number, y: number, color: number) => void) | undefined
+export function auditPixels(report?: typeof audit) {
+  audit = report
+}
 export type Point = [number, number]
 type Pixels = Map<number, number>
 const key = (x: number, y: number) => (y + 64) * 256 + x + 64
@@ -57,11 +68,21 @@ export function pixels(flip = false, ink = palette) {
     for (let i = 0; i <= n; i++)
       oval(Math.round(a + ((u - a) * i) / n), Math.round(b + ((v - b) * i) / n), r, r, c)
   }
-  function flush(outline = 1) {
+  let body: Uint32Array | undefined
+  function flush(outline = 1, decoration = false) {
+    if (decoration && !body) {
+      body = out.slice()
+      recordMask(out, body)
+    }
     function put(k: number, c: number) {
       const x = (k & 255) - 64,
         y = (k >> 8) - 64
-      if (x >= 0 && x < cell && y >= 0 && y < cell) out[y * cell + (flip ? cell - 1 - x : x)] = ink[c]
+      if (audit && (x < 0 || x >= cell || y < 0 || y >= cell || !ink[c])) audit(x, y, c)
+      if (x >= 0 && x < cell && y >= 0 && y < cell) {
+        const index = y * cell + (flip ? cell - 1 - x : x)
+        out[index] = ink[c]
+        if (body && !decoration) body[index] = ink[c]
+      }
     }
     if (outline)
       for (const k of pixels.keys()) {

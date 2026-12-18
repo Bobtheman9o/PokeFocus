@@ -234,7 +234,7 @@ Choose **Test mode → Routine test → Start**. Watch four 10-second laps. The 
 
 ### Take a 10-second tour
 
-Choose **Test mode**, then **Start**. Your companion runs out of the meadow and appears at the lower left of the desktop. Watch your companion run right, jump, climb, travel hand over hand across the ceiling and descend. At zero your companion lands, celebrates and runs back into the meadow. Choose **Pet → Ghost** to test clicking through the companion.
+Choose **Test mode**, then **Start**. Your companion runs out of the meadow and appears at the lower left of the desktop. Watch your companion run right, jump, climb, cross the ceiling in its own style and descend. At zero your companion lands, celebrates and runs back into the meadow. Choose **Pet → Ghost** to test clicking through the companion.
 
 - Pick **10s**, **30s** or **60s** while stopped. Choosing a time resets the test.
 - Drag **Position** to stop at a particular place. Use **Animation** to loop a pose there. **Show state** displays the pose and timer percentage.
@@ -243,12 +243,25 @@ Choose **Test mode**, then **Start**. Your companion runs out of the meadow and 
 
 ## Inspect an animation without recording your desktop
 
-Open **Test mode → Animation viewer**. The viewer has its own playback controls. It leaves any active test timer running.
+Tick **Settings → Developer mode**, choose **Done**, then open **Test mode → Animation viewer**. The viewer has its own playback controls. It leaves any active test timer running.
 
 - **Clips** enlarges one animation. Choose **Running**, set **0.25×** and try **Prev** or **Next** to pause and step one frame. **Pixel grid** shows the individual pixels. Try **Ceiling grab**, **Looking down** or **Washing** next.
 - **Compare** plays the walk and run together. Each has its own frame count. A step advances both by one frame.
 - **Pacing** lets you try 3, 5, 17, 25 or 50 minutes in any movement style. The view follows your companion around your selected screen. Use the slider, jump to an edge or choose **Finish** to watch the landing. Try **60×** to find a moment, then **1×** to see how it feels during study. Each step here moves 50 milliseconds.
+- **Inspect** lets you choose any companion and animation, even if you have yet to hatch that friend.
 - Choose **Back** or press **Esc** to return. You can also [open the full pose sheet](../art/animation-review.png).
+
+### Compare the old and new artwork
+
+In **Inspect**, choose **Squirtle** and **Traversing**. Tick **Compare** and choose **Before** to put the original on the left. The right side shows the new artwork. You can also choose another animation for the left side. Both follow the same fraction of a cycle at the right side's pace. Falling, Sleeping and Garden idle only offer comparisons with another current clip.
+
+Use **Prev** or **Next** to pause and step one frame. **Play** resumes at the selected speed from 0.25× to 2×. Try **1×** zoom for desktop size or **2×**, **3×**, **4×** or **8×** to check details. Scroll inside the preview when it gets larger than the panel.
+
+- **Dark** switches the cream background to navy. **Grid** shows individual pixels above 1×. **Silhouette** hides the internal colours.
+- **Contacts** marks pixels touching a stage edge in red. Watch where the feet leave the ground or the paws reach the ceiling.
+- **Hit mask** colours the clickable shape teal and dims decorative effects. Basket delivery stays click-through.
+
+To report a pose, share the name, animation and frame shown under it, such as **Squirtle · Traversing · 2/10**. [See this example](../art/review/inspector.png) or [browse the review gallery](../art/review/README.md).
 
 ## Resume after closing
 

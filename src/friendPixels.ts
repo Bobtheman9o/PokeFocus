@@ -75,20 +75,28 @@ export function motion(id: FriendId, pose: Pose, i: number, flip: boolean, accen
           ? 'blink'
           : 'open'
   const look = accent === 5 ? -2 : pose === 'Looking' || accent === 7 || held ? beat : 0
-  const x = wall ? 29 : roof ? 22 + Math.sign(beat) : 23
-  const y = (roof ? 30 : wall ? 30 : 34) + Math.min(2, dip) - rise - (held ? 4 : 0)
+  const x = wall
+    ? (id === 'bulbasaur' || id === 'snivy' ? 20 : 24) + Math.sign(beat)
+    : roof
+      ? 22 + Math.sign(beat)
+      : 23
+  const y =
+    (roof ? (id === 'snivy' || id === 'bulbasaur' ? 35 : 32) + Math.sign(beat) : wall ? 32 : 34) +
+    Math.min(2, dip) -
+    rise -
+    (held && !leap ? 4 : 0)
   const yHead = y + bob + head + (run ? 2 : 0) - (carry ? 3 : 0)
-  const floor = wall ? 39 : roof ? 43 : 46 - (leap ? rise : Math.max(0, rise - 1))
   const twitch = accent === 4 || held ? beat + 2 : pose === 'Ear twitch' ? beat : accent === 1 ? 2 : 0
   const mirror =
     flip ||
     turn ||
     down ||
+    (corner && !wall) ||
     pose === 'Traversing' ||
     pose === 'Looking down' ||
     pose === 'Hanging' ||
     (pose === 'Landing' && i < 4)
-  const pen = pixels(mirror, palette(id))
+  const pen = pixels(id === 'charmander' || id === 'squirtle' ? flip && !grab : mirror, palette(id))
   return {
     accent,
     greet,
@@ -98,7 +106,6 @@ export function motion(id: FriendId, pose: Pose, i: number, flip: boolean, accen
     i,
     x,
     y,
-    floor,
     yHead,
     beat,
     step,
@@ -196,7 +203,7 @@ export function glints(m: Motion) {
       box(x, y - 2, 1, 5, c)
       dot(x, y, 11)
     }
-    flush(0)
+    flush(0, true)
   }
   return m.pen.out
 }

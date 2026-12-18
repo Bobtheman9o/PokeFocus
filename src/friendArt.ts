@@ -1,83 +1,11 @@
+import { clasp } from './grips'
+import { fore, heels, flippers, tendrils, foam } from './friendLimbs'
+import { patch, surfacePose } from './anatomy'
+import { reptileClimb } from './wallArt'
 import { at, glints, motion, type FriendId, type Motion } from './friendPixels'
 import { kitten, lizard, seal, serpent, sprout, turtle } from './friendFaces'
 import { drawTile, basket, brush, spark, type Surface } from './drawing'
 import type { Pose } from './clips'
-
-// Movement is articulated on the 48-pixel stage. Contacts on walls use
-// shorter strides than the feet on grass and alternate ahead of the chest.
-function feet(m: Motion, spread = 6, size = 4) {
-  const { x, y, wall, step, leap, floor, pen: p } = m
-  for (const d of [1, -1]) {
-    const a = wall ? 42 : m.held ? x + d * (spread - 2) - m.beat : x + d * (spread + step)
-    const b = wall
-      ? y + 8 + d * 3 - d * step
-      : m.held
-        ? 42 + d * Math.sign(m.beat)
-        : floor - 2 - (d * step < 0 ? 2 : 0)
-    const u = wall ? x + 5 : x + d * spread
-    const c = m.id === 'snivy' ? 7 : 4
-    p.stroke(u, y + 4, a, b - 1, size - 1, d > 0 ? 3 : 4)
-    p.oval(a, b, size, 2, d > 0 ? 2 : 3)
-    p.oval(a + 1, b - 1, size - 1, 2, c)
-    p.box(a, b - 2, size - 1, 1, leap ? 6 : 5)
-    if (m.id === 'charmander' || m.id === 'squirtle') {
-      p.dot(a + size, b, 11)
-      p.dot(a + size - 2, b + 1, 11)
-    }
-    p.flush()
-  }
-}
-
-function paws(m: Motion, shoulder = 6) {
-  if (m.carry) return
-  const { x, y, roof, wall, step, happy, wash, beat, pen: p } = m
-  for (const d of [1, -1]) {
-    const paddle = m.id === 'popplio',
-      leaf = m.id === 'snivy'
-    const u = x + d * shoulder,
-      v = y - 3
-    let a = u + d * (happy ? 7 : 4) - step * d,
-      b = v + (happy ? -6 - beat : 3 + beat * d)
-    if (paddle) {
-      a = u + d * (happy ? 9 : 7)
-      b = happy ? v - 8 + beat : m.floor - 2 - (d * step < 0 ? 4 : 0)
-    }
-    if (wash) {
-      a = x + 4 + d * 4
-      b = v - 6 + beat
-    }
-    if (wall) {
-      a = paddle ? 43 : 44
-      b = y - 4 + d * 6 + step * d
-    }
-    if (m.greet && d === -1 && m.i > 0 && m.i < 7) {
-      a = x - 14 + beat
-      b = v - 4 - 2 * Math.abs(beat)
-      p.stroke(u, v, a, b, 2, 4)
-    } else if (m.held || (m.accent === 5 && !wall && !roof)) {
-      a = m.held ? u + d * 2 - beat : x - d
-      b = v + (m.held ? 8 : 4 + d)
-      p.stroke(u, v, a, b, 2, 4)
-    } else if (roof) {
-      a = x + d * 14 + step
-      b = 3 + (d * step < 0 ? 4 : 0)
-      p.stroke(u, v, a, v - 8, 2, 3)
-      p.stroke(a, v - 8, a, b, 2, 3)
-      p.stroke(a, v - 10, a, b, 1, 4)
-    } else {
-      p.stroke(wall ? x + 8 : u, v, a, b, leaf ? 1 : 2, d === 1 ? 3 : 4)
-      if (!leaf) p.stroke(wall ? x + 9 : u, v - 1, a, b - 1, 1, d === 1 ? 4 : 5)
-    }
-    p.oval(a, b, paddle ? 3 : 2, 2, 3)
-    p.oval(a, b - 1, paddle ? 3 : 2, 1, 4)
-    p.box(a - 1, b - 2, 2, 1, 5)
-    if (paddle) {
-      p.box(a - 2, b, 1, 2, 5)
-      p.box(a + 1, b, 1, 2, 5)
-    }
-    p.flush()
-  }
-}
 
 function squirtle(m: Motion) {
   const { x, y, yHead, look, sway, pen: p } = m
@@ -95,7 +23,7 @@ function squirtle(m: Motion) {
   p.box(tx - 2, ty - 2, 3, 1, 2)
   p.dot(tx + 1, ty - 1, 2)
   flush()
-  feet(m)
+  heels(m, false)
   oval(-3, -1, 11, 10, 14)
   oval(-4, -2, 10, 9, 15)
   oval(-6, -4, 7, 6, 16)
@@ -114,9 +42,10 @@ function squirtle(m: Motion) {
   box(2, 0, 1, 4, 8)
   box(4, 5, 1, 3, 8)
   flush()
-  if (m.roof || m.wall || m.happy) paws(m)
+  heels(m, true)
+  fore(m, 1)
   turtle(m, x + 4 + look, yHead - 15)
-  if (!m.roof && !m.wall && !m.happy) paws(m)
+  fore(m, -1)
 }
 
 function charmander(m: Motion) {
@@ -153,7 +82,7 @@ function charmander(m: Motion) {
   flush(14)
   if (beat > 0) p.dot(t - 4, h - 11, 16)
   flush(0)
-  feet(m)
+  heels(m, false)
   oval(0, 0, 10, 10, 3)
   oval(0, -2, 9, 10, 4)
   oval(3, 0, 7, 9, 8)
@@ -162,9 +91,10 @@ function charmander(m: Motion) {
   oval(-6, 3, 4, 4, 4)
   box(-8, 1, 3, 2, 5)
   flush()
-  if (m.roof || m.wall || m.happy) paws(m)
+  heels(m, true)
+  fore(m, 1)
   lizard(m, x + 4 + look + (m.run ? 2 : 0), yHead - 15)
-  if (!m.roof && !m.wall && !m.happy) paws(m)
+  fore(m, -1)
 }
 
 function snivy(m: Motion) {
@@ -181,7 +111,7 @@ function snivy(m: Motion) {
   tail.poly(5, [0, 3], [-1, -12], [2, -5], [1, 0])
   tail.line(0, 1, -1, -6, 0, 3)
   flush()
-  feet(m, 4, 3)
+  heels(m, false)
   oval(0, 1, 7, 8, 3)
   oval(1, 0, 6, 8, 4)
   line(3, 0, 6, -10, 4, 4)
@@ -191,29 +121,16 @@ function snivy(m: Motion) {
   poly(16, [4, -5], [-7, -13], [-5, -7], [-1, -6], [2, -1])
   line(-5, -10, 0, -6, 0, 17)
   flush()
-  if (m.roof || m.wall || m.happy) paws(m, 5)
+  heels(m, true)
+  fore(m, 1)
   serpent(m, Math.min(31, x + 5 + look), yHead - 16)
-  if (!m.roof && !m.wall && !m.happy) paws(m, 5)
+  fore(m, -1)
 }
 function bulbasaur(m: Motion) {
-  const { x, y, beat, pen: p, wall, roof, step, carry } = m
+  const { x, y, beat, pen: p, carry } = m
   const { oval, line, box, flush } = at(p, x, y)
   const lift = carry ? 7 : 0
-  for (const d of [1, -1]) {
-    for (const front of [false, true]) {
-      const s = front ? 1 : -1
-      const a = wall ? 42 : x + s * 9 + d * 3 + s * step * d
-      const b = wall
-        ? y + s * 6 + d * 3 - step * d
-        : m.floor - 2 - (d * s * step < 0 ? 3 : 0) - (front && d > 0 && m.greet ? 5 + beat : 0)
-      p.stroke(x + s * 7 + d * 2, y + 2, a, b - 1, 3, d > 0 ? 3 : 4)
-      p.oval(a, b, 3, 2, 3)
-      p.box(a - 2, b - 2, 5, 3, d > 0 ? 3 : 4)
-      p.dot(a - 1, b + 2, 11)
-      p.dot(a + 2, b + 1, 11)
-      p.flush()
-    }
-  }
+  heels(m, false)
   oval(-1, -1, 15, 9, 3)
   oval(-1, -3, 15, 9, 4)
   box(-13, 0, 4, 3, 3)
@@ -244,20 +161,22 @@ function bulbasaur(m: Motion) {
   leaf.line(-2, -5, 1, -9, 0, 18)
   leaf.oval(-1, 7, 7, 2, 15)
   flush()
-  if (roof || wall) {
-    // The bud sends out two flexible vines to brace against the surface.
-    for (const d of [1, -1]) {
-      const a = wall ? 44 : x + d * 14 + step,
-        b = wall ? 16 + d * 7 : 2 + (step * d < 0 ? 4 : 0)
-      const u = wall ? x + 1 : x + d * 14,
-        v = wall ? 6 : 11
-      line(-5, -14, u - x, v - y, 1, 15)
-      p.stroke(u, v, a, b, 1, 15)
-      p.stroke(a, b, a + (wall ? -3 : 3), b + (wall ? -3 : 0), 1, 16)
-      flush(14)
-    }
-  }
+  heels(m, true)
   sprout(m, Math.min(33, x + 8 + m.look), m.yHead - 9 - lift)
+  if ((m.greet || m.wash) && m.i > 0 && m.i < 7 && !m.wall && !m.roof) {
+    // Shift onto the opposite diagonal and bring a forefoot to the cheek.
+    const tip = m.wash ? x + 5 : x + 12
+    patch(p, tip - 4, y - 4 + Math.sign(beat), [
+      '.b..b',
+      '.344344',
+      '34555443',
+      '34444443',
+      '3444433',
+      '.34443',
+      '..333',
+    ])
+    flush(2)
+  }
 }
 
 function popplio(m: Motion) {
@@ -284,7 +203,7 @@ function popplio(m: Motion) {
   oval(0, 0, 8, 10, 4)
   box(-6, 4, 4, 2, 5)
   flush()
-  paws(m)
+  flippers(m)
   const ruff = at(p, x + 2, y - 5 + (m.carry ? -3 : 0) + Math.sign(step))
   ruff.poly(14, [-15, 0], [-6, -5], [6, -4], [14, -1], [11, 2], [5, 3], [0, 6], [-6, 4], [-14, 4])
   ruff.poly(16, [-14, 0], [-4, -4], [7, -3], [13, -1], [8, 1], [5, 1], [0, 5], [-7, 2], [-14, 3])
@@ -296,21 +215,21 @@ function popplio(m: Motion) {
 }
 
 function mew(m: Motion) {
-  const { pen: p, beat, step, look, sway } = m
+  const { pen: p, beat, look, sway } = m
   const x = m.wall ? 29 : 26,
-    y = Math.min(32, m.y - 6 + beat)
+    y = Math.max(25, Math.min(32, m.y - 5 + beat))
   const { oval, line, box, flush } = at(p, x, y)
   // Keep the entire loop on stage as the tip sweeps over the ears.
   const tx = 10 + Math.round(sway / 2),
-    ty = Math.max(4, y - 21 + Math.sign(beat))
+    ty = Math.max(5, y - 20 - Math.sign(beat))
   const knots = [
     [0, 0],
     [-6, 4],
     [-14, 4],
-    [-21, 0],
-    [-23, -7],
+    [-21, -Math.sign(beat)],
+    [-23, -7 - Math.sign(sway)],
     [-22, -14],
-    [-20, -17],
+    [-20 + Math.sign(beat), -17],
     [tx - x, ty - y],
   ]
   for (let j = 1; j < knots.length; j++) {
@@ -328,29 +247,52 @@ function mew(m: Motion) {
   line(0, 0, 4, -8, 3, 5)
   oval(1, 0, 5, 5, 5)
   flush()
+
   for (const d of [1, -1]) {
-    const u = d * 4 + step * d
-    line(d * 3, 2, u, 6, 2, d === 1 ? 3 : 4)
-    oval(u + 2, 7 + beat * d, 3, 5, d === 1 ? 3 : 4)
-    oval(u + 3, 6 + beat * d, 2, 4, 5)
-    box(u + 3, 3 + beat * d, 2, 2, 6)
+    const u = x + d * 5 + Math.round((beat * d) / 2) + (m.moving ? -2 : 0)
+    const v = y + 2 + d * Math.sign(beat)
+    const foot = [
+      '..444',
+      '.45554',
+      '4556554',
+      '45555554',
+      '45555554',
+      '45555554',
+      '34555554',
+      '34555554',
+      '.3455544',
+      '.345554',
+      '..3444',
+      '...33',
+    ]
+    patch(p, u - 3, v, foot, 1, d > 0 ? [0, 1, 2, 2, 3, 4, 5] : undefined)
     flush()
   }
-  const headY = y - 12 + (m.pose === 'Looking down' ? 3 : 0)
+  const headY = y - 13 + (m.pose === 'Looking down' ? 2 : 0)
+  kitten(m, Math.min(34, x + 4 + look), Math.max(14, headY))
   for (const d of [-1, 1]) {
-    const salute = m.greet && d === 1
-    const a = salute ? 15 + beat : m.wash ? 3 + d * 4 : 4 + d * (m.happy ? 10 : 7),
-      b = salute ? -8 + beat : m.held ? 3 : m.happy ? -9 : m.wash ? -6 : -1 + beat * d
-    line(2 + d * 2, -5, a, b, 1, 4)
-    oval(a, b, 2, 1, 5)
-    flush()
+    const up = m.happy || (m.greet && d === 1 && m.i > 0 && m.i < 7)
+    const a = x + 2 + d * 4
+    const b = y - 3 + Math.sign(beat) * d
+    if (m.wash || m.accent === 4 || m.accent === 5) {
+      const high = m.wash ? Math.abs(beat * d + 1) : 0
+      patch(p, a, b - high - 2, ['.5555', '555655', '455555', '.4444'], -d)
+      flush(2)
+      continue
+    }
+    const paw = up
+      ? ['......55', '.....5655', '....55554', '...55554', '.555554', '55544', '4443']
+      : m.held
+        ? ['555', '4555', '4555', '.455', '.455', '.4555', '..44']
+        : ['555', '45555', '.45565', '..45554', '...444']
+    patch(p, a, b - (up ? 4 : 1), paw, d)
+    flush(2)
   }
-  kitten(m, x + 4 + look, Math.max(14, headY))
   if (m.moving || m.carry) {
     p.dot(9, y + 8, 17)
     p.box(14, y + 11, 3, 1, 16)
     p.box(15, y + 10, 1, 3, 18)
-    flush(0)
+    flush(0, true)
   }
 }
 
@@ -364,16 +306,13 @@ export function friendFrame(
   carry = false,
 ) {
   const m = motion(id, pose, index, flip, accent, carry)
+  const turn = surfacePose(pose, index, flip)
+  if (turn && (id === 'squirtle' || id === 'charmander')) return reptileClimb(m, turn)
+  if (id === 'snivy' || id === 'bulbasaur') tendrils(m)
+  if (id === 'popplio') foam(m)
   draw[id](m)
+  if (id === 'bulbasaur') tendrils(m, true)
   return glints(m)
-}
-const gripColors: Record<FriendId, [string, string, string]> = {
-  squirtle: ['#222c49', '#478db0', '#9fe0eb'],
-  charmander: ['#442437', '#dd5424', '#ffaf57'],
-  snivy: ['#203632', '#2f9545', '#98de49'],
-  popplio: ['#182340', '#204997', '#478dda'],
-  bulbasaur: ['#174c39', '#297944', '#94d24a'],
-  mew: ['#87409b', '#ab79d5', '#a2eaff'],
 }
 export function friendCarry(
   id: FriendId,
@@ -385,17 +324,17 @@ export function friendCarry(
   count: number,
   first: number,
 ) {
-  const lift = walk ? [3, 4, 5, 4][key % 4] : [0, 0, 0, 0, 1, 2, 4, 5, 4][key]
+  const lift = walk ? [2, 3, 4, 3][key % 4] : [0, 0, 0, 0, 0, 1, 2, 4, 3][key]
   const sway = walk ? Math.round(Math.sin((key * Math.PI) / 4)) : 0
   const holding = walk || key >= 2,
     floating = id === 'mew'
   const dx = floating ? 0 : walk ? -9 : [1, -4, -8, -9, -9, -9, -9, -9, -9][key]
   const frame = walk ? key % 8 : key
   drawTile(g, x - 24 + dx, floor - 47, id + ':carry:' + Number(walk) + ':' + frame, () =>
-    friendFrame(id, walk ? 'Walking' : key < 6 ? 'Landing' : 'Idle', key % 8, true, 0, holding),
+    friendFrame(id, walk ? 'Walking' : 'Idle', key % 8, true, 0, holding),
   )
-  const { box, oval, line } = brush(g, x, floor)
-  const [edge, shade, light] = gripColors[id]
+  const { box } = brush(g, x, floor)
+  const light = '#a2eaff'
   const bx = -17,
     gy = -16 - lift
   basket(g, x + bx, floor - lift, count, first, sway)
@@ -407,14 +346,5 @@ export function friendCarry(
     box(-18, gy - 4, 2, 1, '#ffffff')
     return
   }
-  for (const d of [-1, 1]) {
-    const a = bx - sway + d * 6
-    const w = id === 'snivy' || id === 'bulbasaur' ? 1 : 2
-    const ex = a + d * (id === 'popplio' ? 5 : 3)
-    line(ex, gy + 4, a, gy, w + 1, edge)
-    line(ex, gy + 4, a, gy, w, shade)
-    line(ex, gy + 3, a, gy - 1, w - 1, light)
-    oval(a, gy, w, w, light)
-    box(a - 1, gy - 1, 2, 1, '#fffada')
-  }
+  for (const d of [-1, 1]) clasp(g, id, x + bx - sway + d * 6, floor + gy, d)
 }

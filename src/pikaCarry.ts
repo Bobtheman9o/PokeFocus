@@ -1,3 +1,4 @@
+import { clasp } from './grips'
 import { brush, basket, type Surface } from './drawing'
 
 // The basket rests at x − 17 in both windows. Pikachu steps in behind it,
@@ -63,14 +64,14 @@ export function carrying(
   count: number,
   first: number,
 ) {
-  const [offset, height, lift, step, rake, tail] = walk ? [-11, ...stride[key % 8]] : pickup[key]
+  const [offset, height, raise, step, rake, tail] = walk ? [-11, ...stride[key % 8]] : pickup[key]
+  const lift = Math.max(0, raise - 2)
   const { box, oval, line } = brush(g, x + offset, floor)
   const sway = walk ? [0, 1, 1, 1, 0, -1, -1, -1][key % 8] : 0
-  const bx = -17 - offset,
-    face = -height,
+  const face = -height,
     lean = walk || key >= 2 ? -3 : -1
   const grip = walk || key >= 3
-  const tucked = !walk && key < 2
+
   // Sharp lightning silhouette and chestnut root.
   line(9, -9, 18, -13 + tail, 2, ink)
   line(9, -9, 18, -13 + tail, 1, '#984329')
@@ -139,30 +140,15 @@ export function carrying(
     box(lean - 4, face + 4, 5, 2, '#782535')
     box(lean - 3, face + 5, 3, 2, '#f35252')
   }
-  // The arms stay behind the wicker. Only the little curled toes overlap it.
-  const pawY = grip ? -16 - lift : tucked ? -13 : -15
-  const pawX = (d: number) => (grip ? bx - sway + 6 * d : tucked ? d * 6 : d * 7 - 4)
-  for (const d of [-1, 1]) {
-    const a = pawX(d),
-      u = tucked ? d * 8 : a + d * 3
-    const v = pawY + 3
-    line(u, v, a, pawY, 3, d < 0 ? ink : amber)
-    line(u, v, a, pawY, 2, gold)
-    line(u, v - 1, a, pawY - 1, 1, yellow)
-  }
   basket(g, x - 17, floor - lift, count, first, sway)
   for (const d of [-1, 1]) {
-    const a = pawX(d)
-    if (tucked && d < 0) continue
-    oval(a, pawY, 3, 3, ink)
-    if (d > 0) {
-      oval(a + 3, pawY + 2, 2, 2, gold)
-      box(a + 2, pawY, 3, 2, yellow)
-    }
-    oval(a, pawY, 2, 2, gold)
-    oval(a, pawY - 1, 2, 1, yellow)
-    box(a - 1, pawY, 3, 1, yellow)
-    box(a - 1, pawY - 2, 2, 1, light)
-    box(a + d, pawY + 1, 1, 1, amber)
+    if (!grip && d < 0) continue
+    clasp(
+      g,
+      'pikachu',
+      grip ? x - 17 - sway + d * 6 : x + offset + 4,
+      floor - (grip ? 16 + lift : 13 + key),
+      d,
+    )
   }
 }
