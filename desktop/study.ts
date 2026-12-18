@@ -53,6 +53,7 @@ function edit(l: Library, c: Command): Library {
 
 export class Study {
   journal = false
+  statisticsDemo = false
   private sample?: Saves
   private plan: Planner
   private linked?: Context
@@ -93,6 +94,7 @@ export class Study {
     const partner = this.lab?.id ?? this.partner ?? garden.partner ?? collection.equipped
     return {
       journal: this.journal,
+      statisticsDemo: this.statisticsDemo,
       planner: this.session.mode && !this.sample ? undefined : this.plan,
       context: this.linked,
       planningDemo: !!this.sample,
@@ -203,6 +205,11 @@ export class Study {
         this.garden.lab.demo
       )
         return
+      if (this.statisticsDemo || c.statistics === true) {
+        if (!c.demo || this.run || this.sample || t.running) return
+        this.journal = this.statisticsDemo = c.open
+        return
+      }
       if (c.demo) {
         if (c.open && !this.sample) {
           if (t.running || this.run) return
@@ -225,6 +232,7 @@ export class Study {
       this.journal = c.open
       return
     }
+    if (this.statisticsDemo) return
     if (c.type === 'plan' || c.type === 'focus') {
       if (c.demo !== !!this.sample || c.demo !== !!s.mode) return
       const owned = (this.sample ? species : this.book.friends).map((f) => f.id)

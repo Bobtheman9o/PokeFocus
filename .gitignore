@@ -30,6 +30,8 @@ session-history*
 session_history*
 study-export*
 session-export*
+PokeFocus-*.csv
+PokeFocus-Weekly-report-*.png
 
 # Machine credentials and environment files
 .env

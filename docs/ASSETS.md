@@ -23,6 +23,8 @@ The ten subject glyphs in [JournalArt](../src/JournalArt.tsx) use original pixel
 
 [Today](../art/planner-today.png), [editor](../art/planner-editor.png), [subjects](../art/planner-subjects.png), [calendar](../art/planner-calendar.png) and [reflection](../art/planner-reflection.png) come from the fictional planner demo. The [hover bubble](../art/planner-hover.png) is a transparent overlay capture during a one-minute test with a fictional Physics task. See the [interactive checks](DEVELOPMENT.md#interactive-windows-checks) for the capture workflow.
 
+The [overview](../art/stats-overview.png), [activity maps](../art/stats-activity.png), [subjects](../art/stats-subjects.png), [breakdown](../art/stats-breakdown.png), [history](../art/stats-history.png), [podium](../art/stats-companions.png) and [weekly report](../art/stats-weekly.png) are captures of the fictional Statistics demo. The [weekly illustration](../src/StatDetails.tsx) reuses the meadow, Snorlax and existing companion art. The charts use HTML, CSS and the same journal glyphs.
+
 ## Previews
 
 | Generator | Tracked output |

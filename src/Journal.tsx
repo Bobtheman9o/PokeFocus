@@ -3,6 +3,7 @@ import { read, type Snapshot } from './session'
 import { clock } from './routines'
 import { busy } from './rewards'
 import { Glyph, Postcard } from './JournalArt'
+import { Statistics } from './StatPages'
 import {
   Sheet,
   GoalsForm,
@@ -47,7 +48,7 @@ type Dialog = {
   tasks?: Task[]
   item?: Reflection
 }
-const tabs = ['Today', 'Subjects', 'Upcoming'] as const
+const tabs = ['Today', 'Subjects', 'Upcoming', 'Statistics'] as const
 const prioritiesIcon = ['▴', '▴▴', '▴▴▴', '!']
 export function Journal({ data, now }: { data: Snapshot; now: number }) {
   const p = data.planner!,
@@ -379,18 +380,20 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
           <h2>{demo ? 'Planner demo' : 'Study journal'}</h2>
         </div>
         <nav>
-          {tabs.map((x) => (
-            <button
-              aria-pressed={tab === x}
-              key={x}
-              onClick={() => {
-                show(x)
-                type('')
-              }}
-            >
-              {x}
-            </button>
-          ))}
+          {tabs
+            .filter((x) => !demo || x !== 'Statistics')
+            .map((x) => (
+              <button
+                aria-pressed={tab === x}
+                key={x}
+                onClick={() => {
+                  show(x)
+                  type('')
+                }}
+              >
+                {x}
+              </button>
+            ))}
         </nav>
         <button className="jBack" onClick={exit}>
           {demo ? 'Exit demo' : '← Timer'}
@@ -401,6 +404,14 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
       )}
       {data.active && !time.complete && active}
       <ReflectionButton data={data} now={now} open={(item) => open({ view: 'reflect', item })} />
+      {tab === 'Statistics' && (
+        <Statistics
+          now={now}
+          reduced={data.settings.reduced}
+          goals={() => open({ view: 'goals' })}
+          revision={p}
+        />
+      )}
       {tab === 'Today' && (
         <>
           <div className="jBanner">

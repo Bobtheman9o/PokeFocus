@@ -57,7 +57,7 @@ export class GardenState {
     }
     if (c.type === 'feed') {
       if (c.demo !== test || (test && !g.demo) || busy(g, now) || !canFeed(p, c.count, c.revision)) return
-      if (!test && !this.saves.feed(c.count, c.revision)) return
+      if (!test && !this.saves.feed(c.count, c.revision, now)) return
       g.meal = { start: now, rate, count: c.count, before: p.eaten }
       g.pantry = test
         ? { ...p, berries: p.berries - c.count, eaten: p.eaten + c.count, revision: p.revision + 1 }

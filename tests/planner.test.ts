@@ -443,7 +443,7 @@ test('v5 migration preserves legacy receipts and a paused run, restores verified
   )
   db.close()
   const { p, view, sql, send, bank } = fixture(t, dir)
-  assert.equal(sql('PRAGMA user_version')[0].user_version, 6)
+  assert.equal(sql('PRAGMA user_version')[0].user_version, 7)
   assert.equal(view().session.bank, 2 * minute)
   assert.deepEqual(view().collection, book)
   assert.equal(sql('SELECT count(*) n FROM runs')[0].n, 2)

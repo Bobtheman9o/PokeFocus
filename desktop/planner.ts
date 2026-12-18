@@ -312,7 +312,16 @@ export function changePlan(db: DatabaseSync, e: JournalEdit, now: number, owned:
         !e.values.every((n) => Number.isInteger(n) && n >= 0 && n <= 1440)
       )
         return
+      if (e.weekly !== undefined) {
+        if (e.weekly !== null && (!Number.isInteger(e.weekly) || e.weekly < 0 || e.weekly > 10080)) return
+        p.weekly = e.weekly
+      }
       p.goals = e.values
+      db.prepare('INSERT OR REPLACE INTO goal_history VALUES(?,?,?)').run(
+        day(now),
+        JSON.stringify(p.goals),
+        p.weekly ?? null,
+      )
       break
     case 'privacy':
       if (typeof e.hide !== 'boolean') return

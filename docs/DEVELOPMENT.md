@@ -31,12 +31,17 @@ The first dependency install and Electron runtime download require network acces
 | `npm test` | Time, routes, pixels, routines, rewards, collection, environment, migrations and recovery | No |
 | `npm run smoke` | Real Electron windows, single and multi-phase laps, delivery, feeding, growth, hatching and companion checks | Yes |
 | `npm run environment-smoke` | Normal and compact layouts, preferences, demo isolation, photos, visibility, reduced motion and muted audio | Yes |
+| `npm run statistics-smoke` | Five statistics views, keyboard navigation, export, practice isolation and small windows | Yes |
 | `npm run planner-smoke` | Journal pages, narrow layouts, linked demo lap, title privacy, optional reflection and return to normal | Yes |
 | `npm run interaction-smoke` | Disposable notes, native input bounds, all four edges, interrupted drag, quick menu, Ghost, focus and demo isolation | Yes |
 
 The [Windows workflow](../.github/workflows/windows.yml) runs `npm ci`, `npm run build` and `npm test` on pushes and pull requests targeting `main`. Its GitHub token has read-only contents access. It does not launch the desktop app. Inspect the failed step in the **Actions** tab before retrying a failed run.
 
 ### Interactive Windows checks
+
+Run `npm run statistics-smoke` with an interactive desktop. It captures its own window under `.local/stats-*.png`, checks dates, filters, charts, demo sizes, ordinary session refresh and the compact return. The test substitutes a disposable path and a cancellation for Save As. After building it, run `node_modules\.bin\electron.cmd build/statistics-smoke.cjs --manual` for direct keyboard checks. Select a bar, search history, use Tab and Enter, verify private fields default off, then open and cancel the native dialog. Commit only reviewed fictional screenshots.
+
+The [analytics tests](../tests/statistics.test.ts) exercise real disposable saves and independent totals. The [benchmark](../tests/statistics-benchmark.test.ts) bundles the production worker, writes 10,000 synthetic sessions in a temporary SQLite transaction and times the cold read, repeat, final page and a filtered query. It checks totals and invalidation after a write. One Windows run measured 288, 6, 48 and 10 ms respectively. Timings depend on hardware and cache state. Test correctness without a machine-specific time limit.
 
 Run `npm run planner-smoke` for a fresh isolated profile. Its Electron runner uses the app controls, a simulated hover pointer and screenshots from its own windows. After that build, `node_modules\.bin\electron.cmd build/planner-smoke.cjs --full` also waits for a one-minute ordinary linked timer to finish while minimised. Check that the ordinary duration returns and the reflection stays inside the panel. Use `--manual` instead for up to four minutes of direct keyboard and pointer checks in the fictional journal. Keep the scenarios separate from physical mixed-DPI testing.
 

@@ -7,7 +7,7 @@
   --shade: #83b475;
 }
 .lab .viewers .plannerDemo {
-  grid-column: span 2;
+  grid-column: span 1;
   --fill: #bde499;
   --shade: #90b475;
 }

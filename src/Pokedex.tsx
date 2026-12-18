@@ -124,7 +124,7 @@ export function Incubator({
   )
 }
 
-function Portrait({
+export function Portrait({
   id,
   locked = false,
   animate = false,

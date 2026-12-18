@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { read, celebrateMs, exitMs, type Command } from '../src/session'
 import { Study } from './study'
+import { statistics } from './statistics'
 import { Contact } from './contact'
 import { Saves } from './storage'
 import { desktopMs, deliveryMs, tripAge } from '../src/rewards'
@@ -11,6 +12,7 @@ const home = join(__dirname, '..')
 let panel: BrowserWindow
 let overlay: BrowserWindow
 let study: Study
+let closeStatistics: (() => void) | undefined
 let contact: Contact
 let saves: Saves
 let ready = false
@@ -169,6 +171,7 @@ export function dispatch(c: Command) {
     old = study.session,
     tab = study.library.tab
   persist(() => study.dispatch(c, Date.now(), displays()))
+  if (journal && !study.journal) closeStatistics?.()
   if (
     journal !== study.journal ||
     (!study.journal &&
@@ -272,6 +275,7 @@ function setup(root: string, cursor?: () => Electron.Point) {
     win.webContents.on('will-attach-webview', (e) => e.preventDefault())
     win.webContents.on('render-process-gone', () => app.quit())
   }
+  closeStatistics = statistics(panel, root, study, saves)
   panel.on('closed', () => app.quit())
   function showDelivery() {
     study.replay(Date.now())
