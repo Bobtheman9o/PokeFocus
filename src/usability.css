@@ -266,3 +266,82 @@ main .studyStats > button {
     scroll-padding-top: 182px;
   }
 }
+main .updateGroup dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #faeac6;
+  margin: 8px 0;
+  padding: 7px;
+  border-radius: 4px;
+  color: #64492f;
+  font: 800 13px Nunito;
+}
+.updateGroup dl div {
+  padding-inline: 6px;
+  min-width: 0;
+}
+.updateGroup dl div + div {
+  border-left: 2px solid #d6ad70;
+}
+.updateGroup dd {
+  margin: 0;
+  font: 23px/1 'Jersey 10';
+  overflow-wrap: anywhere;
+}
+main .updateGroup .updateStatus {
+  padding: 6px 9px;
+  font: 800 14px/1.3 Nunito;
+  margin: 10px 0 0;
+  border-left: 5px solid #cb773c;
+  background: #ffe9ce;
+}
+main .updateGroup :is(.idle, .empty, .checking, .current) {
+  background: #e5efcb;
+  border-color: #629152;
+}
+main .updateGroup button[aria-disabled='true'] {
+  opacity: 0.65;
+}
+main .updateCard {
+  margin: 10px 0 7px;
+  background: #e4efc6;
+  border: 2px solid #536e42;
+  box-shadow:
+    inset 0 0 0 2px #f7ffdf,
+    0 3px #ab995e;
+  border-radius: 6px;
+  padding: 8px;
+  color: #35452c;
+  font: 800 14px/1.28 Nunito;
+  overflow-wrap: anywhere;
+}
+.updateCard strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 24px/1 'Jersey 10';
+}
+.updateCard img {
+  image-rendering: pixelated;
+}
+.updateCard ul {
+  margin: 5px 0 0;
+  padding-left: 22px;
+}
+.updateButtons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+main .updateButtons button {
+  font: 19px/1 'Jersey 10';
+  height: 34px;
+  padding: 2px 6px;
+}
+main .updateButtons button:first-child,
+main .updateGroup > div button {
+  --fill: #a3df8b;
+  --shade: #68ad64;
+}

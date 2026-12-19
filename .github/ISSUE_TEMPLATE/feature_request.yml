@@ -23,7 +23,7 @@ body:
     id: success
     attributes:
       label: How could we tell it works?
-      description: Give one example that could be tried in Test mode or checked automatically.
+      description: Give an example using fictional data and describe what you would expect to see.
     validations:
       required: true
   - type: textarea

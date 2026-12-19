@@ -70,6 +70,6 @@ The [Web Audio implementation](../src/sound.ts) synthesises ambience, taps and t
 
 [package.json](../package.json) lists direct dependencies. [package-lock.json](../package-lock.json) records resolved versions and package licence metadata. Electron, React, React DOM, Vite, esbuild, tsx, Prettier and pngjs use MIT terms. TypeScript uses Apache-2.0. Electron also ships separate Chromium and third-party notices.
 
-The [portable build](../tools/package-win.mjs) uses electron-builder, resedit, the Electron archive and fuse tools, and yazl. It copies notices from the installed packages alongside [private beta credits](../packaging/Credits.txt). These tools are build dependencies.
+The [portable build](../tools/package-win.mjs) uses electron-builder, resedit, the Electron archive and fuse tools, and yazl. These tools are build dependencies. The release checker bundles semver in the main process. The ZIP includes its ISC licence and the other dependency notices alongside [private beta credits](../packaging/Credits.txt).
 
 Before any public release, confirm permissions and attribution for each reference and character, review dependency notices, and obtain the owner’s decision on project licensing. Record the creator, source, permission terms, modifications and intended use of any new third-party file in this guide.

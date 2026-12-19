@@ -153,6 +153,7 @@ for (const dep of [
   'react',
   'react-dom',
   'scheduler',
+  'semver',
   '@fontsource/nunito',
   '@fontsource/jersey-10',
   '@fontsource/press-start-2p',
@@ -163,6 +164,42 @@ writeFileSync(
   join(root, 'README.txt'),
   readFileSync('packaging/README.txt', 'utf8').replace('@VERSION@', version),
 )
+const assets = files(join(stage, 'dist', 'assets'))
+const html = readFileSync(join(stage, 'dist', 'index.html'), 'utf8')
+for (const ext of ['.js', '.css']) {
+  const names = assets.filter((s) => s.endsWith(ext))
+  assert.equal(names.length, 1)
+  assert(html.includes('assets/' + names[0]))
+}
+const styles = readFileSync(
+  join(
+    stage,
+    'dist',
+    'assets',
+    assets.find((s) => s.endsWith('.css')),
+  ),
+  'utf8',
+)
+for (const asset of assets) {
+  assert(
+    /^(index-[\w-]+\.(js|css)|(jersey-10|nunito|press-start-2p)-latin-\d+-normal-[\w-]+\.woff2?)$/.test(
+      asset,
+    ),
+    asset,
+  )
+  if (/\.woff2?$/.test(asset)) assert(styles.includes(asset))
+}
+for (const font of ['jersey-10', 'nunito', 'press-start-2p'])
+  assert(assets.some((s) => s.startsWith(font + '-latin-') && s.endsWith('.woff2')))
+for (const file of files(stage).filter((f) => /\.(?:c?js|html|json|css)$/.test(f))) {
+  const contents = readFileSync(join(stage, file), 'utf8')
+  assert(
+    !/(?:github_pat_|gh[pousr]_)[a-zA-Z0-9_]{24,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|_authToken\s*=|sourceMappingURL=/.test(
+      contents,
+    ),
+    'Sensitive or development content in ' + file,
+  )
+}
 const allowed = files(stage).map((s) => s.replaceAll('\\', '/'))
 const entries = listPackage(join(root, 'resources/app.asar'), {}).map((s) =>
   s.replaceAll('\\', '/').slice(1),
@@ -188,6 +225,8 @@ if (process.argv.includes('--zip')) {
   const hash = createHash('sha256')
     .update(readFileSync(join(output, filename)))
     .digest('hex')
-  writeFileSync(join(output, filename + '.sha256'), hash + '  ' + filename + '\n')
+  const record = hash + '  ' + filename + '\n'
+  writeFileSync(join(output, filename + '.sha256'), record)
+  writeFileSync(join(output, 'SHA256SUMS.txt'), record)
   console.log(filename, hash)
 }

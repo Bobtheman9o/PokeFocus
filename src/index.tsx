@@ -1,4 +1,6 @@
 import mark from '../packaging/mark.png'
+import { UpdateCard, UpdateSettings } from './UpdateViews'
+import { shouldNotify } from './updates'
 import { WindowsSettings, About } from './WindowsSettings'
 import { Sheet } from './JournalForms'
 import { consequence } from './touch'
@@ -411,6 +413,7 @@ function Panel() {
               )
             )}
           </div>
+          {data.windows && <UpdateSettings info={data.windows} />}
           {data.windows && <WindowsSettings info={data.windows} />}
           {data.windows && about && <About info={data.windows} close={() => describe(false)} />}
           <div className="prefGroup">
@@ -773,13 +776,28 @@ function Panel() {
                     <Duration value={s.minutes} disabled={locked || paused || returning} />
                   </div>
                 )}
-                {!test && !data.active && !review && (
-                  <div className="planHint">
-                    Start shows your pet
-                    {settings.touch.mode !== 'Ghost' ? ' · Right-click it for controls' : ''}. Link tasks in
-                    Study. Earn a berry per 5 study minutes in finished sessions, then feed Snorlax in
-                    Garden.
-                  </div>
+                {data.windows &&
+                !locked &&
+                !review &&
+                !data.trainer?.notice &&
+                !reflection &&
+                !again &&
+                !confirm &&
+                !data.error &&
+                !busy(data.garden, now) &&
+                shouldNotify(data.windows.updates, now) ? (
+                  <UpdateCard u={data.windows.updates} />
+                ) : (
+                  !test &&
+                  !data.active &&
+                  !review && (
+                    <div className="planHint">
+                      Start shows your pet
+                      {settings.touch.mode !== 'Ghost' ? ' · Right-click it for controls' : ''}. Link tasks
+                      in Study. Earn a berry per 5 study minutes in finished sessions, then feed Snorlax in
+                      Garden.
+                    </div>
+                  )
                 )}
                 {test && movementControl}
                 <div className="row">

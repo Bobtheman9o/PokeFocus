@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please keep personal study details private. Use Test mode or invented examples.
+        Please keep personal study details private. Use fictional examples. For security concerns, follow SECURITY.md privately.
         Leave out save files, backups, tokens, local paths and full desktop screenshots.
         For possible data loss, close PokéFocus and keep a separate copy of the data folder before trying again.
   - type: dropdown
@@ -13,7 +13,7 @@ body:
     attributes:
       label: Where did this happen?
       options:
-        - Setup or launch
+        - Setup, launch or updates
         - Timer or routine
         - Desktop companion or monitor
         - Garden, berries or growth
@@ -26,9 +26,17 @@ body:
   - type: input
     id: version
     attributes:
-      label: Version and Windows setup
-      description: Include the milestone or short commit if known. For display issues include screen count, scaling and taskbar position.
-      placeholder: "Milestone 4C, Windows 11, one display at 125%"
+      label: PokéFocus version
+      description: Open Settings and look under Updates. For a development build, include the commit if known.
+      placeholder: "0.9.0-beta.1"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and display setup
+      description: For display issues, include monitor count, arrangement, scaling and taskbar position.
+      placeholder: "Windows 11, two monitors side by side at 100% and 125%"
     validations:
       required: true
   - type: textarea
@@ -37,8 +45,8 @@ body:
       label: Steps to reproduce
       description: Include whether the panel was minimised, the companion was hidden or Test mode was active.
       placeholder: |
-        1. Open Test mode and choose Garden demo.
-        2. Choose a companion and press Deliver +5.
+        1. Open Settings.
+        2. Select Check for Updates.
     validations:
       required: true
   - type: textarea
@@ -54,3 +62,8 @@ body:
       description: Include frequency, any visible error and whether restarting changed the result. Crop any image to the app.
     validations:
       required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Optional screenshots
+      description: Crop to the app and hide names, tasks, personal notes, folder paths and account details.

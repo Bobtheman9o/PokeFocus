@@ -4,6 +4,8 @@
 
 **Using the Windows ZIP?** Right-click the ZIP, select **Extract All**, open **PokeFocus** and double-click **PokeFocus.exe**. Pick a duration and press **Start**. Keep the other files beside the app. You can use it offline.
 
+Go to **Settings → Updates** for **Check for Updates**. Checking contacts GitHub. Automatic checks start off. See [Updating PokéFocus](updating.md) to move to a newer folder without losing progress.
+
 Right-click the sprouting clock near the Windows clock for playback controls. Look under the up arrow if hidden. Double-click to return. You can also use **Settings → Tray menu**. By default X saves and quits. If you choose **Close to the system tray**, X hides the panel and study continues. **Quit PokéFocus** still saves and exits. Minimising to the tray and opening at sign-in have separate switches. All three are off initially. An ordinary sleep notification pauses active study until Resume.
 
 **Using the development launcher?** Only this version has Test mode. For a first visit, tick **Settings → Developer mode**, choose **Done**, then open **Test mode → Garden demo** and choose **Deliver +5**. If you want to start studying now, leave Test mode, set a duration in **Timer** and press **Start**. You can minimise the panel while you work.

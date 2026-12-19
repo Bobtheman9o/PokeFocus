@@ -134,3 +134,9 @@ Only answered notes can be revised through the statistics write path. The [demo]
 The [animation viewer](../src/Viewer.tsx) has a private playhead. Practice inventory and [collection changes](../desktop/practice.ts) stay in memory. The [Environment demo](../src/EnvironmentView.tsx) uses temporary settings, stage and companion choices. The main process accepts a fixed 198 × 180 RGBA bitmap only in Test mode and writes its own PNG filename under `.local/seven/photos/`.
 
 The automated suites use temporary databases. The interactive test entries start separate Electron profiles. See [the test matrix](DEVELOPMENT.md#testing) before changing any of these boundaries.
+
+## Optional release checks
+
+The [main-process checker](../desktop/updates.ts) runs only for packaged launches. It asks the public GitHub Releases endpoint for up to 100 releases without authentication, redirects, cookies or study data. The 8-second timeout and response size limit bound a check. A separate atomic `updates.json` in the packaged profile stores channel choices, attempt and success times, a short release summary and dismissals. No schema change is involved.
+
+Only the panel receives [update state](../src/updates.ts). Commands carry validated actions and version strings. Main constructs a URL from a fixed repository and a checked version. The [inline notice](../src/UpdateViews.tsx) renders text only and has no independent window, timer control, download or execution capability.

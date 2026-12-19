@@ -4,7 +4,13 @@
 
 Each milestone tag identifies a working code checkpoint. Versions of the local save format are listed separately. Dates follow the original Git commits.
 
-## 6C.1 · Portable Windows beta · In review
+## 6C.2 · Release automation and optional update checks
+
+- Check GitHub manually in Settings or opt into background checks. Choose stable or beta releases. View, postpone or skip a notice from the idle timer. Downloads and installation remain manual.
+- Verify the portable archive, metadata and checksums on Windows. The [release workflow](docs/release-process.md) can prepare an editable draft after explicit approval and a matching version tag.
+- Continue testing 0.9.0-beta.1 privately. No public version or save schema change.
+
+## 6C.1 · Portable Windows beta
 
 - Extract the Windows x64 ZIP and run PokeFocus.exe. Keep progress under Local AppData, independent of the application folder. Schema v8 remains unchanged.
 - Use the tray for playback, Garden and Quit. Windows sign-in, minimise to tray and close to tray are opt-in. Settings now includes About, credits and backup access.

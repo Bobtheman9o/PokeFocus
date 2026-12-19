@@ -1,6 +1,6 @@
 # PokéFocus roadmap
 
-**In review · 6C.1** — [Trainer progression](docs/PROGRESSION.md) with local save schema v8. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
+**Private beta · 6C.2** — [Trainer progression](docs/PROGRESSION.md) with local save schema v8. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
 
 Checked items describe implemented work. Open items under previous milestones are follow-up checks or ideas. The planning and distribution sections are future work.
 
@@ -141,5 +141,6 @@ The checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. Keep a 
 
 - [x] 6C.1 · [Build and test the private standalone ZIP](docs/milestone-6c1-report.md), tray, recovery, update paths and application identity.
 - [ ] Resolve artwork permissions, project licensing and signing. Test on clean Windows 10 and 11 x64 machines.
-- [ ] Reserve GitHub release automation and public presentation for 6C.2.
+- [x] 6C.2 · [Automate portable builds and add opt-in update checks](docs/milestone-6c2-report.md).
+- [ ] 6C.3 · Review readiness for public distribution, test an approved draft and finalise release materials.
 - [ ] Verify scaling, accessibility, clean shutdown and recovery across supported Windows configurations.

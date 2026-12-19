@@ -6,7 +6,7 @@ This private project welcomes changes from authorised collaborators. Start with 
 
 Open an issue using the **Bug report** or **Feature request** form. Include a short reproduction with fictional data, the milestone or commit, Windows version and relevant display settings. Describe the expected behaviour separately from what happened. A cropped image of the app in Test mode is often enough.
 
-For a save problem, preserve the original files first. Keep databases, backups, logs, personal study details, credentials and full desktop recordings out of issues and commits. Report a suspected secret exposure privately to the owner.
+For a save problem, preserve the original files first. Keep databases, backups, logs, personal study details, credentials and full desktop recordings out of issues and commits. Report suspected vulnerabilities or leaked credentials using [SECURITY.md](SECURITY.md).
 
 ## Make a change
 
@@ -21,6 +21,6 @@ For a save problem, preserve the original files first. Keep databases, backups, 
 
 Open a pull request against `main` for a feature branch. Include a short summary, test results, a safe visual preview if useful and any migration or rollback notes. Distinguish real hardware checks from simulated timing and geometry. Wait for the Windows workflow and resolve failures before merging.
 
-Keep `main` stable. Never force-push, move an existing milestone tag or overwrite another person’s work. If the branch diverges, fetch and inspect both histories first.
+Use the [release checklist](docs/release-process.md) for packaging changes. Leave version tags and release approval to the owner. Keep `main` stable. Never force-push, move an existing milestone tag or overwrite another person’s work. If the branch diverges, fetch and inspect both histories first.
 
 No open-source licence has been selected. Do not introduce a licence, externally sourced media, public releases or a visibility change without the owner’s decision. Preserve third-party notices and identify any permissions still needed.

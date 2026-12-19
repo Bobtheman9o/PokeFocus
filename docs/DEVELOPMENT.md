@@ -4,6 +4,8 @@
 
 ## Portable Windows build
 
+For hosted builds, tag validation and draft preparation, follow [the release process](release-process.md). Locally, `npm run verify:zip` repeats the archive checks against the existing folder. It uses the Windows system tar.exe and a disposable extraction under .local. The [update tests](../tests/updates.test.ts) inject a network function. Never ship a mock endpoint, credentials or fixtures.
+
 With Windows x64, Node 22.23.1 and npm 10.9.8, run `npm ci` then `npm run dist:zip`. Close any running copy in the output directory first. This also creates the unpacked app. Use `npm run dist:win` if you only need the directory. Keep `release/` local. The [packaging report](milestone-6c1-report.md) describes the checks. The version comes from package.json. The icon generator runs during packaging.
 
 For packaged tests, use a temporary Windows account or start the EXE with a private temporary LOCALAPPDATA and APPDATA **only in the test process environment**. Use a separate extraction for each update test and reuse the disposable profile. Do not enable startup while testing on someone’s account. Check the tray and quit fully before switching copies. Never copy a live save into the package.
