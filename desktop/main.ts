@@ -159,6 +159,7 @@ function layout() {
 export function dispatch(c: Command) {
   if (!c || typeof c !== 'object') return
   if (
+    c.type === 'updates' ||
     c.type === 'tray' ||
     c.type === 'closePanel' ||
     c.type === 'windowPreference' ||
@@ -364,7 +365,14 @@ function setup(root: string, cursor?: () => Electron.Point) {
     }
   })
   if (app.isPackaged) {
-    controls = desktopControls(panel, root, snapshot, dispatch, () => compact ?? panel.getNormalBounds())
+    controls = desktopControls(
+      panel,
+      root,
+      snapshot,
+      dispatch,
+      () => compact ?? panel.getNormalBounds(),
+      sync,
+    )
     if (controls.x !== undefined && controls.y !== undefined) {
       panel.setPosition(controls.x, controls.y)
       layoutPanel()

@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import { mkdirSync } from 'node:fs'
 import type { Snapshot, Command } from '../src/session'
 import { switches, type WindowsCommand, type WindowsInfo } from '../src/windows'
+import { Updates } from './updates'
 import { loadOptions, saveOptions, trayState, type Options } from './windowsState'
 
 export function restore(panel: BrowserWindow) {
@@ -26,7 +27,24 @@ export function desktopControls(
   snapshot: () => Snapshot,
   dispatch: (c: Command) => void,
   position: () => Electron.Rectangle,
+  sync: () => void,
 ) {
+  let closing = false
+  const updates = new Updates(
+    root,
+    app.getVersion(),
+    () => {
+      if (!closing && !panel.isDestroyed()) sync()
+    },
+    (url) => shell.openExternal(url),
+  )
+  panel.once('ready-to-show', () => {
+    const timer = setTimeout(() => void updates.check(), 5000)
+    app.once('before-quit', () => {
+      closing = true
+      clearTimeout(timer)
+    })
+  })
   let options = loadOptions(root),
     quitting = false
   let warning: string | undefined
@@ -126,12 +144,17 @@ export function desktopControls(
       startup,
       minimise,
       close,
+      updates: updates.state,
       version: app.getVersion(),
       runtime: process.versions.electron,
       warning,
     }
   }
   function handle(c: WindowsCommand) {
+    if (c.type === 'updates') {
+      void updates.handle(c)
+      return
+    }
     if (c.type === 'tray') showMenu()
     if (c.type === 'closePanel') {
       if (options.close) hide()

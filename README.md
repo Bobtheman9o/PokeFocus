@@ -23,7 +23,9 @@
 
 ![Rain at sunset, fireflies and a lantern at night, and blossoms in a spring shower](art/environment.gif)
 
-**Milestone 6C.1 · Private Windows beta.** [Portable build and screenshots](docs/milestone-6c1-report.md) · [Reliability changes](docs/milestone-6b1-report.md) · [Original design audit](docs/design-audit.md)
+**Milestone 6C.2 · Private Windows beta.** [Update checks](docs/updating.md) · [Release workflow](docs/milestone-6c2-report.md) · [Portable build and screenshots](docs/milestone-6c1-report.md) · [Reliability changes](docs/milestone-6b1-report.md) · [Original design audit](docs/design-audit.md)
+
+[Releases](https://github.com/Bobtheman9o/PokeFocus/releases) lists downloads when available. This repository is private. There is no public download yet.
 
 **Have the ZIP?** Choose **Extract All**, open the extracted **PokeFocus** folder and double-click **PokeFocus.exe**. Keep the folder together. The unsigned beta is for private testing. The [included readme](packaging/README.txt) covers moving, updating and removing it.
 
@@ -163,7 +165,7 @@ After the Windows setup, use `npm start` to rebuild and launch. Close an idle in
 | `npm test` | Run automated timing, pixel, environment, collection and storage tests. |
 | `npm run dev` | Rebuild and launch the development profile. |
 | `npm run dist:win` | Build the Windows x64 folder in `release/win-unpacked`. |
-| `npm run dist:zip` | Rebuild the folder and write the versioned ZIP and SHA-256 file in `release`. |
+| `npm run dist:zip` | Build and verify the versioned ZIP and SHA256SUMS.txt in `release`. See [Release process](docs/release-process.md). |
 | `npm run smoke` | Check desktop movement, routines and rewards on an interactive Windows desktop. |
 | `npm run environment-smoke` | Check layouts, photo export, visibility and muted audio on an interactive desktop. |
 | `npm run interaction-smoke` | Check the hover timer, capture cancellation, pause, resume, restart, End, Ghost and demo isolation on Windows. |

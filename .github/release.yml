@@ -1,0 +1,18 @@
+changelog:
+  exclude:
+    labels: [skip-changelog]
+  categories:
+    - title: New features
+      labels: [feature, enhancement]
+    - title: Companions and animation
+      labels: [companion, animation]
+    - title: Study experience
+      labels: [study, usability]
+    - title: Bug fixes
+      labels: [bug, fix]
+    - title: Performance improvements
+      labels: [performance]
+    - title: Known issues
+      labels: [known-issue]
+    - title: Technical changes
+      labels: ['*']

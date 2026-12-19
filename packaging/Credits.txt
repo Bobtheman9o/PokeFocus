@@ -13,5 +13,5 @@ Jersey 10 — The Soft Type Project Authors
 Press Start 2P — The Press Start 2P Project Authors
 Nunito — The Nunito Project Authors
 
-React, React DOM, Scheduler, Electron and Chromium acknowledgements
+React, React DOM, Scheduler, semver, Electron and Chromium acknowledgements
 are included alongside the font notices. Sound is generated locally.
