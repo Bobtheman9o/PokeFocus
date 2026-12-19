@@ -228,6 +228,11 @@ export function focusDefaults(
     ) || ''
   return { task: t?.id ?? '', subject, routine, minutes: l.minutes, partner: sub?.partner || partner }
 }
+// Count only full blocks so the first few seconds do not look like a completed interval.
+export function goalProgress(ms: number, minutes: number) {
+  const fraction = minutes > 0 ? Math.min(1, ms / (minutes * 60000)) : 0
+  return { blocks: Math.floor(fraction * 24), percent: Math.floor(fraction * 100) }
+}
 export function workload(p: Planner, d: string) {
   const goal = p.goals[weekday(d)],
     done = p.daily[d] ?? 0

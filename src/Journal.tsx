@@ -33,6 +33,7 @@ import {
   validDay,
   weekdays,
   workload,
+  goalProgress,
   type Task,
   type TaskFields,
   type Subject,
@@ -91,10 +92,12 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
     ...new Set([...groups.due, ...groups.late, ...groups.done, ...pinned.filter(activeTask)]),
   ]
   const plan = p.tasks.filter((t) => activeTask(t) && t.scheduled === today)
+  const progress = goalProgress(schedule.done, schedule.goal)
   const blocked = data.active || busy(data.garden, now) || (!!data.context && !demo && time.complete)
   const root = useRef<HTMLDivElement>(null)
+  const positions = useRef(new Map<string, number>())
   useEffect(() => {
-    root.current?.scrollTo(0, 0)
+    root.current?.scrollTo(0, positions.current.get(tab) ?? 0)
   }, [tab, grid])
   const page = calendar(selected)
   const through = grid ? page[41] : shift(selected, 30)
@@ -181,6 +184,7 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
             <b>{t.title}</b>
             <small>
               {[
+                done ? 'Completed' : '',
                 sub?.short || sub?.name || 'No subject',
                 t.status === 'In progress' ? 'In progress' : '',
                 subtext,
@@ -218,21 +222,31 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
         )}
         {top && (
           <div className="jOrder">
-            <button title="Move up" disabled={!i} onClick={() => move(t.id, 'top', -1)}>
+            <button
+              aria-label="Move pinned task up"
+              title="Move up"
+              disabled={!i}
+              onClick={() => move(t.id, 'top', -1)}
+            >
               ▲
             </button>
-            <button title="Move down" disabled={i === list.length - 1} onClick={() => move(t.id, 'top', 1)}>
+            <button
+              aria-label="Move pinned task down"
+              title="Move down"
+              disabled={i === list.length - 1}
+              onClick={() => move(t.id, 'top', 1)}
+            >
               ▼
             </button>
           </div>
         )}
         {!archived && (
           <button
-            className="jGo startFocus"
+            className={done ? 'studyAgain' : 'jGo startFocus'}
             disabled={blocked}
             onClick={() => open({ view: 'focus', task: t })}
           >
-            Start Focus
+            {done ? 'Study again' : 'Start Focus'}
           </button>
         )}
         <button
@@ -304,10 +318,15 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
       <Glyph icon="Book" colour={data.context?.colour} />
       <b>{data.context?.title || data.context?.name || 'Study session'}</b>
       <span>{clock(time.remaining)}</span>
-      <button onClick={() => send({ type: time.running ? 'pause' : 'start' })}>
+      <button
+        onClick={(e) => {
+          if (e.detail < 2)
+            send({ type: time.running ? 'pause' : 'start', run: data.runId, phase: time.phaseIndex })
+        }}
+      >
         {time.running ? 'Pause' : 'Resume'}
       </button>
-      {demo && <button onClick={() => send({ type: 'end' })}>End demo lap</button>}
+      {demo && <button onClick={() => send({ type: 'end' })}>End demo session</button>}
     </div>
   )
   const filters = (
@@ -373,7 +392,13 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
     </h3>
   )
   return (
-    <div ref={root} className={'journal' + (data.settings.reduced ? ' jStill' : '')}>
+    <div
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && !dialog && !document.querySelector('dialog[open]')) exit()
+      }}
+      ref={root}
+      className={'journal' + (data.settings.reduced ? ' jStill' : '')}
+    >
       {data.error && <p role="alert">{data.error}</p>}
       <div className="journalNav">
         <div>
@@ -388,6 +413,7 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
                 aria-pressed={tab === x}
                 key={x}
                 onClick={() => {
+                  positions.current.set(tab, root.current?.scrollTop ?? 0)
                   show(x)
                   type('')
                 }}
@@ -396,12 +422,16 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
               </button>
             ))}
         </nav>
-        <button className="jBack" onClick={exit}>
-          {demo ? 'Exit demo' : '← Timer'}
-        </button>
+        {!demo && (
+          <button className="jBack" onClick={exit}>
+            {data.library.tab === 'routines' ? '← Routines' : '← Timer'}
+          </button>
+        )}
       </div>
       {demo && (
-        <div className="sampleNote">Practice journal · Fictional tasks, 10-second laps, no real saves</div>
+        <div className="sampleNote">
+          Practice journal · Fictional tasks, 10-second phases, no real saves
+        </div>
       )}
       {data.active && !time.complete && active}
       <ReflectionButton data={data} now={now} open={(item) => open({ view: 'reflect', item })} />
@@ -415,6 +445,18 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
       )}
       {tab === 'Today' && (
         <>
+          {quick}
+          {feedback && (
+            <div className="jToast" role="status">
+              {feedback}
+            </div>
+          )}
+          {!p.tasks.length && (
+            <p>
+              Start Focus links a task to your session. Edit goals to change your target or set zero for a
+              rest day.
+            </p>
+          )}
           {data.trainer?.profile.widget && <QuestSummary t={data.trainer} />}
           <div className="jBanner">
             <div className="jProgress">
@@ -428,13 +470,13 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
                 className="jMeter"
                 role="progressbar"
                 aria-label="Daily goal"
-                aria-valuenow={Math.min(100, Math.floor(schedule.done / Math.max(1, schedule.goal * 600)))}
+                aria-valuenow={progress.percent}
+                aria-valuetext={
+                  schedule.goal ? duration(schedule.done) + ' of ' + minutes(schedule.goal) : 'Rest day'
+                }
               >
                 {Array.from({ length: 24 }, (_, i) => (
-                  <i
-                    key={i}
-                    className={schedule.goal && schedule.done > i * schedule.goal * 2500 ? 'green' : ''}
-                  />
+                  <i key={i} className={i < progress.blocks ? 'green' : ''} />
                 ))}
               </div>
               <small>
@@ -455,8 +497,7 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
               <button onClick={() => open({ view: 'schedule', tasks: plan })}>Reschedule</button>
             </div>
           )}
-          {quick}
-          {!all && (
+          {!all && !!p.tasks.length && (
             <div className="jBlock topThree">
               <h3>
                 <Glyph icon="Star" size={26} />
@@ -470,7 +511,33 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
               )}
             </div>
           )}
-          {filters}
+          {!!p.tasks.length && filters}
+          {!!p.tasks.length &&
+            !filterList(
+              all
+                ? p.tasks
+                : [...groups.late, ...groups.due, ...groups.free, ...groups.done].filter(
+                    (t) => t.status === 'Completed' || !pinned.includes(t),
+                  ),
+            ).length && (
+              <div className="jEmpty" role="status">
+                {filter || priority || deadline || max
+                  ? 'No matching tasks · Try fewer filters.'
+                  : 'No more tasks for today. See All tasks for other dates.'}
+                {!!(filter || priority || deadline || max) && (
+                  <button
+                    onClick={() => {
+                      filterBy('')
+                      priorityBy('')
+                      setDeadline('')
+                      setMax('')
+                    }}
+                  >
+                    Clear filters
+                  </button>
+                )}
+              </div>
+            )}
           {all ? (
             <>
               {group('Open tasks', p.tasks.filter(activeTask))}
@@ -525,6 +592,7 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
               {showArchived ? 'Active subjects' : 'Archived subjects'}
             </button>
           </div>
+          <small>The IB starter list adds 10 editable subjects. You can rename or archive them.</small>
           <div className="jSubjects">
             <div>
               {tags.map((s, i) => (
@@ -539,6 +607,7 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
                   <div className="jOrder">
                     <button
                       disabled={i === 0}
+                      aria-label="Move subject up"
                       title="Move up"
                       onClick={() => move(s.id, 'subject', -1, tags[i - 1].id)}
                     >
@@ -546,6 +615,7 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
                     </button>
                     <button
                       disabled={i === tags.length - 1}
+                      aria-label="Move subject down"
                       title="Move down"
                       onClick={() => move(s.id, 'subject', 1, tags[i + 1].id)}
                     >
@@ -635,6 +705,9 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
                     ›
                   </button>
                 </div>
+                <div>
+                  {formatDay(selected)} · {listFor(selected).length} tasks below
+                </div>
                 <div className="jGrid">
                   {weekdays.map((x) => (
                     <b key={x}>{x}</b>
@@ -648,6 +721,7 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
                         className={
                           (first(d) !== first(selected) ? 'outside ' : '') + (d === today ? 'now' : '')
                         }
+                        aria-label={formatDay(d) + ' · ' + entries.length + ' tasks'}
                         aria-pressed={d === selected}
                         onClick={() => select(d)}
                         onDragOver={(e) => e.preventDefault()}
@@ -685,6 +759,11 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
             )}
             <div className={grid ? 'compactRows' : ''}>
               {quick}
+              {feedback && (
+                <div className="jToast" role="status">
+                  {feedback}
+                </div>
+              )}
               {!grid && p.tasks.some((t) => overdue(t, now)) && (
                 <div className="jBlock">
                   <h3>Overdue</h3>
@@ -724,11 +803,7 @@ export function Journal({ data, now }: { data: Snapshot; now: number }) {
           </label>
         </div>
       )}
-      {feedback && (
-        <div className="jToast" role="status">
-          {feedback}
-        </div>
-      )}
+
       {dialog?.view === 'task' && (
         <TaskForm
           {...props}

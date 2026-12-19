@@ -173,7 +173,7 @@ export function GardenView({
     <div className="orchard">
       {demo && (
         <div className="demoHead">
-          <button onClick={() => action('back')}>‹ Back</button>Garden demo
+          Garden demo
           <select
             aria-label="Practice courier"
             disabled={waiting}
@@ -239,7 +239,7 @@ export function GardenView({
           {berries(p.berries)}
         </strong>
         <div>
-          {p.minutes} / {minutesPerBerry} min to next berry
+          {p.minutes} / {minutesPerBerry} min to next study berry
         </div>
       </div>
       <div className="feedRow">
@@ -260,6 +260,12 @@ export function GardenView({
           {goal ? berries(goal - eaten) + ' to size ' + (i + 2) : 'Fully grown! Always room for berries.'}
         </div>
       </div>
+      {!demo && (
+        <div className="planHint">
+          Feed Snorlax to grow. Quest bonuses go straight into the basket and leave study progress
+          unchanged.
+        </div>
+      )}
       {demo ? (
         <div className="demoControls">
           <div className="group">

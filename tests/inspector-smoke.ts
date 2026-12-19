@@ -75,7 +75,7 @@ async function run() {
   await click('Play', '.inspector button')
   await wait(470)
   assert(!(await js("document.querySelector('.inspector figcaption').innerText.endsWith('1/8')")))
-  await click('‹ Back')
+  await click('Exit demo')
   dispatch({ type: 'size', value: 3 })
   const area = screen.getPrimaryDisplay().workArea
   for (const c of companions) {

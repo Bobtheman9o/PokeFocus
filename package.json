@@ -21,6 +21,7 @@
     "roster-sheet": "tsx tools/roster-sheet.ts",
     "environment-sheet": "tsx tools/environment-sheet.ts",
     "environment-smoke": "npm run build && esbuild tests/environment-smoke.ts --bundle --platform=node --format=cjs --external:electron --outfile=build/environment-smoke.cjs && electron build/environment-smoke.cjs",
+    "reliability-smoke": "npm run build && esbuild tests/reliability-smoke.ts --bundle --platform=node --format=cjs --external:electron --outfile=build/reliability-smoke.cjs && electron build/reliability-smoke.cjs",
     "smoke": "npm run build && esbuild tests/smoke.ts --bundle --platform=node --format=cjs --external:electron --outfile=build/smoke.cjs && electron build/smoke.cjs"
   },
   "dependencies": {

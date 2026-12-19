@@ -191,7 +191,6 @@ export function Viewer({ data, close }: { data: Snapshot; close: () => void }) {
     <section className="viewer">
       <div className="viewTitle">
         <h2>Animation viewer</h2>
-        <button onClick={close}>‹ Back</button>
       </div>
       <div className="group tabs">
         {tabs.map((name) => (

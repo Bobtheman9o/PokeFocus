@@ -47,7 +47,7 @@ function persist(work: () => void) {
 function sync() {
   if (study.settle(Date.now()) && !study.journal) layoutPanel()
   const view = snapshot()
-  const { planner, trainer, ...desktop } = view
+  const { planner, trainer, review, ...desktop } = view
   if (desktop.context && planner?.privateTitles) desktop.context = { ...desktop.context, title: '' }
   const state = view.session
   for (const window of [panel, overlay]) {
@@ -90,8 +90,9 @@ function layoutPanel() {
   const area = screen.getDisplayMatching(panel.getBounds()).workArea
   const { session, library } = study
   if (study.journal) {
+    const previous = compact ? panel.getBounds() : expanded
     if (!compact) compact = panel.getBounds()
-    const bounds = expanded ?? { width: 1020, height: 806 }
+    const bounds = previous ?? { width: 1020, height: 806 }
     const width = Math.min(bounds.width, area.width),
       height = Math.min(bounds.height, area.height - 8)
     panel.setResizable(true)
@@ -99,8 +100,17 @@ function layoutPanel() {
     panel.setBounds({
       width,
       height,
-      x: Math.round(area.x + (area.width - width) / 2),
-      y: Math.round(area.y + (area.height - height) / 2),
+      x: Math.max(
+        area.x,
+        Math.min(previous?.x ?? Math.round(area.x + (area.width - width) / 2), area.x + area.width - width),
+      ),
+      y: Math.max(
+        area.y,
+        Math.min(
+          previous?.y ?? Math.round(area.y + (area.height - height) / 2),
+          area.y + area.height - height,
+        ),
+      ),
     })
     return
   }
@@ -110,13 +120,7 @@ function layoutPanel() {
     panel.setResizable(false)
   }
   const height = Math.min(
-    session.mode === 40
-      ? 898
-      : session.mode
-        ? 870
-        : library.tab === 'routines' || session.routine
-          ? 864
-          : 758,
+    session.mode === 40 ? 898 : session.mode ? 870 : library.tab === 'routines' ? 864 : 758,
     area.height - 12,
   )
   const width = Math.min(436, area.width)

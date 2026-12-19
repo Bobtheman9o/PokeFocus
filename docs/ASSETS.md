@@ -37,6 +37,8 @@ The [overview](../art/stats-overview.png), [activity maps](../art/stats-activity
 
 ## Previews
 
+The [6B.1 screenshots](milestone-6b1-report.md) show the existing local artwork in Windows Electron panels and quick menus. Tasks, statistics and trainer data come from disposable profiles.
+
 | Generator | Tracked output |
 | --- | --- |
 | [sheet.ts](../tools/sheet.ts) | [Pose sheet](../art/animation-review.png) and [icon](../art/icon.png) |

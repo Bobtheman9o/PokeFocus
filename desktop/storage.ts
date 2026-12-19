@@ -336,6 +336,11 @@ export class Saves {
     this.transaction(() => samplePlanner(this.db, now))
     return this.planner()
   }
+  studyTime(run: string) {
+    return Number(
+      this.db.prepare('SELECT coalesce(sum(ms),0) ms FROM productive WHERE run_id=?').get(run)!.ms,
+    )
+  }
   context(run: string): Context | undefined {
     const r = this.db.prepare('SELECT context FROM run_context WHERE run_id=?').get(run)
     if (r) {

@@ -1,3 +1,7 @@
+import { Sheet } from './JournalForms'
+import { consequence } from './touch'
+import { duration } from './planner'
+import './usability.css'
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState } from 'react'
 import { read, styles, type Style, type Pose, type Snapshot } from './session'
@@ -123,6 +127,8 @@ function Duration({ value, disabled }: { value: number; disabled: boolean }) {
   )
 }
 function Panel() {
+  const [confirm, ask] = useState<{ end: boolean; run: string; phase: number }>()
+  const [reviewed, markReviewed] = useState<string>()
   const [reflection, reflect] = useState<Reflection>()
   const [again, repeat] = useState<Task>()
   const [data, setData] = useState<Snapshot>()
@@ -178,14 +184,23 @@ function Panel() {
     const timer = setInterval(() => setNow(Date.now()), data?.journal ? (liveJournal ? 500 : 15000) : 80)
     return () => clearInterval(timer)
   }, [ticking, data?.journal, liveJournal])
+  const phase = data && read(data.session, now).phaseIndex
+  useEffect(() => {
+    if (confirm && (confirm.run !== data?.runId || confirm.phase !== phase)) ask(undefined)
+  }, [phase, data?.runId, confirm])
+  useEffect(() => {
+    if ((data?.review || data?.runId) && !data.journal) document.querySelector('main')?.scrollTo(0, 0)
+  }, [data?.review?.run, data?.journal, data?.runId])
   if (!data) return null
   const { session: s, monitors } = data
   const time = read(s, now)
-  const { running, complete, remaining, progress } = time
-  const paused = !running && !complete && s.bank > 0
+  const { running, complete, remaining } = time
+  const paused = !running && !complete && (data.active || s.bank > 0)
+  const review = data.review && reviewed !== data.review.run ? data.review : undefined
   const test = !!s.mode
   const routines = !test && (data.context ? !!s.routine : data.library.tab === 'routines')
-  const locked = running || (!test && data.active)
+  const returning = !test && complete && (!time.returned || busy(data.garden, now))
+  const locked = running || (!test && data.active) || returning
   const inGarden = gardenOpen || data.garden.demo
   function choose(tab: 'timer' | 'routines') {
     visit(false)
@@ -194,11 +209,18 @@ function Panel() {
   }
   const label = running
     ? 'Pause'
-    : complete && s.routine
-      ? 'Run again'
-      : paused && (!s.routine || time.elapsed > 0)
+    : returning
+      ? 'Finishing…'
+      : paused
         ? 'Resume'
-        : 'Start'
+        : complete
+          ? 'Run again'
+          : 'Start'
+  const progress = complete && !test && !returning ? 0 : time.progress
+  const decide = (end: boolean) => {
+    if (data.runId) ask({ end, run: data.runId, phase: time.phaseIndex })
+    else if (test) send({ type: end ? 'end' : 'reset' })
+  }
   const movementControl = (
     <div className="row">
       <label htmlFor="style">
@@ -219,13 +241,66 @@ function Panel() {
   )
   const update = (patch: Partial<Settings>) =>
     send({ type: 'environment', value: { ...data.settings, ...patch } })
+  const exitDemo = () => {
+    if (data.training) send({ type: 'trainer', demo: true, edit: { op: 'close' } })
+    else if (data.journal) send({ type: 'journal', demo: true, open: false })
+    else if (data.lab) send({ type: 'lab', value: null })
+    else if (data.garden.demo) send({ type: 'demo', action: 'back' })
+    else if (data.collection.practice) send({ type: 'practice', action: 'back' })
+    else {
+      show(false)
+      setDemo(null)
+      setCycle(undefined)
+    }
+  }
+  const inDemo =
+    test && (data.journal || data.lab || data.garden.demo || data.collection.practice || viewer || demo)
   const mode = (value: number) => send({ type: 'mode', value })
   return (
-    <main className={data.journal ? 'bookOpen' : ''}>
+    <main
+      data-test={test}
+      data-still={settings.reduced}
+      className={data.journal ? 'bookOpen' : ''}
+      onKeyDownCapture={(e) => {
+        if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target instanceof HTMLButtonElement)
+          e.preventDefault()
+      }}
+    >
+      {confirm && confirm.run === data.runId && confirm.phase === phase && !complete && (
+        <Sheet
+          title={confirm.end ? 'End session?' : s.routine ? 'Restart phase?' : 'Restart timer?'}
+          close={() => ask(undefined)}
+        >
+          <div className="jReflect">
+            <p>{consequence(s, confirm.end)}</p>
+            <div className="paperActions">
+              <button data-first onClick={() => ask(undefined)}>
+                Keep studying
+              </button>
+              <button
+                className="end"
+                onClick={() => {
+                  send({ type: confirm.end ? 'end' : 'restart', run: confirm.run, phase: confirm.phase })
+                  ask(undefined)
+                }}
+              >
+                {confirm.end ? 'End session' : 'Restart'}
+              </button>
+            </div>
+          </div>
+        </Sheet>
+      )}
       <header>
         <Ball />
         <h1>PokéFocus</h1>
-        {!data.journal &&
+        {test && <small className="testMark">No saves</small>}
+        {inDemo && (
+          <button className="petButton" onClick={exitDemo}>
+            Exit demo
+          </button>
+        )}
+        {!inDemo &&
+          !data.journal &&
           !data.lab &&
           !data.recovery &&
           !data.collection.discovery &&
@@ -334,7 +409,7 @@ function Panel() {
                 checked={settings.reduced}
                 onChange={() => update({ reduced: !settings.reduced })}
               />{' '}
-              Reduce motion
+              Reduced motion
             </label>
             <label>
               <input
@@ -409,6 +484,25 @@ function Panel() {
                 </button>
               </div>
             )}
+            {review && !dex && !inGarden && (
+              <div className="sessionReview" role="status">
+                <strong>{review.finished ? 'Session complete' : 'Session ended · saved to History'}</strong>
+                <div>{review.title || review.plan}</div>
+                {review.title && <small>{review.plan}</small>}
+                <div>
+                  {duration(review.ms)} study time · {review.studyXp} study XP · {review.berries} study{' '}
+                  {review.berries === 1 ? 'berry' : 'berries'}
+                </div>
+                {!!review.bonusXp && (
+                  <div>
+                    Badges & quests · {review.bonusXp} XP · {review.bonusBerries} bonus{' '}
+                    {review.bonusBerries === 1 ? 'berry' : 'berries'}
+                  </div>
+                )}
+                <small>Completed phases · {review.phases.join(' → ') || 'None'}</small>
+                <button onClick={() => markReviewed(review.run)}>Done reviewing</button>
+              </div>
+            )}
             {data.planner && (
               <>
                 <ReflectionButton data={data} now={now} open={reflect} />
@@ -437,7 +531,14 @@ function Panel() {
               </>
             )}
             {dex ? (
-              <Pokedex data={data} now={now} />
+              <Pokedex
+                data={data}
+                now={now}
+                garden={() => {
+                  browse(false)
+                  visit(true)
+                }}
+              />
             ) : inGarden ? (
               <GardenView
                 data={data}
@@ -447,6 +548,9 @@ function Panel() {
               />
             ) : (
               <>
+                {review && !returning && (
+                  <div className="nextPlan">Next session · {s.routine?.name ?? 'Single timer'}</div>
+                )}
                 <Garden
                   session={s}
                   garden={data.garden}
@@ -459,18 +563,26 @@ function Panel() {
                     {[data.context.name, data.context.title].filter(Boolean).join(' · ')}
                   </div>
                 )}
-                {s.routine && <PhaseLine routine={s.routine} time={time} />}
+                {s.routine && (!complete || returning || test) && (
+                  <PhaseLine routine={s.routine} time={time} />
+                )}
                 {(!routines || s.routine) && (
                   <>
                     <div className="timer">
                       <Icon name="star" />
-                      <time>{clock(remaining)}</time>
+                      <time>
+                        {clock(
+                          complete && !test && !returning
+                            ? (s.routine?.phases[0].minutes ?? s.minutes) * 60
+                            : remaining,
+                        )}
+                      </time>
                       <Icon name="star" />
                     </div>
                     <div
                       className="track"
                       role="progressbar"
-                      aria-label="Lap progress"
+                      aria-label="Phase progress"
                       aria-valuenow={Math.round(progress * 100)}
                     >
                       <div style={{ width: progress * 100 + '%' }} />
@@ -481,25 +593,33 @@ function Panel() {
                     <div className="controls">
                       <button
                         className="primary"
+                        disabled={returning}
                         onClick={(e) => {
-                          if (e.detail < 2) send({ type: running ? 'pause' : 'start' })
+                          if (e.detail < 2)
+                            send({
+                              type: running ? 'pause' : 'start',
+                              run: data.runId,
+                              phase: time.phaseIndex,
+                            })
                         }}
                       >
                         <Icon name={running ? 'pause' : 'play'} />
                         {label}
                       </button>
-                      <button onClick={() => send({ type: 'reset' })}>
-                        <Icon name="reset" />
-                        Reset
-                      </button>
-                      <button
-                        className="end"
-                        title="End session and hide the desktop pet"
-                        onClick={() => send({ type: 'end' })}
-                      >
-                        <Icon name="end" />
-                        End
-                      </button>
+                      {(test || (data.active && !complete)) && (
+                        <>
+                          <button
+                            className="restart"
+                            disabled={!test && !time.elapsed}
+                            onClick={() => decide(false)}
+                          >
+                            {test ? 'Reset' : s.routine ? 'Restart phase' : 'Restart timer'}
+                          </button>
+                          <button className="end" onClick={() => decide(true)}>
+                            End
+                          </button>
+                        </>
+                      )}
                     </div>
                     <div className="divider" />
                   </>
@@ -628,7 +748,15 @@ function Panel() {
                       <Icon name="clock" />
                       Duration
                     </label>
-                    <Duration value={s.minutes} disabled={running || paused} />
+                    <Duration value={s.minutes} disabled={locked || paused || returning} />
+                  </div>
+                )}
+                {!test && !data.active && !review && (
+                  <div className="planHint">
+                    Start shows your pet
+                    {settings.touch.mode !== 'Ghost' ? ' · Right-click it for controls' : ''}. Link tasks in
+                    Study. Earn a berry per 5 study minutes in finished sessions, then feed Snorlax in
+                    Garden.
                   </div>
                 )}
                 {test && movementControl}
@@ -675,11 +803,11 @@ function Panel() {
                 className="switch"
                 role="switch"
                 aria-checked={s.visible && (!time.returned || tripAge(data.garden.trip, now) < desktopMs)}
-                title="Show or hide the desktop companion"
+                title="Start shows the pet automatically. Toggle its current visibility."
                 onClick={() => send({ type: 'visibility' })}
               >
                 <i />
-                Desktop pet
+                {data.active || returning || test ? 'Desktop pet' : 'Show pet while idle'}
               </button>
               {(test || settings.developer) && (
                 <button

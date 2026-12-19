@@ -116,10 +116,10 @@ function Tasks({ t, demo, weekly = false }: { weekly?: boolean } & Props) {
             </span>
             {!weekly && !t.replaced && !q.complete && (
               <button
-                aria-label={'Replace ' + q.label}
+                aria-label={'Replace ' + q.label + ' · uses today’s only free replacement'}
                 onClick={() => stamp(demo, { op: 'replace', date: q.date, id: q.id })}
               >
-                Replace
+                Replace · 1 free today
               </button>
             )}
           </div>
@@ -143,11 +143,9 @@ function Cabinet({ t, demo }: Props) {
   const pinned = t.look.showcase
   const ratio = (b: Badge) => t.metrics[b.metric] / b.target
   const visible = badges.filter((b) => category === 'All categories' || b.category === category)
-  const close = visible
-    .filter((b) => !t.unlocked[b.id] && ratio(b) > 0)
-    .sort((a, b) => ratio(b) - ratio(a))
-    .slice(0, 3)
-  const list = visible.filter((b) => status === 'All' || (status === 'Unlocked') === !!t.unlocked[b.id])
+  const list = visible
+    .filter((b) => status === 'All' || (status === 'Unlocked') === !!t.unlocked[b.id])
+    .sort((a, b) => Number(!!t.unlocked[b.id]) - Number(!!t.unlocked[a.id]) || ratio(b) - ratio(a))
   const tile = (b: Badge) => {
     const date = t.unlocked[b.id],
       on = pinned.includes(b.id)
@@ -213,12 +211,6 @@ function Cabinet({ t, demo }: Props) {
         </select>
         <span>Showcase · {pinned.length}/3</span>
       </div>
-      {status !== 'Unlocked' && !!close.length && (
-        <>
-          <h3>Almost there</h3>
-          <div className="trGrid">{close.map(tile)}</div>
-        </>
-      )}
       <h3>Trophy cabinet</h3>
       <div className="trGrid">{list.map(tile)}</div>
       {!list.length && <p>No badges match these filters yet.</p>}
@@ -345,7 +337,20 @@ function Card({
       <div>
         <canvas
           className="trCard"
-          aria-label={'Trainer Card · Level ' + level + ' · ' + t.xp + ' XP'}
+          role="img"
+          aria-label={
+            'Trainer Card · Level ' +
+            level +
+            ' · ' +
+            t.xp +
+            ' XP · ' +
+            t.look.avatar +
+            ' · ' +
+            companion(t.equipped).name +
+            ' · ' +
+            (t.look.showcase.map((id) => badges.find((b) => b.id === id)?.name).join(', ') ||
+              'No badges pinned')
+          }
           width="960"
           height="600"
           ref={canvas}
@@ -379,11 +384,11 @@ function Card({
           </div>
           <Bar value={meter(t.xp).fraction} />
           <p>Favourite · {companion(t.favourite).name}</p>
-          <p>Every productive minute earns 1 XP. Short sessions add up, even when you stop early.</p>
+          <p>Each minute of study time earns 1 XP. Short sessions add up, even when you stop early.</p>
           <button onClick={() => show('Quests')}>
             Quests · {t.quests.filter((q) => q.complete).length} / 6
           </button>
-          <button onClick={() => show('Trophies')}>Choose showcase badges</button>
+          <button onClick={() => show('Trophies')}>Fill badge slots</button>
           <button onClick={() => show('Style')}>Edit Trainer Card</button>
           <p>
             {t.rest
@@ -451,7 +456,11 @@ export function Trainer({ data }: { data: Snapshot }) {
             </button>
           ))}
         </nav>
-        <button onClick={() => stamp(demo, { op: 'close' })}>{demo ? 'Exit demo' : '← Timer'}</button>
+        {!demo && (
+          <button onClick={() => stamp(demo, { op: 'close' })}>
+            {data.library.tab === 'routines' ? '← Routines' : '← Timer'}
+          </button>
+        )}
       </div>
       {demo && <Lab t={t} />}
       {tab === 'Trophies' ? (
@@ -482,10 +491,6 @@ export function Reward({ data }: { data: Snapshot }) {
   useEffect(() => {
     let elapsed = 0
     return whileVisible(() => {
-      if (elapsed >= 8000 && !expanded) {
-        dismiss()
-        return
-      }
       if (up && ref.current)
         paint(ref.current.getContext('2d')!, t.equipped, 'Celebrating', reduced ? 320 : elapsed)
       if (up && actor.current) {
@@ -494,7 +499,7 @@ export function Reward({ data }: { data: Snapshot }) {
         avatar(c, avatars.indexOf(t.look.avatar), reduced ? 0 : elapsed, !reduced && elapsed < 4000)
       }
       elapsed += 80
-      return expanded && reduced ? undefined : 80
+      return reduced || !up || elapsed > 8000 ? undefined : 80
     })
   }, [expanded, n.id, up, reduced, t.equipped, t.look.avatar])
   return (
@@ -512,33 +517,30 @@ export function Reward({ data }: { data: Snapshot }) {
           <i key={i} />
         ))}
       </div>
-      <div>
-        <h3>
-          {up
-            ? 'Level ' + level + '!'
-            : n.rewards.length === 1
-              ? badge
-                ? 'Badge unlocked!'
-                : 'Quest complete!'
-              : 'Rewards earned'}
-        </h3>
-        <strong>
-          +{n.xp - n.before} XP · {n.xp} total
-        </strong>
+      <div className="rewardInfo">
+        <h3>{up ? 'Level ' + level + '!' : 'Rewards saved'}</h3>
+        <strong>{n.xp} XP total · includes earlier awards</strong>
         <Bar value={meter(n.xp).fraction} />
-        {n.rewards.slice(0, expanded ? undefined : 2).map((r, i) => (
-          <div key={i}>
-            {r.title} · +{r.xp} XP{r.berry ? ' · ' + r.berry + (r.berry === 1 ? ' berry' : ' berries') : ''}
-            {r.gift ? ' · ' + r.gift : ''}
-          </div>
-        ))}
-        {n.rewards.length > 2 && (
-          <button onClick={() => expand(!expanded)}>
-            {expanded ? 'Show less' : 'All ' + n.rewards.length + ' rewards'}
-          </button>
-        )}
+        <div className="rewardActions">
+          {n.rewards.length > 1 && (
+            <button aria-expanded={expanded} onClick={() => expand(!expanded)}>
+              {expanded ? 'Show less' : 'All ' + n.rewards.length + ' rewards'}
+            </button>
+          )}
+          <button onClick={dismiss}>Dismiss</button>
+        </div>
       </div>
-      <button onClick={dismiss}>Skip</button>
+      {n.rewards.length > 0 && (
+        <div className="rewardList" tabIndex={0} aria-label="Rewards already credited">
+          {n.rewards.slice(expanded ? 0 : -1).map((r, i) => (
+            <div key={i}>
+              {r.badge ? 'Badge' : 'Quest bonus'} · {r.title} · {r.xp} XP
+              {r.berry ? ' · ' + r.berry + (r.berry === 1 ? ' berry' : ' berries') : ''}
+              {r.gift ? ' · ' + r.gift : ''}
+            </div>
+          ))}
+        </div>
+      )}
     </aside>
   )
 }

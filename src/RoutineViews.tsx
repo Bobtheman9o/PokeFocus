@@ -29,7 +29,7 @@ export function RoutinePicker({
   if (!r)
     return (
       <div className="empty">
-        <strong>Plan your first lap</strong>
+        <strong>Plan your first routine</strong>
         <p>Choose your phases and set how long each lasts.</p>
         <button onClick={create}>+ New routine</button>
       </div>
@@ -92,16 +92,22 @@ export function RoutinePicker({
           ))}
         </div>
       ) : (
-        <div className="group routineActions">
-          <button onClick={create}>+ New</button>
-          <button onClick={() => open(r)}>Edit</button>
-          <button
-            onClick={() => open({ ...r, id: crypto.randomUUID(), name: r.name.slice(0, 55) + ' copy' })}
-          >
-            Duplicate
-          </button>
-          <button onClick={() => ask(true)}>Delete</button>
-        </div>
+        <>
+          <div className="planHint">
+            <strong>{totalMinutes(r)} min total</strong> ·{' '}
+            {r.phases.map((p) => p.name + ' ' + p.minutes + 'm').join(' → ')}
+          </div>
+          <div className="group routineActions">
+            <button onClick={create}>+ New</button>
+            <button onClick={() => open(r)}>Edit</button>
+            <button
+              onClick={() => open({ ...r, id: crypto.randomUUID(), name: r.name.slice(0, 55) + ' copy' })}
+            >
+              Duplicate
+            </button>
+            <button onClick={() => ask(true)}>Delete</button>
+          </div>
+        </>
       )}
     </div>
   )
@@ -149,7 +155,7 @@ export function Editor({ data, draft, close }: { data: Snapshot; draft: Routine;
       <div className="viewTitle">
         <h2>{editing ? 'Edit routine' : 'New routine'}</h2>
         <span>
-          {rows.length} {rows.length === 1 ? 'lap' : 'laps'}
+          {rows.length} {rows.length === 1 ? 'phase' : 'phases'}
         </span>
       </div>
       <form
@@ -178,7 +184,12 @@ export function Editor({ data, draft, close }: { data: Snapshot; draft: Routine;
         </label>
         <div className="phaseList" ref={list}>
           {rows.map((p, i) => (
-            <div className="phaseEdit" key={p.key} data-kind={p.kind}>
+            <div
+              className="phaseEdit"
+              onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'nearest' })}
+              key={p.key}
+              data-kind={p.kind}
+            >
               <div className="phaseTop">
                 <span className="lapNumber">{i + 1}</span>
                 <select
@@ -253,7 +264,10 @@ export function Editor({ data, draft, close }: { data: Snapshot; draft: Routine;
           type="button"
           className="addPhase"
           onClick={() => {
-            set([...rows, row(focus())])
+            set([
+              ...rows,
+              row(rows.at(-1)?.kind === 'Focus' ? { kind: 'Break', name: 'Break', minutes: 5 } : focus()),
+            ])
             focusRow(rows.length)
           }}
         >
@@ -296,7 +310,7 @@ export function PhaseLine({ routine: r, time: t }: { routine: Routine; time: Ret
         </span>
       </div>
       <div>
-        <span>{t.complete ? 'All laps finished' : next ? 'Next · ' + next.name : 'Final lap'}</span>
+        <span>{t.complete ? 'All phases finished' : next ? 'Next · ' + next.name : 'Final phase'}</span>
         <span>{clock(t.totalRemaining)} total left</span>
       </div>
     </div>
@@ -323,7 +337,10 @@ export function Recovery({ data }: { data: Snapshot }) {
         </button>
         <button onClick={() => send({ type: 'discard' })}>Discard</button>
       </div>
-      <p>Discard ends this session. Your saved routines stay in the library.</p>
+      <p>
+        Discard ends this session. Study time and XP stay in History and Trainer. No study berries,
+        friendship or egg progress.
+      </p>
     </section>
   )
 }

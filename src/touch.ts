@@ -208,13 +208,24 @@ export function interactive(v: Snapshot, now: number) {
     !t.returned
   )
 }
+export function consequence(s: Session, ending: boolean) {
+  if (s.mode) return 'Change this practice session? No study time is saved.'
+  if (ending)
+    return 'Study time and XP stay. Ending now gives no study berries, friendship or egg progress.'
+  return (
+    'Restart this ' +
+    (s.routine ? 'phase' : 'timer') +
+    ' and pause? Study time stays. Only the final attempt counts for session rewards.'
+  )
+}
 export type Quick = 'pause' | 'start' | 'reset' | 'end' | 'visibility' | 'open' | 'garden' | 'close'
 export function menuItems(v: Snapshot, now: number): Quick[] {
   if (!interactive(v, now)) return []
   const t = read(v.session, now),
     active = !t.complete && (t.running || v.active || t.totalElapsed > 0)
   const items: Quick[] = []
-  if (active) items.push(t.running ? 'pause' : 'start', 'reset')
+  if (active) items.push(t.running ? 'pause' : 'start')
+  if (active && t.elapsed > 0) items.push('reset')
   items.push('open')
   if (!v.session.mode || v.lab) items.push('garden')
   items.push('visibility')

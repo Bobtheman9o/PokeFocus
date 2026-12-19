@@ -21,6 +21,7 @@ import {
   overdue,
   todayGroups,
   workload,
+  goalProgress,
   type Task,
   type JournalEdit,
   type TaskFields,
@@ -526,4 +527,70 @@ test('moving an individual weekly task keeps later study dates and deadlines int
   edit({ op: 'schedule', ids: [root.id], date: shift(today, 1) })
   assert.equal(p().tasks[0].due, root.due)
   assert.deepEqual(p().tasks[1], next)
+})
+
+test('restart rewinds a linked timer, keeps one session, and banks each attempt exactly once', (t) => {
+  const { add, start, view, send, bank, p, reopen, sql, edit } = fixture(t)
+  const task = add()
+  send({ type: 'minutes', value: 1 })
+  start(task)
+  const run = view().runId!
+  send({ type: 'restart', run, phase: 0 }, base + 31000)
+  send({ type: 'restart', run, phase: 0 }, base + 31001)
+  assert.equal(view().session.bank, 0)
+  assert.equal(view().session.since, null)
+  assert.equal(view().runId, run)
+  reopen()
+  assert(view().recovery)
+  send({ type: 'recover' }, base + minute)
+  bank(base + 2 * minute)
+  bank(base + 3 * minute)
+  const review = view().review!
+  assert.equal(review.title, task.title)
+  assert.equal(review.ms, 91000)
+  assert.equal(review.studyXp, 1)
+  assert.deepEqual(review.phases, ['Timer'])
+  assert.equal(p().actual[task.id], 91000)
+  assert.equal(sql('SELECT attempt FROM run_context')[0].attempt, 1)
+  assert.equal(sql('SELECT * FROM runs').length, 1)
+  const reflect = { op: 'reflect', run, result: 'Finished the task', note: '' } as const
+  edit(reflect, base + 3 * minute)
+  const total = view().trainer!.xp
+  const notice = view().trainer!.notice!
+  edit(reflect, base + 3 * minute)
+  reopen()
+  assert.equal(view().trainer!.xp, total)
+  assert.equal(p().tasks[0].status, 'Completed')
+  assert.equal(view().trainer!.notice!.id, notice.id)
+  send({ type: 'trainer', demo: false, edit: { op: 'seen', id: notice.id } }, base + 4 * minute)
+  reopen()
+  assert.equal(view().trainer!.xp, total)
+  assert.equal(view().trainer!.notice, undefined)
+})
+
+test('old confirmation cannot end another session or rewind the next phase', (t) => {
+  const { send, view, bank } = fixture(t)
+  send({ type: 'tab', value: 'routines' })
+  send({ type: 'start' })
+  const run = view().runId!
+  send({ type: 'restart', run, phase: 0 }, base + 4 * minute)
+  assert.equal(view().session.since, base)
+  send({ type: 'end', run, phase: 1 }, base + 4 * minute)
+  assert.equal(view().review!.ms, 4 * minute)
+  assert.deepEqual(view().review!.phases, ['Preparation'])
+  send({ type: 'start' }, base + 5 * minute)
+  send({ type: 'end', run, phase: 0 }, base + 5 * minute)
+  assert(view().active)
+  bank(base + 35 * minute)
+  assert.equal(view().review!.studyXp, 25)
+  assert.equal(view().review!.berries, 5)
+  assert.equal(view().review!.phases.length, 4)
+})
+
+test('short efforts do not light a full goal block, including on rest days', () => {
+  assert.deepEqual(goalProgress(5299, 180), { blocks: 0, percent: 0 })
+  assert.equal(goalProgress(65000, 180).blocks, 0)
+  assert.equal(goalProgress(450000, 180).blocks, 1)
+  assert.deepEqual(goalProgress(99999999, 180), { blocks: 24, percent: 100 })
+  assert.deepEqual(goalProgress(60000, 0), { blocks: 0, percent: 0 })
 })
