@@ -229,7 +229,7 @@ export function EnvironmentView({ data, settings: s, demo, change, cycle, setCyc
   return (
     <section className={'environment' + (demo ? ' sandbox' : '')}>
       <div className="envBar">
-        <button onClick={close}>‹ Back</button>
+        {!demo && <button onClick={close}>‹ Back</button>}
         <strong>{demo ? 'Environment demo' : 'Garden settings'}</strong>
         {demo ? (
           <button onClick={photo} title="Save the garden as a PNG in .local/seven/photos">
@@ -346,6 +346,7 @@ export function SoundOptions({
           toggle={() => update({ background: !s.background })}
         />
       </div>
+      {!s.audio && <small>Muted · Levels saved. Turn on Audio for sound, including while minimised.</small>}
       <Choice
         name="Soundscape"
         values={soundscapes}

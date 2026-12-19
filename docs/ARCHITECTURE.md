@@ -90,6 +90,10 @@ The Study planner demo creates its own SQLite database in memory and closes it o
 
 [Collection rules](../src/collection.ts) feed both the picker and the [SQLite transaction](../desktop/collection.ts). A new profile owns only Pikachu and starts with an empty nest. The first selection offers three 30-minute Common eggs. Subsequent choices exclude owned species and use their normal times. The hatch transaction checks species, rarity and duration again. Trophy thresholds and card totals use registry length.
 
+## Session review
+
+The study controller builds a panel-only review from the frozen context and committed productive intervals. A restart command carries the run ID and phase index. On acceptance the existing attempt ledger banks time and resets the phase paused. The review lasts until dismissal, a subsequent session or app exit. Pending reward entries may include the run ID to distinguish session bonuses from earlier awards. Older entries remain readable. The notice total comes from the XP ledger and acknowledgement only clears presentation rows.
+
 ## Trainer progression
 
 [Trainer poses](../src/trainers.ts) rasterise 96 × 128 contours with whole-pixel offsets. The panel plays individual idle and celebration beats only while visible. Reduced motion fixes the pose. A separate export canvas renders a deterministic standing frame, including the equipped partner and the three showcase slots.

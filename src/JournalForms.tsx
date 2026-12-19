@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { totalMinutes } from './routines'
 import { species } from './collection'
 import { busy } from './rewards'
 import {
@@ -40,12 +41,23 @@ export function Sheet({
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const el = ref.current!
+    const opener = document.activeElement
     el.showModal()
-    el.querySelector<HTMLElement>('[data-first]')?.focus()
-    return () => el.close()
+    const first = el.querySelector<HTMLElement>('[data-first]')
+    first?.focus()
+    if (first instanceof HTMLInputElement && first.type === 'text') {
+      first.setSelectionRange(0, 0)
+      first.scrollLeft = 0
+    }
+    el.scrollTop = 0
+    return () => {
+      el.close()
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true })
+    }
   }, [])
   return (
     <dialog
+      aria-label={title}
       className="paper"
       ref={ref}
       onCancel={(e) => {
@@ -167,37 +179,41 @@ export function SubjectForm({ data, p, edit, close, subject }: BookProps & { sub
             onChange={(e) => change({ level: e.target.value })}
           />
         </label>
-        <div className="whole jSwatches">
-          {colours.map((c) => (
-            <button
-              type="button"
-              key={c}
-              aria-pressed={c === s.colour}
-              aria-label={'Colour ' + c}
-              style={{ background: c }}
-              onClick={() => change({ colour: c })}
+        <details className="whole">
+          <summary>Colour and icon</summary>
+          <div className="whole jSwatches">
+            {colours.map((c) => (
+              <button
+                type="button"
+                key={c}
+                aria-pressed={c === s.colour}
+                aria-label={'Colour ' + c}
+                style={{ background: c }}
+                onClick={() => change({ colour: c })}
+              />
+            ))}
+            <input
+              aria-label="Custom colour"
+              type="color"
+              value={s.colour}
+              onChange={(e) => change({ colour: e.target.value })}
             />
-          ))}
-          <input
-            aria-label="Custom colour"
-            type="color"
-            value={s.colour}
-            onChange={(e) => change({ colour: e.target.value })}
-          />
-        </div>
-        <div className="whole jIcons">
-          {icons.map((icon) => (
-            <button
-              type="button"
-              key={icon}
-              title={icon}
-              aria-pressed={s.icon === icon}
-              onClick={() => change({ icon })}
-            >
-              <Glyph icon={icon} colour={s.colour} />
-            </button>
-          ))}
-        </div>
+          </div>
+          <div className="whole jIcons">
+            {icons.map((icon) => (
+              <button
+                type="button"
+                key={icon}
+                aria-label={icon}
+                title={icon}
+                aria-pressed={s.icon === icon}
+                onClick={() => change({ icon })}
+              >
+                <Glyph icon={icon} colour={s.colour} />
+              </button>
+            ))}
+          </div>
+        </details>
         <label>
           Preferred routine
           <RoutineSelect
@@ -317,34 +333,6 @@ export function TaskForm({
           />
         </label>
         <label>
-          Preferred routine
-          <RoutineSelect
-            data={data}
-            value={t.routine}
-            empty="Use subject or current plan"
-            onChange={(routine) => change({ routine })}
-          />
-        </label>
-        <label>
-          Due date
-          <input
-            type="date"
-            min="1900-01-01"
-            max="9998-12-31"
-            value={t.due}
-            onChange={(e) => change({ due: e.target.value, time: e.target.value ? t.time : '' })}
-          />
-        </label>
-        <label>
-          Due time
-          <input
-            type="time"
-            value={t.time}
-            disabled={!t.due}
-            onChange={(e) => change({ time: e.target.value })}
-          />
-        </label>
-        <label>
           Repeat
           <select
             disabled={child}
@@ -381,6 +369,34 @@ export function TaskForm({
             {!t.days.length && <small>Choose at least one weekday.</small>}
           </div>
         )}
+        <label>
+          Preferred routine
+          <RoutineSelect
+            data={data}
+            value={t.routine}
+            empty="Use subject or current plan"
+            onChange={(routine) => change({ routine })}
+          />
+        </label>
+        <label>
+          Due date
+          <input
+            type="date"
+            min="1900-01-01"
+            max="9998-12-31"
+            value={t.due}
+            onChange={(e) => change({ due: e.target.value, time: e.target.value ? t.time : '' })}
+          />
+        </label>
+        <label>
+          Due time
+          <input
+            type="time"
+            value={t.time}
+            disabled={!t.due}
+            onChange={(e) => change({ time: e.target.value })}
+          />
+        </label>
         <label className="whole">
           Description
           <textarea
@@ -453,8 +469,9 @@ export function TaskForm({
         </div>
         {task && (
           <small className="whole">
-            Studied {duration(p.actual[task.id] ?? 0)} · Created {day(task.created)}{' '}
-            {task.completed && ' · Finished ' + day(task.completed)}
+            Studied {duration(p.actual[task.id] ?? 0)} · Created{' '}
+            {new Date(task.created).toLocaleDateString()}{' '}
+            {task.completed && ' · Finished ' + new Date(task.completed).toLocaleDateString()}
           </small>
         )}
         <Actions label="Save task" close={close} />
@@ -476,7 +493,7 @@ export function FocusForm({
   const routine = data.library.routines.find((r) => r.id === f.routine)
   const sub = p.subjects.find((x) => x.id === f.subject)
   return (
-    <Sheet title="Start Focus" close={close}>
+    <Sheet title={task?.status === 'Completed' ? 'Study again' : 'Start Focus'} close={close}>
       <form
         className="jForm"
         onSubmit={(e) => {
@@ -491,8 +508,24 @@ export function FocusForm({
             <h3>{task?.title ?? 'Subject focus'}</h3>
           </div>
         </div>
+        {task?.status === 'Completed' && (
+          <small className="whole">This task stays complete. Study time will still count.</small>
+        )}
         <label className="whole">
-          Study plan
+          {routine
+            ? routine.id === task?.routine
+              ? 'Task routine'
+              : routine.id === sub?.routine
+                ? 'Subject routine'
+                : routine.id === data.library.selected && data.library.tab === 'routines'
+                  ? 'Current routine'
+                  : 'Selected routine'
+            : 'Single timer'}{' '}
+          ·{' '}
+          {data.planningDemo
+            ? (routine?.phases.length ?? 1) * 10 + 's'
+            : (routine ? totalMinutes(routine) : f.minutes) + ' min'}{' '}
+          total {task?.estimate ? ' · Task estimate ' + task.estimate + ' min' : ''}
           <RoutineSelect
             data={data}
             value={f.routine}
@@ -526,7 +559,7 @@ export function FocusForm({
           <PartnerSelect data={data} value={f.partner} onChange={(partner) => set({ ...f, partner })} />
         </label>
         {data.planningDemo && (
-          <small className="whole">Demo · Each lap lasts 10 seconds. No real rewards or history.</small>
+          <small className="whole">Demo · Each phase lasts 10 seconds. No real rewards or history.</small>
         )}
         <Actions label="Start now" close={close} />
       </form>
@@ -559,7 +592,8 @@ export function ReflectionForm({
         <small>{item.context.name}</small>
         <h3>{item.context.title}</h3>
         <p>
-          {duration(item.ms)} productive · {item.berries} {item.berries === 1 ? 'berry' : 'berries'} earned
+          {duration(item.ms)} study time · {item.berries} study {item.berries === 1 ? 'berry' : 'berries'}{' '}
+          earned
         </p>
         <strong>How did it go?</strong>
         <div className="jChoices">
@@ -569,6 +603,16 @@ export function ReflectionForm({
             </button>
           ))}
         </div>
+        <small>
+          {choice === outcomes[0]
+            ? 'Save marks the task complete.'
+            : choice === outcomes[1]
+              ? 'Records progress without changing task status.'
+              : choice === outcomes[2]
+                ? 'Records that you need more time. Schedule it separately.'
+                : 'Records a distraction. Study time and task status stay unchanged.'}{' '}
+          Dismiss keeps your time and note without changing status.
+        </small>
         <textarea
           aria-label="Reflection"
           value={note}
@@ -578,7 +622,7 @@ export function ReflectionForm({
           placeholder="A short reflection (optional)"
         />
         <div className="paperActions">
-          <button onClick={() => submit('Dismissed')}>Skip</button>
+          <button onClick={() => submit('Dismissed')}>Dismiss</button>
           {task && choice !== outcomes[0] && (
             <button
               onClick={() => {
@@ -611,7 +655,7 @@ export function ReflectionButton({
   return (
     <button className="jFinished" onClick={() => open(r)}>
       <Glyph icon="Star" size={23} />
-      Session complete · Reflect
+      Reflect · {r.context.title}
     </button>
   )
 }

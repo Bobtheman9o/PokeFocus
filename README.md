@@ -23,7 +23,9 @@
 
 ![Rain at sunset, fireflies and a lantern at night, and blossoms in a spring shower](art/environment.gif)
 
-**Milestone 5C.5 · Private Windows prototype.** Start a timer and watch your companion leave Snorlax’s garden. As you work, it travels around the edge of your screen. Minimise the panel and hover over your friend to check the time.
+**Milestone 6B.1 · Private Windows review.** [Reliability changes and screenshots](docs/milestone-6b1-report.md) · [Original design audit](docs/design-audit.md)
+
+Start a timer and watch your companion leave Snorlax’s garden. As you work, it travels around the edge of your screen. Minimise the panel and hover over your friend to check the time.
 
 ## Your Trainer Card
 
@@ -43,7 +45,7 @@ Three daily quests and three weekly challenges offer XP, extra berries and new s
 
 ## Pick your next task
 
-Open **Study**, type a task and press **Enter**. Pin your Top 3, then choose **Start Focus → Start now**. Your companion takes the first lap. If you stop 15 minutes into a 25-minute timer, your task keeps those 15 minutes. Only finishing the timer earns berries.
+Open **Study**, type a task and press **Enter**. Pin your Top 3, then choose **Start Focus → Start now**. Your companion takes the first lap. If you stop 15 minutes into a 25-minute timer, your task keeps those 15 minutes. Finish sessions for study berries. Quest bonuses go directly into the basket.
 
 ![Study journal with Today’s Top 3, daily progress and workload in the fictional planner demo](art/planner-today.png)
 
@@ -137,7 +139,7 @@ npm run build
 
 ## Saves and backups
 
-This review build starts a fresh profile. The earlier development profile remains in its original folder. Progress lives in `.local/seven/data/study.sqlite` on this computer. Git excludes the entire `.local/` folder, including backups, photos and test profiles. **Pushing the repository does not back up your study progress.**
+This build continues the 5C.5 profile. The earlier development profile remains in its original folder. Progress lives in `.local/seven/data/study.sqlite` on this computer. Git excludes the entire `.local/` folder, including backups, photos and test profiles. **Pushing the repository does not back up your study progress.**
 
 PokéFocus keeps three rolling verified saves and separate pre-upgrade copies under `.local/seven/data/backups/`. For a recovery, close the app first and preserve the original folder. [Follow the backup and restore guide](docs/USER_GUIDE.md#find-your-saves-or-restore-a-backup).
 
@@ -155,7 +157,8 @@ After the Windows setup, use `npm start` to rebuild and launch. Close an idle in
 | `npm test` | Run automated timing, pixel, environment, collection and storage tests. |
 | `npm run smoke` | Check desktop movement, routines and rewards on an interactive Windows desktop. |
 | `npm run environment-smoke` | Check layouts, photo export, visibility and muted audio on an interactive desktop. |
-| `npm run interaction-smoke` | Check the hover timer, capture cancellation, pause, resume, reset, Ghost and demo isolation on Windows. |
+| `npm run interaction-smoke` | Check the hover timer, capture cancellation, pause, resume, restart, End, Ghost and demo isolation on Windows. |
+| `npm run reliability-smoke` | Replay the compact reward click, keyboard navigation, restart, early end and long task checks. Add `-- --journey` for a two-minute task session on Windows. |
 | `npm run planner-smoke` | Check the journal, task laps, privacy, reflection, screenshots and compact layout on Windows. |
 | `npm run statistics-smoke` | Exercise chart navigation, keyboard controls, demo isolation, exports and responsive layouts on Windows. |
 | `npm run progression-smoke` | Check the Trainer Card, private export, rewards, narrow layouts and demo isolation. |

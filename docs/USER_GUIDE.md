@@ -19,7 +19,7 @@ Choose **Settings** in the timer title bar. Changes save automatically. Select *
 - Enable **Audio** to hear the app. **Music** sets the volume of the existing garden soundscape. Choose **Follow garden** or a specific soundscape. **SFX** controls interface taps. **Timer chime** has its own slider and preview. **Play minimised** keeps the soundscape playing in the background.
 - Change movement under **Desktop companion**. Pet size and monitor are on the main screen. Open **Interactions** for Ghost mode and gestures, or **Garden** for weather and décor. Reduced motion also quiets companion reactions.
 - Tick **Hide task names in the desktop bubble** for privacy.
-- Tick **Developer mode** to show the **Test mode** button beside Desktop pet. Leave it unticked to hide the demos. Exit Test mode before changing saved settings.
+- Tick **Developer mode** to show the **Test mode** button beside Show pet while idle. Leave it unticked to hide the demos. Exit Test mode before changing saved settings.
 
 ## Study
 
@@ -27,13 +27,13 @@ Click the number beside **Duration** and type 1 to 180 minutes, or use **−** a
 
 Set **Settings → Movement** before starting. **Natural** is the default, with short walks, bursts and little distractions like ear twitches and face washing. **Continuous** keeps moving. **Energetic** adds more bursts and small hops. The differences are easiest to see on longer sessions. All three finish one lap at zero.
 
-Want company without a timer? Turn on **Desktop pet** while stopped. Your companion will hang out on the desktop and occasionally look around. If your pet is already there when you start, the lap starts directly on the desktop.
+Want company without a timer? Turn on **Show pet while idle** while stopped. Your companion will hang out on the desktop and occasionally look around. If your pet is already there when you start, the lap starts directly on the desktop.
 
 | Control | What happens |
 | --- | --- |
 | Pause / Resume | Freezes the timer and companion, then continues where you stopped. |
-| Reset | On a routine, returns the current phase to its beginning and waits for Start. Earlier laps stay completed. On a single timer, restores the full time and lets you change the duration. |
-| End | Ends the session and brings your companion back to the garden. |
+| Restart phase / Restart timer | Confirm to return to the beginning of this phase or timer. Resume when ready. Earlier phases and study time stay recorded, including time spent before the restart. |
+| End | Choose **Keep studying** to cancel. Confirm to keep study time and XP in an interrupted session. No study berries, friendship or incubation progress for ending early. |
 | Desktop pet | During study, shows or hides your companion without stopping the clock. Resuming brings your pet back. |
 | Small dash at top right | Minimizes the panel. Click its taskbar icon to bring it back. |
 | X at top right | Saves your real session and quits both windows. Unsaved editor changes and test laps are temporary. |
@@ -50,7 +50,7 @@ Choose **Export PNG** to save a 960 × 600 image. Tick **Hide name and study sta
 
 ### Daily quests and weekly challenges
 
-Open **Quests** to see [both lists](../art/trainer-quests.png). Pick **Replace** on one unfinished daily quest to use the day's free swap. You keep all previous rewards. Objectives refresh by local date and on Mondays. Rewards arrive automatically. **Skip** closes the animation and keeps everything you earned.
+Open **Quests** to see [both lists](../art/trainer-quests.png). Pick **Replace** on one unfinished daily quest to use the day's free swap. You keep all previous rewards. Objectives refresh by local date and on Mondays. Rewards arrive automatically. **Dismiss** closes the summary and keeps everything you earned. The total already includes earlier awards. Expand the reward list to check individual badges and quest bonuses.
 
 Open the **Daily quests** summary in **Study → Today** for a quick check. To hide it or mute quest notifications, choose **Trainer → Style**. Rest days protect the streak. [See XP amounts and the level table](PROGRESSION.md).
 
@@ -62,7 +62,7 @@ Enable **Settings → Developer mode → Done**, then **Test mode → Progressio
 
 Select **Study** beside Pokédex to open the resizable journal. Drag its edges to change the size. Scroll inside a page or a long form. **← Timer** restores the compact panel. A running timer continues while you look around.
 
-**Try it safely** with **Test mode → Study planner demo**. Add a task, rearrange the stars and run a 10-second lap. Open **Session complete · Reflect** when the lap finishes. **Exit demo** discards every practice change. **Normal timer** restores the Desktop pet setting you had before Test mode.
+**Try it safely** with **Test mode → Study planner demo**. Add a task, rearrange the stars and run a 10-second lap. Open **Reflect** when the lap finishes. **Exit demo** discards every practice change. **Normal timer** restores the idle pet setting you had before Test mode.
 
 ![Example study day with three hand-picked priorities](../art/planner-today.png)
 
@@ -87,11 +87,11 @@ Select **Study** beside Pokédex to open the resizable journal. Drag its edges t
 
 ### Finish or come back later
 
-After a task session, **Session complete · Reflect** waits inside the app until the delivery has finished. Select an outcome, optionally write a short note and save, skip or start another session. Closing the dialogue leaves it available. **Finished the task** ticks it off. You can also check or reopen a task yourself. Passing an estimate never marks it finished.
+After a task session, **Reflect** waits inside the app until the delivery has finished. Select an outcome, optionally write a short note and save, dismiss or start another session. Closing the dialogue leaves it available. **Finished the task** ticks it off. Your pin stays in place. Choose **Study again** to review finished work or untick the task to reopen it. Use **Clear filters** to see tasks hidden by your current filters. Passing an estimate never marks it finished.
 
 ![Optional session reflection](../art/planner-reflection.png)
 
-The journal keeps preparation, focus, review and ordinary timer time, including interrupted attempts. Pauses, breaks, time while the app was closed and demos are excluded. Ending a 25-minute timer after 15 minutes keeps those 15 minutes. Restarting a phase keeps the effort before the restart and adds the new time you actually study. Only a completed eligible run earns rewards, once per run. Ticking off a task earns nothing by itself.
+The journal keeps preparation, focus, review and ordinary timer time, including interrupted attempts. Pauses, breaks, time while the app was closed and demos are excluded. Ending a 25-minute timer after 15 minutes keeps those 15 minutes. Restarting a phase keeps the effort before the restart and adds the new time you actually study. Only a completed eligible session earns a study harvest, once per session. A completed task with recorded study time can count towards a badge or quest.
 
 Task and subject identities are fixed at the start of each session. If you rename, move or archive a task during a lap, the original subject keeps that lap’s credit. Today uses local midnight. Detailed time tracking begins with this upgrade. Older runs and existing progress are preserved. Your titles, notes, goals and time records live in the same [local save and backups](#find-your-saves-or-restore-a-backup).
 
@@ -113,7 +113,7 @@ Choose a date range and use the arrows to move through time. Weeks begin on Mond
 
 ### Reading your totals
 
-Preparation, focus and review count. Breaks, pauses and time spent with the app closed do not. Stopping a 25-minute timer after 15 minutes records 15 minutes as interrupted. Restarting a phase preserves work from both attempts. Only completed eligible sessions earn friendship and rewards.
+Preparation, focus and review count. Breaks, pauses and time spent with the app closed do not. Stopping a 25-minute timer after 15 minutes records 15 minutes as interrupted. Restarting a phase preserves work from both attempts. Only completed eligible sessions earn friendship and study berries.
 
 Time belongs to the day and hour when you worked. A session crossing midnight can appear on both days. Expand it to see the full duration and the time inside your selection. History groups by start date. Completions, interruptions and rewards count once on the end date. A crash can lose time after the last saved checkpoint.
 
@@ -131,13 +131,13 @@ An active day takes at least five productive minutes. The study streak counts qu
 
 Open **Overview → Weekly report** for the week containing the selected final date. Use **Earlier** and **Later** to browse. [The recap](../art/stats-weekly.png) illustrates your results with the currently equipped companion and garden. Field notes appear when there is enough evidence.
 
-Choose **Export** for a CSV of sessions, daily totals or subjects. For the illustrated PNG, open the weekly report first. CSV durations in milliseconds keep the original precision. The session file includes every matching page. Task titles and private reflection notes each need a separate tick. Subject names, routine names, dates and outcomes can still identify your work. Review files before sharing.
+Choose **Export CSV** for a CSV of sessions, daily totals or subjects. For the illustrated PNG, open the weekly report first. CSV durations in milliseconds keep the original precision. The session file includes every matching page. Task titles and private reflection notes each need a separate tick. Subject names, routine names, dates and outcomes can still identify your work. Review files before sharing.
 
 The Windows dialog lets you choose where to save or cancel. Pick a local folder outside cloud sync and the project for private exports. PokéFocus has no statistics upload or account. A folder synchronised by Windows or another app may copy your files.
 
 ## Say hello
 
-Turn on **Desktop pet** or start a session. Hover over the visible companion for about a fifth of a second. Follow the speech bubble with your pointer to keep reading while the pet moves on. You can click through the bubble into your work. An idle companion shows its name and friendship level.
+Turn on **Show pet while idle** or start a session. Hover over the visible companion for about a fifth of a second. Follow the speech bubble with your pointer to keep reading while the pet moves on. You can click through the bubble into your work. An idle companion shows its name and friendship level.
 
 | Gesture | Result in Full mode |
 | --- | --- |
@@ -146,7 +146,7 @@ Turn on **Desktop pet** or start a session. Hover over the visible companion for
 | Hold and drag, then release | Pick up your companion. It returns to the current point on its lap. The clock keeps running. |
 | Right-click | Check time, pause or resume, restart, open the panel, visit the garden, hide the pet or end an active session. Click outside or press Escape in the menu to dismiss it. |
 
-Restart and End ask for confirmation. The journal keeps time already studied. Restart waits for you to start again. **Next** shows the next phase. It cannot skip study. Gestures never add or subtract berries, productive time, egg progress or friendship. Let the companion finish landing, hatching or carrying its basket before interacting again.
+Restart and End ask for confirmation. The journal keeps time already studied. Restart waits for **Resume**. **Next** shows the next phase. It cannot skip study. Gestures never add or subtract berries, productive time, egg progress or friendship. Let the companion finish landing, hatching or carrying its basket before interacting again.
 
 Use **Settings → Interactions** to choose **Full**, **Study** for quiet reactions and controls, or **Ghost** for complete click-through. Here you can adjust the hover delay, bubble size, effects, awareness, petting and dragging. Garden reduced motion also quiets the desktop and disables dragging.
 
@@ -184,13 +184,13 @@ If you miss the arrival, look for the delivery message in the preview. The garde
 
 ### Try the animations now
 
-Open **Test mode → Garden demo** with the test timer stopped. Select any of the seven companions at the top right. Try **Deliver +5**, then **Feed 5**. Pick a size or choose **Grow** for a stretch. Toggle **½ speed** before starting an animation. **Reset** gives you a fresh practice basket. **Back** leaves the demo. These berries, sizes and companion choices are temporary.
+Open **Test mode → Garden demo** with the test timer stopped. Select any of the seven companions at the top right. Try **Deliver +5**, then **Feed 5**. Pick a size or choose **Grow** for a stretch. Toggle **½ speed** before starting an animation. **Reset** gives you a fresh practice basket. **Exit demo** leaves the demo. These berries, sizes and companion choices are temporary.
 
 [Watch the short loop](../art/garden-preview.gif) or [inspect the pose sheet and berry designs](../art/garden-review.png). The blue strip in the loop stands in for your desktop. You can also see the [Garden demo](../art/garden-demo.png) and [compact layout](../art/garden-compact.png).
 
 ## Meet your first new companion
 
-1. Start with **Pikachu**. Open **Garden → First egg** while idle. Choose **Squirtle**, **Charmander** or **Bulbasaur** and press **Incubate**. The first choice gets the 30-minute Common egg. You can also choose in **Pokédex**.
+1. Start with **Pikachu**. Open **Garden → First egg** while idle. Choose **Squirtle**, **Charmander** or **Bulbasaur** and press **Incubate**. Check the species and study time before confirming. You have one slot and cannot cancel or swap after confirming. The first choice gets the 30-minute Common egg. You can also choose in **Pokédex**.
 2. Finish **30 productive minutes** across one or more sessions. A 25-minute timer and a five-minute timer work well. Each completed run advances the egg, friendship and berries together. Any short minutes count even when the basket has no new berry yet.
 3. Check **Garden** for the remaining minutes. When the egg is ready, finish your current session and wait for any delivery or bite to settle. Select **Hatch**. You can skip the animation. If the app closes during the reveal, the discovery will be waiting next time.
 4. Give your new friend a nickname if you like. **Equip now** puts your new partner on your desktop laps and in the meadow. **Keep current** leaves your previous companion equipped.
@@ -213,7 +213,7 @@ After welcoming your first hatchling, open **Garden → Choose your next egg**. 
 
 ### Try the collection without waiting
 
-With the timer stopped, open **Test mode → Collection demo**. Select a companion, try **Desktop lap**, or choose a friendship level. Select an egg, drag the incubation slider or choose a cracking stage. **Preview hatch** demonstrates the whole reveal from any percentage. **Reset** starts fresh. **Back** returns to the other practice tools.
+With the timer stopped, open **Test mode → Collection demo**. Select a companion, try **Desktop lap**, or choose a friendship level. Select an egg, drag the incubation slider or choose a cracking stage. **Preview hatch** demonstrates the whole reveal from any percentage. **Reset** starts fresh. **Exit demo** returns to the other practice tools.
 
 Choose Squirtle, Charmander or Bulbasaur in the companion menu to preview a specific Uncommon hatch. The name on **Preview hatch** tells you who will appear. Practice progress stays separate from your saves.
 
@@ -242,7 +242,7 @@ Completed timers and completed routines count, including earlier saved study. Pr
 
 ### Try everything without waiting
 
-Stop the timer and choose **Test mode → Environment demo**. Try **Autumn**, **Sunset** and **Light rain**, or **Winter**, **Sunrise** and **Snow**. Set **Clear** and press **Play 24h in 72s** for a full day. Change companion and Snorlax size, try every decoration and listen to sounds. The preview starts with every item placed and audio off. **Back** discards your preview choices.
+Stop the timer and choose **Test mode → Environment demo**. Try **Autumn**, **Sunset** and **Light rain**, or **Winter**, **Sunrise** and **Snow**. Set **Clear** and press **Play 24h in 72s** for a full day. Change companion and Snorlax size, try every decoration and listen to sounds. The preview starts with every item placed and audio off. **Exit demo** discards your preview choices.
 
 Choose **Photo** in the demo to save a clean 198 × 180 PNG with no controls in **PokeFocus → .local → seven → photos**. [Compare all 20 seasonal palettes](../art/environment-review.png) or [watch the animated preview](../art/environment.gif).
 
@@ -267,7 +267,7 @@ Tick **Settings → Developer mode**, choose **Done**, then open **Test mode →
 - **Compare** plays the walk and run together. Each has its own frame count. A step advances both by one frame.
 - **Pacing** lets you try 3, 5, 17, 25 or 50 minutes in any movement style. The view follows your companion around your selected screen. Use the slider, jump to an edge or choose **Finish** to watch the landing. Try **60×** to find a moment, then **1×** to see how it feels during study. Each step here moves 50 milliseconds.
 - **Inspect** lets you choose any companion and animation, even if you have yet to hatch that friend.
-- Choose **Back** or press **Esc** to return. You can also [open the full pose sheet](../art/animation-review.png).
+- Choose **Exit demo** or press **Esc** to return. You can also [open the full pose sheet](../art/animation-review.png).
 
 ### Compare the old and new artwork
 
@@ -282,6 +282,8 @@ Use **Prev** or **Next** to pause and step one frame. **Play** resumes at the se
 To report a pose, share the name, animation and frame shown under it, such as **Squirtle · Traversing · 2/10**. [See this example](../art/review/inspector.png) or [browse the review gallery](../art/review/README.md).
 
 ## Resume after closing
+
+After a session, check the review above **Next session**. It shows the original task, study time including earlier attempts, completed phases, study rewards and any announced bonuses for that session. **Done reviewing** clears this temporary panel. History and outstanding reflections remain available in Study after closing the app.
 
 Open the launcher again. If a session was interrupted, **Welcome back!** shows where you stopped. **Resume** continues that lap. **Discard** ends the run and keeps the saved routine. No time passes while PokéFocus is closed or waiting for your choice.
 
@@ -307,7 +309,7 @@ If the app cannot read a save, preserve the original folder. For help, describe 
 ## If something seems wrong
 
 - If the panel is missing, double-click the launcher again. It brings the existing panel forward.
-- If your companion is missing, check **Desktop pet** and **Monitor**, or use **Reset**.
+- If your companion is missing, check **Show pet while idle** or **Desktop pet** and **Monitor**.
 - If feeding is dimmed, wait for the delivery or bite to finish and check your berry count.
 - If the garden is silent, open **Settings** and check **Audio**, the volume sliders and **Play minimised**. The setting inside the demo only affects that preview.
 - A visible history screen and an installer are future work.

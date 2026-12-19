@@ -176,6 +176,50 @@ async function run() {
   assert.deepEqual(snapshot().collection, before.collection)
   assert.deepEqual(snapshot().settings, before.settings)
   assert(!overlay.isVisible() && !pad.isVisible())
+  // Exercise actual quick-menu buttons on ordinary sessions, including a zero-bank restart.
+  for (const tab of ['timer', 'routines'] as const) {
+    dispatch({ type: 'tab', value: tab })
+    dispatch({ type: 'start' })
+    const run = snapshot().runId
+    const action = async (label: string, confirm = false) => {
+      await wait(1200)
+      const pad = find('contact')!
+      assert(pad?.isVisible())
+      const b = pad.getBounds()
+      const x = Math.floor(b.width / 2),
+        y = Math.floor(b.height * 0.56)
+      cursor = { x: b.x + x, y: b.y + y }
+      await pad.webContents.executeJavaScript("window.companion.press('menu'," + x + ',' + y + ')')
+      await wait(520)
+      const menu = find('quick')!
+      assert(menu?.isVisible(), tab + ' ' + label)
+      const click = async (text: string) => {
+        assert(
+          await menu.webContents.executeJavaScript(
+            `(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.innerText.trim()===${JSON.stringify(text)});if(!b)return false;b.click();return true})()`,
+          ),
+          text,
+        )
+        await wait(210)
+      }
+      await click(label)
+      if (confirm) {
+        await save(menu, '6b-' + tab + '-' + label.split(' ')[0])
+        assert(
+          await menu.webContents.executeJavaScript("document.activeElement.innerText==='Keep studying'"),
+        )
+        await click(label === 'End session' ? 'Yes, end session' : 'Yes, restart')
+      }
+    }
+    await action('Pause')
+    assert.equal(snapshot().session.since, null)
+    await action(tab === 'timer' ? 'Restart timer' : 'Restart phase', true)
+    assert.equal(snapshot().runId, run)
+    assert.equal(snapshot().session.bank, 0)
+    dispatch({ type: 'start' })
+    await action('End session', true)
+    assert(!snapshot().active && snapshot().review!.ms > 0)
+  }
   console.log('PASS • four bubble edges, interrupted drag, menu, focus, Ghost, demo saves and teardown')
 }
 run()

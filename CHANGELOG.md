@@ -4,7 +4,13 @@
 
 Each milestone tag identifies a working code checkpoint. Versions of the local save format are listed separately. Dates follow the original Git commits.
 
-## 5C.5 · Trainers and starter eggs · In review
+## 6B.1 · Reliability and usability · In review
+
+- Review a session, study time and rewards before moving on. Restart a phase or timer without losing study time. Confirm End from either control surface.
+- Put rewards in the page, keep completed pins, explain empty filters and confirm every egg choice.
+- Improve keyboard navigation, compact layouts and chart readouts. [Read the evidence and limitations](docs/milestone-6b1-report.md). The save format remains v8.
+
+## 5C.5 · Trainers and starter eggs
 
 - Choose a first egg from Squirtle, Charmander and Bulbasaur. Complete the [seven-species collection](art/companions.png) and earn the final collection, study partner and friendship badges.
 - Choose one of [four full-body trainers](art/trainers/README.md). Each has idle and celebration frames. The redesigned card pairs your trainer with the equipped Pokémon and exports at 960 × 600.

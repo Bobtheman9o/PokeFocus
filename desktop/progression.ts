@@ -275,7 +275,7 @@ export function reconcile(
     db.prepare('INSERT INTO trophies VALUES(?,?)').run(b.id, stamp)
     unlocked[b.id] = stamp ?? 'Earlier study'
     award('badge:' + b.id, b.xp, stamp)
-    rewards.push({ title: b.name, badge: b.id, xp: b.xp, berry: 0 })
+    rewards.push({ run: options.run, title: b.name, badge: b.id, xp: b.xp, berry: 0 })
   }
   const dates = new Set<string>()
   if (options.run) {
@@ -327,7 +327,7 @@ export function reconcile(
           if (gift) db.prepare('INSERT INTO cosmetics VALUES(?,?)').run(gift, key)
         }
         if (profile.notify && (q.period === 'weekly' || p.goals[weekday(d)] !== 0))
-          rewards.push({ title: q.label, berry: berries, xp, gift })
+          rewards.push({ run: options.run, title: q.label, berry: berries, xp, gift })
         complete = true
       }
       if (d === date) quests.push({ ...q, count: complete ? q.target : count, complete })

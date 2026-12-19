@@ -246,7 +246,6 @@ export function drawCard(c: C, t: TrainerState, hide: boolean, ms = 0) {
       c.restore()
     } else {
       r(x + 9, 119, 6, 2, '#ca9867')
-      r(x + 11, 117, 2, 6, '#ca9867')
     }
   }
   c.restore()

@@ -1,0 +1,215 @@
+main[data-still='true'] * {
+  animation: none !important;
+  transition: none !important;
+}
+main :focus-visible,
+.quick :focus-visible {
+  outline: 3px solid #144892;
+  outline-offset: 1px;
+  scroll-margin-block: 12px;
+}
+main .group.modeTabs button:not([aria-pressed='true']) {
+  --fill: #ffedc5;
+  --shade: #dcb378;
+}
+main .group.modeTabs button[aria-pressed='true'],
+main nav button[aria-pressed='true'],
+main .statTabs button[aria-pressed='true'] {
+  --fill: #afe597;
+  --shade: #80ac6c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+main .controls .restart {
+  font-size: 23px;
+  flex: 1.55;
+  white-space: nowrap;
+}
+.planHint,
+.sessionReview,
+.nextPlan {
+  margin: 8px 0;
+  font: 800 14px/1.35 Nunito;
+  overflow-wrap: anywhere;
+}
+.sessionReview {
+  background: #fffbe8;
+  border: 2px solid #604134;
+  border-left: 7px solid #578845;
+  padding: 8px 12px;
+}
+.sessionReview strong,
+.nextPlan {
+  font: 24px/1 'Jersey 10';
+}
+.sessionReview button {
+  height: 30px;
+  font-size: 20px;
+  margin-top: 6px;
+}
+main .jContext,
+main .jFinished {
+  white-space: normal;
+  height: auto;
+  min-height: 36px;
+  overflow-wrap: anywhere;
+}
+main .jToast {
+  position: static;
+  transform: none;
+  pointer-events: auto;
+  animation: none !important;
+}
+main .paper {
+  scroll-padding-block: 60px;
+}
+main .paperHead {
+  position: sticky;
+  top: -16px;
+  background: #fff3d4;
+  z-index: 3;
+}
+main .paperActions {
+  z-index: 2;
+  flex-wrap: wrap;
+}
+main .paper button,
+main .jOrder button,
+main .phaseTop button,
+main .lab .openViewer {
+  min-height: 28px;
+  min-width: 28px;
+}
+main .phaseTop button:last-child {
+  --fill: #ffceae;
+  margin-left: 6px;
+}
+main .phaseEdit:focus-within {
+  outline: 2px solid #755438;
+}
+main .trFilters {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+main .trMedal:not(.earned) {
+  padding: 8px;
+  font-size: 14px;
+}
+main .trMedal:not(.earned) p {
+  margin: 2px 0;
+}
+.statPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+main[data-test='true'] .testMark {
+  font-size: 14px;
+  margin-inline: 5px 8px;
+  white-space: nowrap;
+}
+main[data-test='true'] h1 {
+  font-size: 27px;
+}
+main[data-test='true']:not(.bookOpen) header {
+  position: sticky;
+  top: 0;
+  background: #fff4d6;
+  z-index: 5;
+}
+main[data-test='true'] {
+  scroll-padding-top: 64px;
+}
+main[data-test='true'] .labToggle {
+  min-height: 32px;
+}
+main[data-test='true']:has(.lab) .timer {
+  height: 60px;
+}
+main:has(.focusHome) .row {
+  height: 45px;
+}
+main:has(.focusHome) .timer {
+  height: 66px;
+}
+main:has(.focusHome) .divider {
+  margin: 12px 0 5px;
+}
+main:has(.focusHome) footer {
+  margin-top: 5px;
+  padding-block: 6px;
+}
+main:has(.focusHome) header {
+  height: 54px;
+}
+main .planHint {
+  margin: 4px 0;
+}
+main .journal .jOrder {
+  gap: 4px;
+}
+main .trReward .rewardActions button {
+  font-size: 19px;
+  padding-inline: 6px;
+}
+main .trainer:has(.trFilters) {
+  scroll-padding-top: 108px;
+}
+main .studyAgain {
+  font-size: 20px;
+}
+main .jForm summary {
+  cursor: pointer;
+}
+main .jForm details > div {
+  margin-block: 8px;
+}
+main .paper .paperHead button {
+  flex: none;
+}
+main .jReflect h3,
+main .focusTitle h3,
+main .jReflect strong {
+  overflow-wrap: anywhere;
+}
+main .jTitle > span {
+  min-width: 0;
+}
+main .sessionReview small {
+  font-size: 14px;
+}
+
+main .paper .jReflect .paperActions button.end {
+  --fill: #ffb39a;
+  --shade: #e37a63;
+}
+main .planHint + .row {
+  margin-top: 4px;
+}
+main .trReward .rewardList:focus-visible {
+  outline-offset: -2px;
+}
+
+main .journal {
+  scroll-padding-top: 80px;
+}
+main .journal:has(.jActive) {
+  scroll-padding-top: 150px;
+}
+main .statLine h3,
+main .studyStats > button {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  height: auto;
+}
+@media (max-width: 680px) {
+  main .journal {
+    scroll-padding-top: 124px;
+  }
+  main .journal:has(.jActive) {
+    scroll-padding-top: 182px;
+  }
+}

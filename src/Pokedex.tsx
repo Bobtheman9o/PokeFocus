@@ -1,3 +1,4 @@
+import { Sheet } from './JournalForms'
 import { useEffect, useRef, useState } from 'react'
 import {
   bonds,
@@ -53,6 +54,53 @@ function eggLabel(egg: Egg) {
   return companion(egg.species).name + ' egg'
 }
 
+function EggChoice({
+  id,
+  minutes,
+  disabled,
+  full = false,
+}: {
+  id: string
+  minutes: number
+  disabled: boolean
+  full?: boolean
+}) {
+  const [confirm, ask] = useState(false)
+  const name = id ? companion(id).name : ''
+  return (
+    <>
+      <button className="equip" disabled={disabled} onClick={() => ask(true)}>
+        Incubate{full ? ' ' + name : ''}
+      </button>
+      {confirm && id && (
+        <Sheet title={'Incubate ' + name + '?'} close={() => ask(false)}>
+          <div className="jReflect">
+            <strong>1 of 1 slots free · {duration(minutes)} of study</strong>
+            <p>
+              Only study time in completed sessions counts. You can’t cancel or switch eggs until you hatch{' '}
+              {name} in Garden.
+            </p>
+            <div className="paperActions">
+              <button data-first onClick={() => ask(false)}>
+                Cancel
+              </button>
+              <button
+                className="jGo"
+                disabled={disabled}
+                onClick={() => {
+                  ask(false)
+                  send({ type: 'incubate', id })
+                }}
+              >
+                Confirm {name}
+              </button>
+            </div>
+          </div>
+        </Sheet>
+      )}
+    </>
+  )
+}
 export function EggPicker({ book, disabled }: { book: Collection; disabled: boolean }) {
   const [id, choose] = useState('')
   const available = eggChoices(book)
@@ -60,26 +108,23 @@ export function EggPicker({ book, disabled }: { book: Collection; disabled: bool
   const choice = available.find((d) => d.id === id)
   const rarity = choice?.rarity
   return (
-    <div className="incubator eggPicker">
-      <MiniEgg kind={rarity ?? 'Common'} />
-      <select value={id} onChange={(e) => choose(e.target.value)} aria-label="Choose your next egg">
-        <option value="" disabled>
-          {book.friends.length === 1 ? `First egg · ${incubation.Common} min` : 'Choose your next egg'}
-        </option>
-        {available.map((d) => (
-          <option key={d.id} value={d.id}>
-            {d.name} · {duration(incubation[d.rarity])}
+    <>
+      <small>One egg at a time · No swaps until hatch</small>
+      <div className="incubator eggPicker">
+        <MiniEgg kind={rarity ?? 'Common'} />
+        <select value={id} onChange={(e) => choose(e.target.value)} aria-label="Choose your next egg">
+          <option value="" disabled>
+            {book.friends.length === 1 ? `First egg · ${incubation.Common} min` : 'Choose your next egg'}
           </option>
-        ))}
-      </select>
-      <button
-        className="equip"
-        disabled={disabled || !choice}
-        onClick={() => send({ type: 'incubate', id })}
-      >
-        Incubate
-      </button>
-    </div>
+          {available.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.name} · {duration(incubation[d.rarity])}
+            </option>
+          ))}
+        </select>
+        <EggChoice id={id} minutes={rarity ? incubation[rarity] : 0} disabled={disabled || !choice} />
+      </div>
+    </>
   )
 }
 
@@ -235,6 +280,7 @@ function Profile({ data, id, now }: { data: Snapshot; id: string; now: number })
           {chosen ? (queued ? 'Next session' : 'Equipped') : queued ? 'Equip next' : 'Equip'}
         </button>
       </div>
+      <small>♥ marks a favourite. Equip chooses your next study partner.</small>
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -274,7 +320,17 @@ function Profile({ data, id, now }: { data: Snapshot; id: string; now: number })
     </>
   )
 }
-function EggDetails({ id, data, now }: { id: string; data: Snapshot; now: number }) {
+function EggDetails({
+  id,
+  data,
+  now,
+  garden,
+}: {
+  id: string
+  data: Snapshot
+  now: number
+  garden: () => void
+}) {
   const { egg } = data.collection
   const d = companion(id)
   const current = egg?.species === id
@@ -293,27 +349,25 @@ function EggDetails({ id, data, now }: { id: string; data: Snapshot; now: number
             : duration(egg.target - egg.minutes) + ' of study left. Hatch your egg in Garden.'
           : rarity + ' egg · ' + duration(target) + ' of study'}
       </p>
+      {current && <button onClick={garden}>Open Garden</button>}
       {!current &&
         (egg ? (
           <small>Hatch your {eggLabel(egg)} first.</small>
         ) : !choice ? (
-          <small>Hatch a starter first.</small>
+          <small>In Garden, hatch Squirtle, Charmander or Bulbasaur first.</small>
         ) : data.active ? (
           <small>Choose your egg after your session.</small>
         ) : (
-          <button
-            className="equip"
-            disabled={busy(data.garden, now)}
-            onClick={() => send({ type: 'incubate', id })}
-          >
-            Incubate {d.name}
-          </button>
+          <>
+            <small>One egg at a time · No swaps until hatch</small>
+            <EggChoice id={id} minutes={target} full disabled={busy(data.garden, now)} />
+          </>
         ))}
     </div>
   )
 }
 
-export function Pokedex({ data, now }: { data: Snapshot; now: number }) {
+export function Pokedex({ data, now, garden }: { data: Snapshot; now: number; garden: () => void }) {
   const book = data.collection
   const [id, select] = useState(book.equipped)
   const found = friend(book, id)
@@ -361,7 +415,7 @@ export function Pokedex({ data, now }: { data: Snapshot; now: number }) {
       {found ? (
         <Profile key={id} id={id} data={data} now={now} />
       ) : (
-        <EggDetails id={id} data={data} now={now} />
+        <EggDetails garden={garden} id={id} data={data} now={now} />
       )}
     </div>
   )
@@ -490,8 +544,7 @@ export function CollectionDemo({
   return (
     <section className="practice">
       <div className="demoHead">
-        <button onClick={() => practice('back')}>‹ Back</button>Collection demo{' '}
-        <button onClick={() => practice('reset')}>Reset</button>
+        Collection demo <button onClick={() => practice('reset')}>Reset</button>
       </div>
       <Field settings={data.settings} id={id} />
       <div className="practiceRow">

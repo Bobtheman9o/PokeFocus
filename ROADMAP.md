@@ -1,6 +1,6 @@
 # PokéFocus roadmap
 
-**In visual review · 5C.5** — [Trainer progression](docs/PROGRESSION.md) with local save schema v8. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
+**In review · 6B.1** — [Trainer progression](docs/PROGRESSION.md) with local save schema v8. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
 
 Checked items describe implemented work. Open items under previous milestones are follow-up checks or ideas. The planning and distribution sections are future work.
 
@@ -120,18 +120,24 @@ The checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. Keep a 
 - [x] Offer 100 levels, daily quests, weekly challenges, 64 permanent achievements, garden effects and optional notifications.
 - [x] Exercise progression in disposable profiles and an in-memory demo.
 
-## 5C.5 · Trainer art and collection · Awaiting visual approval
+## 5C.5 · Trainer art and collection · Integrated
 
 - [x] Make the [seven Pokémon](art/companions.png) obtainable starting with Pikachu. Offer Squirtle, Charmander or Bulbasaur for the first 30-minute incubation.
 - [x] Draw [four animated trainers](art/trainers/README.md) and export the new card with the equipped companion.
 - [x] Verify all three starter choices, full friendship and achievement completion, desktop study, statistics and trainer exports.
-- [ ] Obtain visual approval before merging into main.
+- [x] Integrated through [PR 7](https://github.com/Bobtheman9o/PokeFocus/pull/7).
 
-## 6A · Design audit — planned
+## 6A · Design audit
 
-- [ ] Review the complete experience before optimisation and packaging.
+- [x] [Review the Windows experience](docs/design-audit.md) before optimisation and packaging.
 
-## 6 · Windows release — planned
+## 6B · Reliability, performance and polish
+
+- [x] 6B.1 · [Session safety, reward layout, journal and incubation](docs/milestone-6b1-report.md) in review.
+- [ ] 6B.2 · Profile CPU, private memory, rendering and background wake-ups on representative hardware.
+- [ ] 6B.3 · Refine companion movement, trainer anatomy, garden highlights and feeding poses.
+
+## 6C · Windows release — planned
 
 - [ ] Review asset permissions for distribution, test offline installation and upgrades, and package with Electron Builder.
 - [ ] Verify scaling, accessibility, clean shutdown and recovery across supported Windows configurations.

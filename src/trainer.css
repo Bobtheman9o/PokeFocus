@@ -306,22 +306,34 @@
   margin: 5px 0;
 }
 .trReward {
-  position: fixed;
-  z-index: 20;
-  bottom: 15px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(94%, 510px);
-  max-height: 50vh;
-  overflow: auto;
-  display: flex;
+  width: min(94%, 560px);
+  margin: 4px auto 12px;
+  padding: 10px 12px;
+  max-height: min(60vh, 360px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  flex: none;
   align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  animation: trIn 0.25s steps(6);
+  gap: 4px 10px;
+  font-size: 14px;
 }
-.trReward > div:nth-child(2) {
-  flex: 1;
+.rewardList {
+  grid-column: 1/-1;
+  overflow: auto;
+  align-self: stretch;
+  max-height: 18vh;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+.rewardList > div {
+  border-top: 1px solid #c18b51;
+  padding: 4px 0;
+}
+.rewardActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 .trReward .trBar {
   margin: 6px 0;
@@ -389,11 +401,7 @@
 .trReward.still * {
   animation: none;
 }
-@keyframes trIn {
-  from {
-    bottom: -80px;
-  }
-}
+
 @keyframes trXp {
   from {
     width: 0;
@@ -489,11 +497,4 @@ main:has(.lab) .row {
   .trReward.rankUp:not(.still) .trBar i {
     animation: none;
   }
-}
-.trReward:not(.expanded) {
-  overflow: clip;
-  pointer-events: none;
-}
-.trReward button {
-  pointer-events: auto;
 }

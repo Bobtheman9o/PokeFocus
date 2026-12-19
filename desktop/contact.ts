@@ -1,3 +1,4 @@
+import { read } from '../src/session'
 import { frameKey, hitSprite } from '../src/companions'
 import { actions } from '../src/clips'
 import { geometry } from '../src/route'
@@ -116,7 +117,9 @@ export class Contact {
         if (this.panel.isMinimized()) this.panel.restore()
         this.panel.show()
         this.panel.focus()
-      } else if (action !== 'close') this.dispatch({ type: action })
+      } else if (action === 'reset' && v.runId)
+        this.dispatch({ type: 'restart', run: v.runId, phase: read(v.session, now).phaseIndex })
+      else if (action !== 'close') this.dispatch({ type: action })
     })
     overlay.on('hide', () => this.stop())
     overlay.on('closed', () => this.stop())

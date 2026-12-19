@@ -1,3 +1,4 @@
+import { consequence } from './touch'
 import { useEffect, useRef, useState } from 'react'
 import { paint, companion } from './companions'
 import { species } from './collection'
@@ -90,14 +91,10 @@ export function QuickMenu() {
       </div>
       {confirm ? (
         <>
-          <p>
-            {s.mode
-              ? 'Change this practice lap? No real study time is saved.'
-              : confirm === 'end'
-                ? 'End now? Study time stays. No session reward.'
-                : 'Restart this lap? Time already studied stays logged.'}
-          </p>
-          <button onClick={() => ask(undefined)}>Keep studying</button>
+          <p>{consequence(s, confirm === 'end')}</p>
+          <button autoFocus onClick={() => ask(undefined)}>
+            Keep studying
+          </button>
           <button className="danger" onClick={() => quick(confirm, true)}>
             Yes, {confirm === 'end' ? 'end session' : 'restart'}
           </button>
@@ -128,7 +125,7 @@ function Portrait({ id }: { id: string }) {
   return <canvas width="48" height="48" ref={ref} />
 }
 const choices = {
-  Full: 'Hover, click, pet or drag. Right-click for controls.',
+  Full: 'Hover for time. Right-click your companion for session controls.',
   Study: 'Hover for time. Right-click for controls. Quiet reactions.',
   Ghost: 'All clicks pass through. The timer keeps going.',
 }
@@ -152,7 +149,7 @@ export function TouchPanel({ data, close }: { data: Snapshot; close: () => void 
           <small>{s.mode ? 'TEST MODE · UNSAVED' : 'DESKTOP COMPANION'}</small>
           <h2>{lab ? 'Interaction demo' : 'Interactions'}</h2>
         </div>
-        <button onClick={back}>Done</button>
+        {!lab && <button onClick={back}>Done</button>}
       </div>
       {lab && (
         <div className="labControls">
@@ -198,7 +195,8 @@ export function TouchPanel({ data, close }: { data: Snapshot; close: () => void 
             </button>
           </div>
           <p>
-            Try a double-click, five quick taps or stroke the head back and forth. Drag away and let go.
+            {edges[lab.edge]} · {lab.freeze ? 'Movement frozen' : 'Following the route'} ·{' '}
+            {read(s, Date.now()).running ? 'Clock running' : 'Clock stopped'}
           </p>
         </div>
       )}
@@ -252,20 +250,21 @@ export function TouchPanel({ data, close }: { data: Snapshot; close: () => void 
         ))}
       </div>
       {data.settings.reduced && <p>Reduced motion is on in Garden settings. Only quiet reactions play.</p>}
-      {!lab && (
-        <div className="touchHint">
-          <strong>Say hello</strong>
-          <p>
-            Turn on Desktop pet to try it. Double-click for a special greeting. Stroke the head back and
-            forth for hearts. Drag and release to send your friend home.
-          </p>
-          <p>
-            {data.settings.developer
-              ? `Try all ${species.length} companions in Test mode → Interaction demo.`
-              : 'Enable Developer mode in Settings to try the interaction demo.'}
-          </p>
-        </div>
-      )}
+      <div className="touchHint">
+        {p.mode === 'Ghost' ? (
+          'Choose Study or Full to bring back hover and right-click controls.'
+        ) : (
+          <>
+            {p.mode === 'Full' && !data.settings.reduced && (
+              <p>
+                Double-click for a greeting. {p.petting && 'Stroke the head for hearts.'}{' '}
+                {p.dragging && 'Drag and release to send your friend home.'}
+              </p>
+            )}
+            <p>Hide task names in the bubble under Settings → Desktop companion.</p>
+          </>
+        )}
+      </div>
     </section>
   )
 }

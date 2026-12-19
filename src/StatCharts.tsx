@@ -232,7 +232,7 @@ export function Overview(p: PageProps) {
     <>
       <section className="statHero">
         <div>
-          <small>Productive study time</small>
+          <small>Study time</small>
           <strong title={exact(s.ms)}>{brief(s.ms)}</strong>
           <span>{compare ? delta(s.ms, b.ms, true) + ' · vs ' + stamp(r.previous) : stamp(r.range)}</span>
         </div>
@@ -258,22 +258,26 @@ export function Overview(p: PageProps) {
         </button>
       </div>
       <Bars {...p} />
-      <Facts
-        list={[
-          ['Completed sessions', s.completed, compare && delta(s.completed, b.completed)],
-          ['Interrupted', s.interrupted, compare && delta(s.interrupted, b.interrupted)],
-          ['Tasks completed', s.tasks, compare && delta(s.tasks, b.tasks)],
-          ['Average session', s.avg ? brief(s.avg) : '—', compare && delta(s.avg, b.avg, true)],
-          ['Active days', s.active, compare && delta(s.active, b.active)],
-          ['Study streak', r.active + (r.active === 1 ? ' day' : ' days'), 'Best ' + r.best],
-          ['Goal streak', r.goals + (r.goals === 1 ? ' day' : ' days'), 'Best ' + r.bestGoals],
-          ['Study harvests', s.berries, compare && delta(s.berries, b.berries)],
-        ]}
-      />
-      <small>
-        Five minutes makes an active day. Rest days protect a streak without adding a day. Session counts
-        use the date they ended.
-      </small>
+      {(r.matches > 0 || s.tasks > 0) && (
+        <>
+          <Facts
+            list={[
+              ['Completed sessions', s.completed, compare && delta(s.completed, b.completed)],
+              ['Interrupted', s.interrupted, compare && delta(s.interrupted, b.interrupted)],
+              ['Tasks completed', s.tasks, compare && delta(s.tasks, b.tasks)],
+              ['Average session', s.avg ? brief(s.avg) : '—', compare && delta(s.avg, b.avg, true)],
+              ['Active days', s.active, compare && delta(s.active, b.active)],
+              ['Study streak', r.active + (r.active === 1 ? ' day' : ' days'), 'Best ' + r.best],
+              ['Goal streak', r.goals + (r.goals === 1 ? ' day' : ' days'), 'Best ' + r.bestGoals],
+              ['Study harvests', s.berries, compare && delta(s.berries, b.berries)],
+            ]}
+          />
+          <small>
+            Five minutes makes an active day. Rest days protect a streak without adding a day. Session
+            counts use the date they ended.
+          </small>
+        </>
+      )}
     </>
   )
 }
@@ -305,7 +309,7 @@ export function Subjects(p: PageProps) {
   return (
     <>
       <div className="statLine">
-        <h3>{selected ? 'Subject journal' : 'Study by subject'}</h3>
+        <h3>{selected ? selected.name : 'Study by subject'}</h3>
         {selected ? (
           <button onClick={() => change({ detail: '' })}>← All subjects</button>
         ) : (
@@ -351,9 +355,14 @@ export function Subjects(p: PageProps) {
                   Avg {g.tracked ? brief(average(g)) : '—'} · Last {g.last ? formatDay(g.last) : '—'}
                 </small>
                 <small>
-                  {g.pairs
-                    ? 'Est. ' + brief(g.estimated) + ' · Actual ' + brief(g.actual)
-                    : 'No paired estimates'}
+                  {g.pairs ? (
+                    <span className="statPair">
+                      <span>Est. {brief(g.estimated)}</span>
+                      <span>Actual {brief(g.actual)}</span>
+                    </span>
+                  ) : (
+                    'No paired estimates'
+                  )}
                 </small>
               </span>
             </button>
@@ -485,6 +494,10 @@ export function Activity({ r, q, change, history }: PageProps) {
             </div>
           )}
         </div>
+        <div className="statReadout" aria-live="polite">
+          {dayDesc(active ?? r.daily[Math.min(dayCursor, r.daily.length - 1)], r, today)} · Scroll ↔ or use
+          arrow keys
+        </div>
         <div className="heatScroll">
           <div
             className="dayGrid"
@@ -560,11 +573,6 @@ export function Activity({ r, q, change, history }: PageProps) {
               {x}
             </span>
           ))}
-        </div>
-        <div className="statReadout">
-          {active
-            ? dayDesc(active, r, today)
-            : 'Use arrow keys or select a day. Filters apply to the year. Dates set the habits range below.'}
         </div>
       </div>
       <div className="statPaper">

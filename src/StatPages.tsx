@@ -20,7 +20,7 @@ import {
   type Source,
 } from './statistics'
 
-const { statistics, send } = window.companion
+const { statistics } = window.companion
 const tabs = [
   ['Overview', 'Star'],
   ['Subjects', 'Book'],
@@ -47,9 +47,6 @@ export function StatisticsDemo({ now, reduced }: { now: number; reduced: boolean
             ))}
           </select>
         </label>
-        <button onClick={() => send({ type: 'journal', open: false, demo: true, statistics: true })}>
-          Exit demo
-        </button>
       </div>
       <Statistics key={source} now={now} reduced={reduced} source={source} />
     </div>
@@ -174,8 +171,11 @@ export function Statistics({ now, source = 'Real', reduced, goals, revision }: P
   const filtered = !!(q.subject || q.partner || q.outcome || q.task || q.routine)
   const change = (x: Partial<Query>) =>
     set((old) => ({ ...old, page: 0, ...(x.view ? { search: '', detail: '' } : {}), ...x }))
-  const history = (from: string, to: string, subject = q.subject) =>
+  const [previous, remember] = useState<Query>()
+  const history = (from: string, to: string, subject = q.subject) => {
+    remember(q)
     change({ view: 'History', period: 'Custom', step: 0, from, to, subject })
+  }
   useEffect(() => {
     root.current?.closest('.journal')?.scrollTo(0, 0)
   }, [q.view, q.page, q.detail])
@@ -254,13 +254,26 @@ export function Statistics({ now, source = 'Real', reduced, goals, revision }: P
           <button
             key={v}
             aria-pressed={q.view === v || (weekly && v === 'Overview')}
-            onClick={() => change({ view: v })}
+            onClick={() => {
+              remember(undefined)
+              change({ view: v })
+            }}
           >
             <Glyph icon={icon} size={23} />
             {v}
           </button>
         ))}
       </div>
+      {previous && q.view === 'History' && (
+        <button
+          onClick={() => {
+            set(previous)
+            remember(undefined)
+          }}
+        >
+          ← {previous.view} {r?.catalog.find((x) => x.id === previous.detail)?.name}
+        </button>
+      )}
       <div className="statRange">
         {!weekly && (
           <div className="statToggle">
@@ -301,7 +314,7 @@ export function Statistics({ now, source = 'Real', reduced, goals, revision }: P
           {filtered ? 'Filters •' : 'Filters'}
         </button>
         <button disabled={!r || loading || !!error} onClick={() => save(true)}>
-          Export
+          {weekly ? 'Export PNG / CSV' : 'Export CSV'}
         </button>
       </div>
       {!weekly && q.period === 'Custom' && (
@@ -379,12 +392,14 @@ export function Statistics({ now, source = 'Real', reduced, goals, revision }: P
         <>
           {r.legacy > 0 && (
             <div className="statHint">
-              {r.legacy} older or partial sessions · History preserves available receipts. Detailed time
+              {r.legacy} older or partial sessions · History preserves available records. Detailed time
               starts {longDate(r.tracking)}.
             </div>
           )}
           {r.earliest === today && r.matches === 0 && !filtered && q.view === 'Overview' && (
-            <p className="statHint">Your first study session will start filling this page.</p>
+            <p className="statHint">
+              0 min of study time · Return to Today and choose Start Focus on a task.
+            </p>
           )}
           {q.view === 'Overview' && <Overview {...props} />}
           {q.view === 'Activity' && <Activity {...props} />}

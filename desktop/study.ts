@@ -78,6 +78,29 @@ export class Study {
   garden: GardenState
   session: Session
   library: Library
+  private review?: Snapshot['review']
+  private summarize(finished: boolean, now: number, berries = 0) {
+    if (!this.run || this.sample) return
+    const s = this.session,
+      r = s.routine,
+      ms = this.saves.studyTime(this.run.id)
+    const total = this.saves.trainer?.ms ?? ms
+    const awards = this.saves.trainer?.notice?.rewards.filter((r) => r.run === this.run?.id) ?? []
+    this.review = {
+      bonusXp: awards.reduce((n, x) => n + x.xp, 0),
+      bonusBerries: awards.reduce((n, x) => n + x.berry, 0),
+      run: this.run.id,
+      finished,
+      ms,
+      berries,
+      title: [this.linked?.name, this.linked?.title].filter(Boolean).join(' · '),
+      plan: r?.name ?? 'Single timer · ' + s.minutes + ' min',
+      phases: finished
+        ? (r?.phases.map((p) => p.name) ?? ['Timer'])
+        : (r?.phases.slice(0, read(s, now).phaseIndex).map((p) => p.name) ?? []),
+      studyXp: Math.floor(total / 60000) - Math.floor((total - ms) / 60000),
+    }
+  }
   private run: Run | null
   recovery: boolean
   error: string | null = null
@@ -103,6 +126,8 @@ export class Study {
     const garden = this.session.mode ? this.garden.lab : this.garden.real
     const partner = this.lab?.id ?? this.partner ?? garden.partner ?? collection.equipped
     return {
+      runId: this.run?.id,
+      review: this.session.mode || this.run ? undefined : this.review,
       journal: this.journal,
       training: this.training,
       trainer: this.session.mode ? this.tour?.trainer : this.saves.trainer,
@@ -154,6 +179,7 @@ export class Study {
         this.partner = undefined
         return
       }
+      this.summarize(true, now, amount)
       this.garden.earned(amount ?? 0, now)
       this.productiveMinutes = this.saves.productiveMinutes()
       this.garden.real.returning = this.partner
@@ -181,6 +207,8 @@ export class Study {
       if (!this.run || (c.type !== 'recover' && c.type !== 'discard')) return
       if (c.type === 'discard') {
         this.saves.save(undefined, { run: this.run, session: s, now, end: true })
+        this.summarize(false, now)
+        this.plan = this.saves.planner()
         this.run = null
         this.partner = undefined
         this.linked = undefined
@@ -194,6 +222,8 @@ export class Study {
       return
     }
     if (t.complete && this.run) this.checkpoint(now)
+    if ('run' in c && (c.run !== this.run?.id || c.phase !== t.phaseIndex)) return
+    if (c.type === 'restart' && (!this.run || t.complete || !t.elapsed)) return
     if (c.type === 'trainer') {
       const edit = c.edit
       if (
@@ -239,7 +269,12 @@ export class Study {
       if (!s.mode && this.saves.saveSettings(c.value)) this.settings = structuredClone(c.value)
       return
     }
-    if ((this.practice ?? this.book).discovery && c.type !== 'welcome') return
+    if (
+      (this.practice ?? this.book).discovery &&
+      c.type !== 'welcome' &&
+      !(this.practice && c.type === 'practice' && c.action === 'back')
+    )
+      return
     if (c.type === 'journal') {
       if (
         typeof c.open !== 'boolean' ||
@@ -323,7 +358,10 @@ export class Study {
       }
       return
     }
-    if (this.sample && (!this.run || !['pause', 'start', 'visibility', 'end', 'reset'].includes(c.type)))
+    if (
+      this.sample &&
+      (!this.run || !['pause', 'start', 'visibility', 'end', 'reset', 'restart'].includes(c.type))
+    )
       return
     if (c.type === 'lab') {
       if (!s.mode || this.run || this.practice || this.garden.lab.demo || (!this.lab && t.running)) return
@@ -464,11 +502,12 @@ export class Study {
             session: ending ? s : session,
             end: ending,
             before: this.run ? s : undefined,
-            restart: c.type === 'reset' && !ending,
+            restart: c.type === 'restart' || (c.type === 'reset' && !ending),
           }
         : undefined,
     )
     if (run) this.plan = this.ledger.planner()
+    if (ending && run) this.summarize(false, now)
     this.session =
       ending && this.linked && !this.sample
         ? { ...idle(l), monitor: s.monitor, visible: session.visible }

@@ -36,7 +36,21 @@ export interface Session {
   previewSince: number
   scrubbing: boolean
 }
+export interface SessionReview {
+  run: string
+  finished: boolean
+  title: string
+  plan: string
+  phases: string[]
+  ms: number
+  studyXp: number
+  bonusXp: number
+  bonusBerries: number
+  berries: number
+}
 export interface Snapshot {
+  review?: SessionReview
+  runId?: string
   trainer?: TrainerState
   training?: boolean
   planner?: Planner
@@ -57,6 +71,7 @@ export interface Snapshot {
   error: string | null
 }
 export type Command =
+  | { type: 'restart'; run: string; phase: number }
   | TrainerCommand
   | PlanningCommand
   | { type: 'lab'; value: Lab | null; replay?: boolean }
@@ -71,7 +86,11 @@ export type Command =
   | { type: 'saveRoutine'; value: Routine }
   | { type: 'recover' | 'discard' }
   | { type: 'style'; value: Style }
-  | { type: 'start' | 'pause' | 'reset' | 'end' | 'visibility' | 'minimize' | 'quit' }
+  | {
+      type: 'start' | 'pause' | 'reset' | 'end' | 'visibility' | 'minimize' | 'quit'
+      run?: string
+      phase?: number
+    }
   | { type: 'minutes' | 'size' | 'monitor' | 'seek' | 'mode'; value: number }
   | { type: 'preview'; value: Pose | null }
 
@@ -154,6 +173,7 @@ export function update(s: Session, c: Command, now: number, monitors: Monitor[])
       return t.running ? { ...s, bank: t.totalElapsed, since: null } : s
     case 'end':
       return { ...reset, visible: false }
+    case 'restart':
     case 'reset':
       if (s.routine && !t.complete && !s.scrubbing && (s.since !== null || s.bank)) {
         return { ...reset, bank: t.phaseStart, visible: s.visible && (t.phaseIndex > 0 || !s.fromGarden) }

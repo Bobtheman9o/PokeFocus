@@ -273,7 +273,7 @@ export type Notice = {
   id: number
   xp: number
   before: number
-  rewards: { title: string; badge?: string; berry: number; gift?: string; xp: number }[]
+  rewards: { run?: string; title: string; badge?: string; berry: number; gift?: string; xp: number }[]
 }
 export type TrainerState = {
   date: string

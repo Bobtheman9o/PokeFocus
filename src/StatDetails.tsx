@@ -6,10 +6,20 @@ import { meadow } from './meadow'
 import { snorlax } from './snorlax'
 import { hero } from './harvestArt'
 import { Portrait } from './Pokedex'
-import { brief, exact, minute, timeText, pageSize, type Report, type Entry, type Query } from './statistics'
+import {
+  brief,
+  exact as precise,
+  minute,
+  timeText,
+  pageSize,
+  type Report,
+  type Entry,
+  type Query,
+} from './statistics'
 import { delta, Facts, longDate, stamp, type PageProps } from './StatCharts'
 import { Glyph } from './JournalArt'
 
+const exact = (ms: number) => (ms > 0 && ms < 1000 ? '<1s' : precise(Math.round(ms / 1000) * 1000))
 const companionName = (id: string) => species.find((s) => s.id === id)?.name ?? 'Unknown'
 const fullTime = (e: Entry) => e.spans.reduce((a, b) => a + b.ms, 0)
 function SessionLine({
@@ -87,7 +97,7 @@ function SessionLine({
             <p>
               Older record ·{' '}
               {e.legacy ? 'No detailed intervals were saved.' : 'Only the tracked portion counts.'}{' '}
-              Available phase receipts are shown below.
+              Available phase records are shown below.
             </p>
           ) : null}
           {!e.legacy && (
@@ -104,7 +114,11 @@ function SessionLine({
               </b>
               <span>
                 {p.status === 'Unrecorded'
-                  ? 'No receipt'
+                  ? e.legacy
+                    ? 'No phase record'
+                    : !e.endDay
+                      ? 'Pending'
+                      : 'Phase not reached'
                   : exact(p.elapsed) + ' / ' + exact(p.planned) + ' · ' + p.status}
               </span>
             </div>
@@ -128,9 +142,12 @@ function SessionLine({
           <p>
             {e.berries === null
               ? e.status === 'Completed'
-                ? 'No harvest receipt'
-                : 'No reward'
-              : e.berries + ' berries · ' + e.eligible + ' reward-eligible minutes'}
+                ? 'No study berries recorded'
+                : 'No study harvest'
+              : e.berries +
+                (e.berries === 1 ? ' study berry · ' : ' study berries · ') +
+                e.eligible +
+                ' reward-eligible minutes'}
             {e.result && ' · ' + e.result}
           </p>
           {e.editable && (
