@@ -2,7 +2,6 @@ import { parentPort, workerData } from 'node:worker_threads'
 import { DatabaseSync } from 'node:sqlite'
 import { calculate } from './analytics'
 import { readBook } from './statsData'
-import { example } from './statsDemo'
 import { csv } from './statExports'
 import { day } from '../src/planner'
 import type { Book, StatRequest, Report } from '../src/statistics'
@@ -34,7 +33,11 @@ function load(c: StatRequest, now: number) {
       throw e
     }
   } else if (!book || source !== q.source || stamp !== day(now)) {
-    book = example(q.source, now)
+    if (process.env.POKEFOCUS_PACKAGE === 'yes') throw Error('Demo unavailable')
+    else {
+      const { example }: typeof import('./statsDemo') = require('./statsDemo')
+      book = example(q.source, now)
+    }
     cached = undefined
   }
   stamp = day(now)

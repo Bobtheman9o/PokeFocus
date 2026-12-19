@@ -2,9 +2,15 @@
 
 [Home](../README.md) · [Timer](#study) · [Study journal](#study-journal) · [Statistics](#study-statistics) · [Routines](#start-a-study-routine) · [Berries](#bring-home-your-first-basket) · [Eggs](#meet-your-first-new-companion) · [Garden settings](#make-the-garden-your-own) · [Recovery](#find-your-saves-or-restore-a-backup)
 
-For a first visit, tick **Settings → Developer mode**, choose **Done**, then open **Test mode → Garden demo** and choose **Deliver +5**. If you want to start studying now, leave Test mode, set a duration in **Timer** and press **Start**. You can minimise the panel while you work.
+**Using the Windows ZIP?** Right-click the ZIP, select **Extract All**, open **PokeFocus** and double-click **PokeFocus.exe**. Pick a duration and press **Start**. Keep the other files beside the app. You can use it offline.
+
+Right-click the sprouting clock near the Windows clock for playback controls. Look under the up arrow if hidden. Double-click to return. You can also use **Settings → Tray menu**. By default X saves and quits. If you choose **Close to the system tray**, X hides the panel and study continues. **Quit PokéFocus** still saves and exits. Minimising to the tray and opening at sign-in have separate switches. All three are off initially. An ordinary sleep notification pauses active study until Resume.
+
+**Using the development launcher?** Only this version has Test mode. For a first visit, tick **Settings → Developer mode**, choose **Done**, then open **Test mode → Garden demo** and choose **Deliver +5**. If you want to start studying now, leave Test mode, set a duration in **Timer** and press **Start**. You can minimise the panel while you work.
 
 ## Open the app
+
+These launcher instructions apply to a source checkout.
 
 1. Open the **PokeFocus** folder that contains the launcher. For a fresh checkout, follow the [Windows setup](../README.md#windows-setup) first.
 2. Double-click **Start PokeFocus.cmd**. If Windows hides file extensions, it may say **Start PokeFocus**.
@@ -36,7 +42,7 @@ Want company without a timer? Turn on **Show pet while idle** while stopped. You
 | End | Choose **Keep studying** to cancel. Confirm to keep study time and XP in an interrupted session. No study berries, friendship or incubation progress for ending early. |
 | Desktop pet | During study, shows or hides your companion without stopping the clock. Resuming brings your pet back. |
 | Small dash at top right | Minimizes the panel. Click its taskbar icon to bring it back. |
-| X at top right | Saves your real session and quits both windows. Unsaved editor changes and test laps are temporary. |
+| X at top right | Saves and quits unless you chose Close to the system tray. Unsaved editor changes and test laps are temporary. |
 
 You can drag the panel by its title. On smaller screens, scroll inside the panel if needed. If you have one screen, the list will have one choice. Windows decides how much space to reserve for the taskbar. An auto-hidden taskbar can temporarily overlap the route when it opens.
 
@@ -290,6 +296,10 @@ Open the launcher again. If a session was interrupted, **Welcome back!** shows w
 PokéFocus saves on changes, phase transitions and normal quit. During a run it also saves every five seconds. A sudden crash can roll back up to about five seconds under normal conditions. A stalled computer or failed disk write can make that gap longer. If a save warning appears, check free space and folder access and retry the action.
 
 ### Find your saves or restore a backup
+
+**Portable beta.** Choose **Settings → About PokéFocus → App data** or enter `%LOCALAPPDATA%\PokeFocus` in Explorer. Backups are under **data → backups**. Quit before copying this folder. To update, quit, extract the newer ZIP elsewhere and open it once on the same account. That first launch refreshes the startup path if enabled. Recreate any desktop shortcut. To remove the app, switch off startup, quit and remove the extracted app folder. Your personal folder remains. For recovery follow [the included instructions](../packaging/README.txt).
+
+**Development launcher.** The paths below apply to the source build.
 
 This review build uses a fresh development profile. The previous profile remains under **.local → data**. Use that folder only with its matching earlier build.
 

@@ -454,6 +454,7 @@ export function completion(db: DatabaseSync, id: string, now: number, berries: n
   ).run(now, berries, id)
 }
 export function samplePlanner(db: DatabaseSync, now: number) {
+  if (process.env.POKEFOCUS_PACKAGE === 'yes') throw Error('Demo unavailable')
   const d = day(now),
     p = load(db)
   for (const [i, name] of [

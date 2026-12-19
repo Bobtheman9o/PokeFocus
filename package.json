@@ -1,7 +1,7 @@
 {
   "name": "pokefocus",
   "productName": "PokéFocus",
-  "version": "0.1.0",
+  "version": "0.9.0-beta.1",
   "private": true,
   "main": "build/main.cjs",
   "scripts": {
@@ -22,7 +22,11 @@
     "environment-sheet": "tsx tools/environment-sheet.ts",
     "environment-smoke": "npm run build && esbuild tests/environment-smoke.ts --bundle --platform=node --format=cjs --external:electron --outfile=build/environment-smoke.cjs && electron build/environment-smoke.cjs",
     "reliability-smoke": "npm run build && esbuild tests/reliability-smoke.ts --bundle --platform=node --format=cjs --external:electron --outfile=build/reliability-smoke.cjs && electron build/reliability-smoke.cjs",
-    "smoke": "npm run build && esbuild tests/smoke.ts --bundle --platform=node --format=cjs --external:electron --outfile=build/smoke.cjs && electron build/smoke.cjs"
+    "smoke": "npm run build && esbuild tests/smoke.ts --bundle --platform=node --format=cjs --external:electron --outfile=build/smoke.cjs && electron build/smoke.cjs",
+    "dev": "npm start",
+    "icon": "node tools/icon.mjs",
+    "dist:win": "npm run build && npm run icon && node tools/package-win.mjs",
+    "dist:zip": "npm run dist:win -- --zip"
   },
   "dependencies": {
     "@fontsource/jersey-10": "^5.3.1",
@@ -32,16 +36,27 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@electron/asar": "4.3.4",
+    "@electron/fuses": "2.1.3",
     "@types/node": "^22.20.8",
     "@types/pngjs": "^6.0.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "electron": "^45.7.0",
+    "electron-builder": "26.18.0",
     "esbuild": "^0.28.2",
     "pngjs": "^7.0.0",
     "prettier": "^3.10.3",
+    "resedit": "3.1.1",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
-    "vite": "^8.4.4"
+    "vite": "^8.4.4",
+    "yazl": "3.3.1"
+  },
+  "overrides": {
+    "tar": "8.1.10",
+    "app-builder-lib": {
+      "semver": "7.8.6"
+    }
   }
 }

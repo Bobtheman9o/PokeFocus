@@ -1,3 +1,5 @@
+import mark from '../packaging/mark.png'
+import { WindowsSettings, About } from './WindowsSettings'
 import { Sheet } from './JournalForms'
 import { consequence } from './touch'
 import { duration } from './planner'
@@ -27,6 +29,7 @@ import { defaults, decorations, type Settings } from './environment'
 import { useGardenAudio } from './sound'
 import './environment.css'
 
+const portable = import.meta.env.MODE === 'portable'
 const desktop = location.hash === '#overlay'
 const { send, watch } = window.companion
 const monitorOf = ({ session, monitors }: Snapshot) =>
@@ -127,6 +130,7 @@ function Duration({ value, disabled }: { value: number; disabled: boolean }) {
   )
 }
 function Panel() {
+  const [about, describe] = useState(false)
   const [confirm, ask] = useState<{ end: boolean; run: string; phase: number }>()
   const [reviewed, markReviewed] = useState<string>()
   const [reflection, reflect] = useState<Reflection>()
@@ -142,25 +146,29 @@ function Panel() {
   const [touch, setTouch] = useState(false)
   useEffect(
     () =>
-      window.companion.visit(() => {
-        configure(false)
-        visit(true)
+      window.companion.visit((where) => {
+        if (draft || document.querySelector('dialog[open]')) return
+        if (data?.training) send({ type: 'trainer', demo: false, edit: { op: 'close' } })
+        else if (data?.journal) send({ type: 'journal', demo: false, open: false })
+        configure(where === 'settings')
+        visit(where === 'garden')
         browse(false)
         setCustom(false)
         show(false)
         setTouch(false)
+        document.querySelector('main')?.scrollTo(0, 0)
       }),
-    [],
+    [data?.training, data?.journal, draft],
   )
   const [custom, setCustom] = useState(false)
   useEffect(() => {
-    if (!preferences || touch || custom) return
+    if (!preferences || touch || custom || about) return
     const back = (event: KeyboardEvent) => {
       if (event.key === 'Escape') configure(false)
     }
     window.addEventListener('keydown', back)
     return () => window.removeEventListener('keydown', back)
-  }, [preferences, touch, custom])
+  }, [preferences, touch, custom, about])
   const [demo, setDemo] = useState<Settings | null>(null)
   const [cycle, setCycle] = useState<number>()
   const settings = demo ?? data?.settings ?? defaults
@@ -197,7 +205,7 @@ function Panel() {
   const { running, complete, remaining } = time
   const paused = !running && !complete && (data.active || s.bank > 0)
   const review = data.review && reviewed !== data.review.run ? data.review : undefined
-  const test = !!s.mode
+  const test = !portable && !!s.mode
   const routines = !test && (data.context ? !!s.routine : data.library.tab === 'routines')
   const returning = !test && complete && (!time.returned || busy(data.garden, now))
   const locked = running || (!test && data.active) || returning
@@ -291,7 +299,7 @@ function Panel() {
         </Sheet>
       )}
       <header>
-        <Ball />
+        <img src={mark} width={32} height={32} alt="" />
         <h1>PokéFocus</h1>
         {test && <small className="testMark">No saves</small>}
         {inDemo && (
@@ -321,7 +329,11 @@ function Panel() {
         <button title="Minimize" aria-label="Minimize" onClick={() => send({ type: 'minimize' })}>
           <Icon name="min" />
         </button>
-        <button title="Quit PokéFocus" aria-label="Quit PokéFocus" onClick={() => send({ type: 'quit' })}>
+        <button
+          title={data.windows?.close ? 'Close to tray' : 'Quit PokéFocus'}
+          aria-label={data.windows?.close ? 'Close to tray' : 'Quit PokéFocus'}
+          onClick={() => send({ type: data.windows ? 'closePanel' : 'quit' })}
+        >
           <Icon name="close" />
         </button>
       </header>
@@ -357,7 +369,7 @@ function Panel() {
         />
       ) : data.training && data.trainer ? (
         <Trainer data={data} />
-      ) : data.statisticsDemo ? (
+      ) : !portable && data.statisticsDemo ? (
         <StatisticsDemo now={now} reduced={settings.reduced} />
       ) : data.journal && data.planner ? (
         <Journal data={data} now={now} />
@@ -381,16 +393,26 @@ function Panel() {
         <section className="preferences environment">
           <div className="prefHeading">
             <strong>Settings</strong>
-            <label className="prefDev" title="Show the Test mode button on the timer">
-              <input
-                id="developerMode"
-                type="checkbox"
-                checked={settings.developer}
-                onChange={(e) => update({ developer: e.target.checked })}
-              />{' '}
-              Developer mode
-            </label>
+            {data.windows ? (
+              <button className="aboutButton" onClick={() => describe(true)}>
+                About PokéFocus
+              </button>
+            ) : (
+              !portable && (
+                <label className="prefDev" title="Show the Test mode button on the timer">
+                  <input
+                    id="developerMode"
+                    type="checkbox"
+                    checked={settings.developer}
+                    onChange={(e) => update({ developer: e.target.checked })}
+                  />{' '}
+                  Developer mode
+                </label>
+              )
+            )}
           </div>
+          {data.windows && <WindowsSettings info={data.windows} />}
+          {data.windows && about && <About info={data.windows} close={() => describe(false)} />}
           <div className="prefGroup">
             <h2>Sound</h2>
             <SoundOptions settings={settings} update={update} />
@@ -423,11 +445,11 @@ function Panel() {
             </label>
           </div>
         </section>
-      ) : data.collection.practice ? (
+      ) : !portable && data.collection.practice ? (
         <CollectionDemo data={data} running={running} remaining={remaining} />
       ) : draft ? (
         <Editor data={data} draft={draft} close={() => edit(null)} />
-      ) : viewer ? (
+      ) : !portable && viewer ? (
         <Viewer data={data} close={() => show(false)} />
       ) : (
         <>
@@ -809,7 +831,7 @@ function Panel() {
                 <i />
                 {data.active || returning || test ? 'Desktop pet' : 'Show pet while idle'}
               </button>
-              {(test || settings.developer) && (
+              {!portable && !data.windows && (test || settings.developer) && (
                 <button
                   className="labToggle"
                   disabled={locked}

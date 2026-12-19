@@ -15,7 +15,7 @@ These images were supplied for visual guidance. The record below distinguishes r
 | [Berry chart](../art/berry-reference.png) and [pixel reference](../art/berry-pixels.png) | Fruit shapes, highlights and colours | Supplied images. [Drawing code](../src/drawing.ts) renders seven berry designs sharing one balance. |
 | Squirtle, Charmander, Bulbasaur, Snivy, Popplio and Mew | The six additional companion designs | Supplied character references. Adaptations are in [friend art](../src/friendArt.ts), [faces](../src/friendFaces.ts) and [movement](../src/friendPixels.ts). The original six input images are outside this repository. |
 
-The [clearing](../src/clearing.ts), [Snorlax](../src/snorlax.ts), [eggs](../src/eggArt.ts), [environment](../src/landscape.ts) and [decorations](../src/decorations.ts) use pixel drawing routines. The desktop app uses [the generated icon](../art/icon.png). Keep that file in source control.
+The [clearing](../src/clearing.ts), [Snorlax](../src/snorlax.ts), [eggs](../src/eggArt.ts), [environment](../src/landscape.ts) and [decorations](../src/decorations.ts) use pixel drawing routines. The [earlier companion icon](../art/icon.png) remains historical artwork. The current [original sprouting clock](../packaging/mark.png) combines an open book, clock and leaves. The [pixel generator](../tools/icon.mjs) draws a separate small glyph and writes the [Windows ICO](../packaging/PokeFocus.ico) in seven sizes. [Portable screenshots](milestone-6c1-report.md) use a fictional study task.
 
 ## Companion review
 
@@ -69,5 +69,7 @@ The [Web Audio implementation](../src/sound.ts) synthesises ambience, taps and t
 ## Software and future distribution
 
 [package.json](../package.json) lists direct dependencies. [package-lock.json](../package-lock.json) records resolved versions and package licence metadata. Electron, React, React DOM, Vite, esbuild, tsx, Prettier and pngjs use MIT terms. TypeScript uses Apache-2.0. Electron also ships separate Chromium and third-party notices.
+
+The [portable build](../tools/package-win.mjs) uses electron-builder, resedit, the Electron archive and fuse tools, and yazl. It copies notices from the installed packages alongside [private beta credits](../packaging/Credits.txt). These tools are build dependencies.
 
 Before any public release, confirm permissions and attribution for each reference and character, review dependency notices, and obtain the owner’s decision on project licensing. Record the creator, source, permission terms, modifications and intended use of any new third-party file in this guide.
