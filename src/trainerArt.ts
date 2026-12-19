@@ -1,3 +1,5 @@
+import { species } from './collection'
+import { avatar } from './trainers'
 import { avatars, backgrounds, borders, badges, meter, type TrainerState } from './progression'
 import { companion, paint } from './companions'
 type C = CanvasRenderingContext2D
@@ -91,103 +93,6 @@ export function emblem(ctx: C, symbol: number, tier: number, locked = false, var
   }
   if (!locked && symbol === 0) r(5 + (variant % 7), 3, 1, 6, ['#f05351', '#449f83', '#6d50ba'][variant % 3])
 }
-const outfits = [
-  ['#533337', '#965840', '#f9b772', '#ffe0aa', '#328477', '#83cf72'],
-  ['#262337', '#524379', '#ab5744', '#d98855', '#3456a3', '#63d4ea'],
-  ['#642737', '#d44d30', '#dd8759', '#ffcb92', '#a22733', '#ff7149'],
-  ['#272038', '#464374', '#e89669', '#ffd39c', '#5154ae', '#b291fd'],
-  ['#3b2425', '#633932', '#87463c', '#b36a4c', '#b96225', '#ffbe3e'],
-  ['#4c476f', '#b9ceee', '#f39068', '#ffcea3', '#236c85', '#52ddc6'],
-]
-export function avatar(ctx: C, index: number) {
-  const r = brush(ctx),
-    [hair, light, shadow, skin, coat, trim] = outfits[index]
-  const box = (x: number, y: number, w: number, h: number, c: string) => {
-    r(x - 1, y, w + 2, h, ink)
-    r(x, y - 1, w, h + 2, ink)
-    r(x, y, w, h, c)
-  }
-  // Silhouette, back locks, neck and jacket.
-  if (index === 3 || index === 0) box(4, 11, 24, 18, hair)
-  if (index === 5 || index === 2) {
-    box(24, 7, 5, 9, hair)
-    box(26, 12, 4, 9, light)
-  }
-  if (index === 1 || index === 4)
-    for (const x of [4, 21]) {
-      box(x, 6, 7, 8, hair)
-      r(x + 1, 6, 4, 2, light)
-    }
-  box(7, 25, 18, 7, coat)
-  box(4, 28, 24, 5, coat)
-  r(5, 28, 21, 4, trim)
-  r(10, 26, 12, 6, coat)
-  r(15, 27, 2, 5, paper)
-  box(12, 21, 8, 6, shadow)
-  r(13, 23, 5, 3, skin)
-  for (let i = 0; i < 4; i++) {
-    r(7 + i * 2, 25 + i, 4, 2, trim)
-    r(21 - i * 2, 25 + i, 4, 2, trim)
-  }
-  box(5, 9, 22, 10, hair)
-  box(7, 11, 18, 10, shadow)
-  box(9, 16, 14, 7, shadow)
-  r(10, 22, 12, 1, skin)
-  r(8, 11, 16, 10, skin)
-  r(10, 21, 12, 2, skin)
-  for (const x of [5, 24]) {
-    box(x, 16, 3, 3, shadow)
-    r(x, 16, 2, 1, skin)
-  }
-  for (const x of [10, 20]) {
-    r(x, 15, 2, 4, ink)
-    r(x, 15, 1, 1, paper)
-    r(x - 1, 13, 4, 1, hair)
-    r(x - 1, 19, 4, 1, index === 4 ? '#de7953' : '#f08769')
-  }
-  r(15, 20, 2, 1, hair)
-  r(16, 19, 2, 1, shadow)
-  box(7, 6, 18, 5, hair)
-  box(10, 4, 12, 3, light)
-  r(7, 8, 17, 3, light)
-  for (let i = 0; i < 6; i++) {
-    const y = [11, 10, 9, 12, 11, 10][(index + i) % 6]
-    r(7 + i * 3, 9, 3, y - 8, hair)
-    r(7 + i * 3, 8, 2, y - 8, light)
-  }
-  r(6, 11, 2, 5, hair)
-  r(24, 10, 2, 6, hair)
-  if (index === 1 || index === 4) {
-    for (const x of [8, 18]) {
-      r(x, 14, 6, 1, ink)
-      r(x, 18, 6, 1, ink)
-      r(x, 15, 1, 3, ink)
-      r(x + 5, 15, 1, 3, ink)
-    }
-    r(14, 15, 4, 1, ink)
-  }
-  if (index === 0 || index === 2) {
-    box(6, 5, 20, 4, coat)
-    box(9, 2, 14, 5, trim)
-    r(8, 5, 14, 2, trim)
-    r(10, 3, 4, 1, paper)
-    box(4, 8, index === 2 ? 18 : 24, 2, coat)
-    r(5, 8, 15, 1, trim)
-    r(14, 4, 4, 3, paper)
-    r(15, 5, 2, 2, coat)
-  } else if (index === 3 || index === 5) {
-    box(22, 9, 5, 4, coat)
-    r(23, 8, 3, 6, trim)
-    r(21, 10, 7, 2, trim)
-    r(24, 10, 2, 2, paper)
-    if (index === 5) for (let i = 0; i < 4; i++) r(11 + i, 4 - i, 3, 4, light)
-  } else {
-    box(12, 3, 8, 4, hair)
-    r(12, 3, 5, 2, light)
-    r(7, 9, 18, 2, trim)
-    r(22, 8, 4, 2, coat)
-  }
-}
 const scenes = [
   ['#92dfed', '#cff2de', '#7dc98c', '#389978', '#205765', '#b4e56a'],
   ['#8ccde9', '#fdf4cb', '#82c5d6', '#3d8dbb', '#345289', '#64d8d1'],
@@ -195,7 +100,7 @@ const scenes = [
   ['#ffb57d', '#fff3b7', '#e59945', '#bb5742', '#71364b', '#ffce53'],
   ['#edb6cc', '#fff2da', '#db8db0', '#b76095', '#754c76', '#ffc49c'],
 ]
-export function drawCard(c: C, t: TrainerState, hide: boolean) {
+export function drawCard(c: C, t: TrainerState, hide: boolean, ms = 0) {
   const { look: l, metrics: m } = t,
     r = brush(c),
     [sky, haze, hill, wood, deep, lawn] = scenes[backgrounds.indexOf(l.background)]
@@ -227,8 +132,8 @@ export function drawCard(c: C, t: TrainerState, hide: boolean) {
     r(x, 196, 4, 1, glow)
   }
   // Sky, banks of clouds and layered mountain ridges.
-  for (let y = 13; y < 99; y++) {
-    const alpha = (y - 13) / 85
+  for (let y = 13; y < 128; y++) {
+    const alpha = (y - 13) / 112
     r(12, y, 296, 1, sky)
     c.globalAlpha = Math.floor(alpha * 6) / 6
     r(12, y, 296, 1, haze)
@@ -259,62 +164,89 @@ export function drawCard(c: C, t: TrainerState, hide: boolean) {
   for (let i = 0; i < 148; i++) {
     const x = 12 + i * 2,
       h = 32 + Math.round(Math.sin(i / 9) * 8 + Math.sin(i / 4) * 4)
-    r(x, 99 - h, 2, h, hill)
+    r(x, 128 - h, 2, h, hill)
     const w = 22 + Math.round(Math.sin(i / 6) * 6)
-    r(x, 99 - w, 2, w, wood)
+    r(x, 128 - w, 2, w, wood)
   }
   for (let i = 0; i < 28; i++) {
     const x = 19 + 10 * i,
       h = 9 + ((i * 17) % 19)
     for (let j = 0; j < h; j++) {
       const w = 1 + Math.floor((j * 5) / h)
-      r(x - w, 95 - h + j, 2 * w, 1, deep)
+      const branch = j % 5 === 0 && j > 4 ? w - 2 : w
+      r(x - branch, 125 - h + j, 2 * branch, 1, deep)
+      if (j % 5 === 2) r(x - branch, 125 - h + j, branch, 1, wood)
     }
   }
-  r(12, 93, 296, 6, lawn)
-  r(12, 99, 296, 2, ink)
-  for (let i = 0; i < 64; i++) r(15 + ((i * 53) % 285), 94 + (i % 5), 2, 1, i % 3 ? wood : paper)
+  r(12, 122, 296, 23, lawn)
+  r(12, 124, 296, 2, hill)
+  for (let i = 0; i < 105; i++) {
+    const x = 15 + ((i * 53) % 285),
+      y = 126 + ((i * 31) % 17)
+    r(x, y, 2 + (i % 5), 1, i % 4 ? hill : haze)
+    if (i % 7 === 0) {
+      r(x + 1, y - 2, 1, 2, wood)
+      r(x, y - 2, 3, 1, i % 2 ? paper : glow)
+    }
+  }
+  r(12, 145, 296, 2, ink)
+  for (let i = 0; i < 7; i++) {
+    const x = 22 + 45 * i,
+      y = 130 + ((i * 3) % 11)
+    r(x, y, 1, 4, wood)
+    r(x - 1, y, 3, 1, i % 2 ? paper : '#ff9783')
+    r(x, y - 1, 1, 3, i % 2 ? paper : '#ff9783')
+    r(x, y, 1, 1, glow)
+  }
+  for (const [x, y, w] of [
+    [191, 137, 30],
+    [265, 140, 21],
+  ]) {
+    for (let j = -3; j <= 3; j++) {
+      const h = Math.floor(w * Math.sqrt(1 - (j * j) / 12))
+      r(x - h, y + j, 2 * h, 1, wood)
+    }
+  }
+  c.save()
+  c.translate(149, 14)
+  avatar(c, avatars.indexOf(l.avatar), ms)
+  c.restore()
+  const tile = document.createElement('canvas')
+  tile.width = tile.height = 48
+  paint(tile.getContext('2d')!, t.equipped, 'Idle', ms)
+  c.drawImage(tile, 241, 94)
   const panel = (x: number, y: number, w: number, h: number, color: string) => {
     r(x - 1, y, w + 2, h, ink)
     r(x, y - 1, w, h + 2, ink)
     r(x, y, w, h, color)
   }
-  panel(20, 21, 140, 68, paper)
-  r(20, 21, 140, 15, base)
-  r(28, 66, 123, 6, ink)
-  r(29, 67, 121, 4, '#dec2a0')
+  panel(20, 21, 123, 68, paper)
+  r(20, 21, 123, 15, base)
+  r(28, 66, 107, 6, ink)
+  r(29, 67, 105, 4, '#dec2a0')
   const { level, next, fraction } = meter(t.xp)
-  r(29, 67, Math.floor(121 * fraction), 4, '#549f6c')
-  r(29, 67, Math.floor(121 * fraction), 1, '#9ceb7b')
-  c.save()
-  c.translate(182, 29)
-  c.scale(2, 2)
-  avatar(c, avatars.indexOf(l.avatar))
-  c.restore()
+  r(29, 67, Math.floor(105 * fraction), 4, '#549f6c')
+  r(29, 67, Math.floor(105 * fraction), 1, '#9ceb7b')
   if (l.pin !== 'None') {
     c.save()
-    c.translate(218, 74)
+    c.translate(131, 41)
     emblem(c, [2, 5, 10][['Sunburst', 'North star', 'Leaf pin'].indexOf(l.pin)], 2)
     c.restore()
   }
-  const tile = document.createElement('canvas')
-  tile.width = tile.height = 48
-  paint(tile.getContext('2d')!, t.equipped, 'Idle', 0)
-  c.drawImage(tile, 246, 46)
-  r(13, 139, 294, 1, '#d7ad75')
-  r(176, 145, 1, 36, '#d7ad75')
+  panel(20, 96, 123, 40, paper)
+  for (let i = 1; i < 5; i++) r(14 + i * 58, 155, 1, 27, '#dfba89')
   for (let i = 0; i < 3; i++) {
-    const x = 193 + i * 37,
+    const x = 33 + i * 36,
       b = badges.find((b) => b.id === l.showcase[i])
-    panel(x, 156, 24, 24, '#f5dfb1')
+    panel(x, 108, 24, 24, '#f5dfb1')
     if (b) {
       c.save()
-      c.translate(x + 2, 157)
+      c.translate(x + 2, 109)
       emblem(c, b.symbol, b.tier, false, badges.indexOf(b))
       c.restore()
     } else {
-      r(x + 9, 167, 6, 2, '#ca9867')
-      r(x + 11, 165, 2, 6, '#ca9867')
+      r(x + 9, 119, 6, 2, '#ca9867')
+      r(x + 11, 117, 2, 6, '#ca9867')
     }
   }
   c.restore()
@@ -333,23 +265,24 @@ export function drawCard(c: C, t: TrainerState, hide: boolean) {
     c.fillText(value, x * 3, y * 3, max * 3)
   }
   text(27, 32, 'TRAINER CARD', 34, 88, paper)
-  text(152, 32, 'LV. ' + level, 34, 52, '#ffe696', 'right')
-  text(27, 59, hide ? 'Trainer' : t.profile.name, 72, 124)
-  text(28, 83, next ? t.xp + ' / ' + next + ' XP' : t.xp + ' XP  •  MAX LEVEL', 32, 124, base)
+  text(136, 32, 'LV. ' + level, 34, 52, '#ffe696', 'right')
+  text(27, 59, hide ? 'Trainer' : t.profile.name, 69, l.pin === 'None' ? 108 : 98)
+  text(28, 83, next ? t.xp + ' / ' + next + ' XP' : t.xp + ' XP  •  MAX LEVEL', 32, 106, base)
   ;[
     ['STUDY TIME', Math.floor(t.ms / 3600000) + 'h ' + Math.floor((t.ms / 60000) % 60) + 'm'],
     ['SESSIONS', m.sessions],
     ['STREAK', m.active + ' days'],
-    ['FRIENDS', m.friends + ' / 8'],
+    ['FRIENDS', m.friends + ' / ' + species.length],
     ['BADGES', Object.keys(t.unlocked).length + ' / ' + badges.length],
   ].forEach(([key, v], i) => {
     const x = 43 + i * 58
-    text(x, 115, String(key), 28, 52, base, 'center')
-    text(x, 132, hide && i < 3 ? '—' : String(v), 44, 53, ink, 'center')
+    text(x, 163, String(key), 28, 52, base, 'center')
+    text(x, 180, hide && i < 3 ? '—' : String(v), 44, 53, ink, 'center')
   })
-  text(20, 155, 'PARTNER', 29, 58, base)
-  text(20, 176, 'FAVOURITE', 29, 58, base)
-  text(77, 156, companion(t.equipped).name, 39, 94)
-  text(77, 177, companion(t.favourite).name, 39, 94)
-  text(243, 151, 'SHOWCASE', 30, 108, base, 'center')
+  text(82, 106, 'SHOWCASE', 27, 105, base, 'center')
+  c.save()
+  c.scale(3, 3)
+  panel(238, 76, 58, 13, paper)
+  c.restore()
+  text(267, 86, companion(t.equipped).name, 31, 53, ink, 'center')
 }

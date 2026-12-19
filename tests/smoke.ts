@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { initial, read } from '../src/session'
 import { Saves } from '../desktop/storage'
 import { geometry, locate } from '../src/route'
-import { firstEgg, species } from '../src/collection'
+import { species } from '../src/collection'
 import { renderSprite } from '../src/companions'
 
 const local = join(__dirname, '..', '.local')
@@ -115,6 +115,51 @@ async function smoke() {
     return
   }
   await savePanel('panel')
+  const js = (script: string) => panel.webContents.executeJavaScript(script)
+  async function tab(name: string) {
+    await js(
+      `[...document.querySelectorAll('.modeTabs button')].find(b=>b.textContent.trim()==='${name}').click()`,
+    )
+    await wait(340)
+  }
+  await tab('Pokédex')
+  assert.equal(await js("document.querySelectorAll('.entries button').length"), species.length)
+  await js("document.querySelector('.entries [title=Squirtle]').click()")
+  await wait(320)
+  await savePanel('pokedex')
+  await tab('Garden')
+  assert.deepEqual(
+    await js("Array.from(document.querySelector('.eggPicker select').options,o=>o.value).slice(1)"),
+    ['squirtle', 'charmander', 'bulbasaur'],
+  )
+  await js(
+    "const pick=document.querySelector('.eggPicker select');pick.value='bulbasaur';pick.dispatchEvent(new Event('change',{bubbles:true}))",
+  )
+  await wait(180)
+  await savePanel('choose-egg')
+  await js("document.querySelector('.eggPicker button').click()")
+  await wait(300)
+  assert.equal(snapshot().collection.egg?.target, 30)
+  assert.equal(snapshot().collection.egg?.species, 'bulbasaur')
+  await savePanel('incubator')
+  const size = panel.getSize()
+  const min = panel.getMinimumSize()
+  panel.setMinimumSize(420, 540)
+  panel.setSize(436, 610)
+  await wait(350)
+  await savePanel('incubator-compact')
+  await tab('Pokédex')
+  await savePanel('dex-compact')
+  assert(await js("matchMedia('(max-height: 625px)').matches"))
+  assert(
+    await js(
+      "document.querySelector('.entries').scrollWidth <= document.querySelector('.entries').clientWidth",
+    ),
+  )
+  panel.setMinimumSize(min[0], min[1])
+  panel.setSize(size[0], size[1])
+  await tab('Timer')
+  if (process.argv.includes('--starter')) return
   dispatch({ type: 'tab', value: 'routines' })
   await wait(230)
   await savePanel('routines')
@@ -277,7 +322,7 @@ async function smoke() {
   dispatch({ type: 'demo', action: 'back' })
   const saved = snapshot().collection
   dispatch({ type: 'practice', action: 'open' })
-  dispatch({ type: 'equip', id: firstEgg, practice: true })
+  dispatch({ type: 'equip', id: 'squirtle', practice: true })
   dispatch({ type: 'practice', action: 'level', value: 4 })
   dispatch({ type: 'practice', action: 'egg', value: 3 })
   dispatch({ type: 'practice', action: 'percent', value: 95 })
@@ -285,7 +330,7 @@ async function smoke() {
   await savePanel('collection-demo')
   dispatch({ type: 'practice', action: 'lap' })
   const run = snapshot().session
-  assert.equal(snapshot().garden.partner, firstEgg)
+  assert.equal(snapshot().garden.partner, 'squirtle')
   for (const ms of [1590, 4250, 6780, 9200]) {
     await wait(Math.max(0, run.since! + ms - Date.now()))
     assert(overlay.isVisible() && !overlay.isFocusable() && overlay.isAlwaysOnTop())
@@ -296,13 +341,13 @@ async function smoke() {
     const width = Math.min(area.width - x, Math.ceil((48 * f.scale) / monitor.dpi) + pad * 2)
     const height = Math.min(area.height - y, Math.ceil((48 * f.scale) / monitor.dpi) + pad * 2)
     const capture = await overlay.capturePage({ x, y, width, height })
-    writeFileSync(join(local, 'dewbun-' + ms + '.png'), capture.toPNG())
+    writeFileSync(join(local, 'squirtle-' + ms + '.png'), capture.toPNG())
     const pixels = capture.toBitmap()
-    // Electron returns BGRA. Count the blue coat on all four edges.
+    // Electron returns BGRA. Count the blue shell rim on all four edges.
     let blue = 0
     for (let i = 0; i < pixels.length; i += 4)
       if (pixels[i] > 150 && pixels[i] - pixels[i + 2] > 65 && pixels[i + 3]) blue++
-    assert(blue > 20, 'Dewbun visible on desktop at ' + ms)
+    assert(blue > 20, 'Squirtle visible on desktop at ' + ms)
   }
   await wait(3300)
   assert(!overlay.isVisible())
@@ -316,7 +361,7 @@ async function smoke() {
   dispatch({ type: 'welcome', egg, value: 'Pip', equip: true, practice: true })
   // Change only the disposable practice companion during one more lap.
   // Check a signature colour from each live renderer on the transparent overlay.
-  const additions = species.filter((d) => d.unlock === 'egg' && d.id !== firstEgg)
+  const additions = species.filter((d) => d.unlock === 'egg')
   dispatch({ type: 'practice', action: 'lap' })
   const startLap = snapshot().session.since!
   for (const [index, d] of additions.entries()) {
@@ -342,10 +387,10 @@ async function smoke() {
     assert(matches > 20, d.name + ' was missing from the practice lap')
   }
   dispatch({ type: 'practice', action: 'lap' })
-  console.log('All six new companions visible during the practice lap')
+  console.log('All hatchable companions visible during the practice lap')
   dispatch({ type: 'practice', action: 'back' })
   assert.deepEqual(snapshot().collection, saved)
-  console.log('Collection demo, four Dewbun edges, hatch and practice isolation passed')
+  console.log('Collection demo, four Squirtle edges, hatch and practice isolation passed')
   dispatch({ type: 'mode', value: 0 })
   assert.equal(snapshot().garden.pantry.berries, 0)
   assert.equal(snapshot().garden.pantry.eaten, 0)

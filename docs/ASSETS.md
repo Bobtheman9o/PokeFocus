@@ -15,15 +15,19 @@ These images were supplied for visual guidance. The record below distinguishes r
 | [Berry chart](../art/berry-reference.png) and [pixel reference](../art/berry-pixels.png) | Fruit shapes, highlights and colours | Supplied images. [Drawing code](../src/drawing.ts) renders seven berry designs sharing one balance. |
 | Squirtle, Charmander, Bulbasaur, Snivy, Popplio and Mew | The six additional companion designs | Supplied character references. Adaptations are in [friend art](../src/friendArt.ts), [faces](../src/friendFaces.ts) and [movement](../src/friendPixels.ts). The original six input images are outside this repository. |
 
-[Dewbun](../src/dewbun.ts) is the woodland hare designed for this project. The [clearing](../src/clearing.ts), [Snorlax](../src/snorlax.ts), [eggs](../src/eggArt.ts), [environment](../src/landscape.ts) and [decorations](../src/decorations.ts) use pixel drawing routines. The desktop app uses [the generated icon](../art/icon.png). Keep that file in source control.
+The [clearing](../src/clearing.ts), [Snorlax](../src/snorlax.ts), [eggs](../src/eggArt.ts), [environment](../src/landscape.ts) and [decorations](../src/decorations.ts) use pixel drawing routines. The desktop app uses [the generated icon](../art/icon.png). Keep that file in source control.
 
 ## Companion review
 
-The [5B.5 gallery](../art/review/README.md) uses the supplied references above and the project's existing character drawings, including Dewbun. [Wall poses](../src/wallArt.ts), [limbs](../src/friendLimbs.ts) and [grips](../src/grips.ts) draw the revised silhouettes in code. The [original sheet](../art/review/before.png), [original loop](../art/review/before.gif) and [frame atlas](../art/review/baseline.png) preserve the artwork from `d838082`. The [inspector screenshot](../art/review/inspector.png) shows a disposable Test mode profile.
+The [5B.5 gallery](../art/review/README.md) uses the supplied references above and the project's existing character drawings. [Wall poses](../src/wallArt.ts), [limbs](../src/friendLimbs.ts) and [grips](../src/grips.ts) draw the revised silhouettes in code. The [frame atlas](../art/review/baseline.png) preserves the seven matching entries from `d838082`. The [inspector screenshot](../art/review/inspector.png) shows a disposable Test mode profile.
+
+## Trainers and cards
+
+The owner supplied two PNGs. The [team leaders](../art/references/trainer-team-leaders.png) carry a visible Metarupx credit. The [Red reference](../art/references/trainer-red.png) has no verified artist credit. Lossless WebP copies of the [leaders](../art/references/trainer-team-leaders.webp) and [Red](../art/references/trainer-red.webp) decode to the same RGBA pixels as the PNGs. Retain the original files and visible attribution. Distribution rights remain unverified.
+
+[Four full-body sprites](../src/trainers.ts) adapt the poses, colours and costumes in hand-authored pixel layers. [Card artwork](../src/trainerArt.ts) draws the scenery, frames, pins and badge stamps. The [review gallery](../art/trainers/README.md) includes the earlier artwork for comparison only. The collectible card and level-up preview reuse the existing companion registry. [Card](../art/trainer-card.png), [style](../art/trainer-style.png), [objectives](../art/trainer-quests.png), [trophies](../art/trainer-trophies.png) and the [level-up loop](../art/trainer-level.gif) use the fictional Rowan profile. The [first badge](../art/trainer-badge.gif) uses a fresh demo profile.
 
 ## Study journal
-
-The [trainer artwork](../src/trainerArt.ts) draws six original portraits, landscapes, borders, badge stamps and ribbon colours with local pixel primitives. The collectible card and level-up preview reuse the existing companion registry. [Card](../art/trainer-card.png), [style](../art/trainer-style.png), [objectives](../art/trainer-quests.png), [trophies](../art/trainer-trophies.png) and the [level-up loop](../art/trainer-level.gif) use the fictional Rowan profile. The [first badge](../art/trainer-badge.gif) uses a fresh demo profile.
 
 The ten subject glyphs in [JournalArt](../src/JournalArt.tsx) use original pixel patterns and the subject colour. The illustrated banner reuses the project meadow and companion renderer. No new fonts or downloaded icon sets are needed.
 
@@ -39,11 +43,12 @@ The [overview](../art/stats-overview.png), [activity maps](../art/stats-activity
 | [anatomy.ts](../tools/anatomy.ts) | [Before and after](../art/review/comparison.png), [basket grips](../art/review/basket.png), [full speed](../art/review/full.gif) and [half speed](../art/review/half.gif) |
 | [garden-sheet.ts](../tools/garden-sheet.ts) | [Growth and feeding sheet](../art/garden-review.png) and [delivery animation](../art/garden-preview.gif) |
 | [collection-sheet.ts](../tools/collection-sheet.ts) | [Egg designs](../art/collection-review.png) and [hatch animation](../art/hatching.gif) |
+| [trainer-sheet.ts](../tools/trainer-sheet.ts) | [Trainer poses](../art/trainers/README.md), [idle](../art/trainers/idle.gif) and [celebrations](../art/trainers/celebration.gif) |
 | [roster-sheet.ts](../tools/roster-sheet.ts) | [Companion sheet](../art/companions.png) and [roster animation](../art/companions.gif) |
 | [environment-sheet.ts](../tools/environment-sheet.ts) | [Seasonal sheet](../art/environment-review.png) and [weather animation](../art/environment.gif) |
 | [interaction-preview.ts](../tests/interaction-preview.ts) | [Interaction loop](../art/interactions.gif) from disposable app frames with a drawn pointer and a sample background |
 
-The greetings, holds, expressions and petting poses extend the existing eight sprite drawings. The [pixel effects and speech pointer](../src/TouchArt.tsx) are drawn in code. The preview includes no user desktop, study history or saved names.
+The greetings, holds, expressions and petting poses extend the seven companion sprites. The [pixel effects and speech pointer](../src/TouchArt.tsx) are drawn in code. The preview includes no user desktop, study history or saved names.
 
 The [running loop](../art/running-preview.gif) and panel screenshots are earlier milestone previews. Their layouts can differ from the latest build. Keep only reviewed app images with sample data. The blue strip in the garden animation represents the desktop. [Rendering commands](DEVELOPMENT.md#preview-art) use pngjs and optional local FFmpeg for the GIFs.
 

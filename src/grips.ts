@@ -4,7 +4,6 @@ import { brush, type Surface } from './drawing'
 // the two bends in the handle. Only the curled part overlaps the wicker.
 const colors = {
   pikachu: ['382430', 'df8125', 'ffb52e', 'ffdf32', 'fff57c'],
-  dewbun: ['202444', '344983', '3474b7', '48a9dc', 'bef4f6'],
   squirtle: ['222c49', '2a557e', '478db0', '76c8dd', 'd3f9f8'],
   charmander: ['442437', 'a84028', 'dd5424', 'ff893c', 'ffda91'],
   popplio: ['182340', '182f65', '204997', '2968b9', '7dbaef'],
@@ -14,7 +13,6 @@ const colors = {
 const fingertip = ['.1111', '145541', '1444431', '14344431', '.13344331', '..1123331', '.....121']
 const pads = {
   pikachu: fingertip,
-  dewbun: ['.11.11', '1551551', '14554441', '144444431', '134343431', '.1222331', '....111'],
   squirtle: [
     '..1111',
     '.155441',

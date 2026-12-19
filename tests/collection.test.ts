@@ -6,22 +6,33 @@ import { join } from 'node:path'
 import { Saves } from '../desktop/storage'
 import { Study } from '../desktop/study'
 import { initial, read, type Command } from '../src/session'
-import { bonds, level, friend, percent, rarities, incubation, firstEgg, starterId } from '../src/collection'
+import {
+  bonds,
+  level,
+  friend,
+  percent,
+  rarities,
+  incubation,
+  starterChoices,
+  starterId,
+} from '../src/collection'
 import { companions, renderSprite, frameKey, sheetFrames } from '../src/companions'
 import { pickupFrame } from '../src/harvestArt'
 import { starter } from '../src/routines'
 
+const pick = 'squirtle'
 const min = 60000
 function folder() {
   mkdirSync('.local/tests', { recursive: true })
   return mkdtempSync('.local/tests/collection-')
 }
 const database = (dir: string) => new DatabaseSync(join(dir, 'study.sqlite'))
-function open(dir = folder()) {
+function open(dir = folder(), choose = true) {
   const saves = new Saves(dir, 1)
   const app = new Study(saves)
   const send = (c: Command, now = 0) => app.dispatch(c, now, [])
   const book = () => app.snapshot([]).collection
+  if (choose && book().friends.length === 1 && !book().egg) send({ type: 'incubate', id: pick })
   const finish = (n: number, time = 0) => {
     send({ type: 'minutes', value: n }, time)
     send({ type: 'start' }, time)
@@ -40,8 +51,8 @@ function open(dir = folder()) {
 test('first egg, partial minutes, interrupted progress and rejected early hatch', () => {
   const a = open()
   assert.equal(a.book().equipped, starterId)
-  assert.deepEqual(a.book().egg, { id: 1, species: firstEgg, rarity: 'Common', target: 30, minutes: 0 })
-  a.send({ type: 'equip', id: firstEgg })
+  assert.deepEqual(a.book().egg, { id: 1, species: pick, rarity: 'Common', target: 30, minutes: 0 })
+  a.send({ type: 'equip', id: pick })
   a.send({ type: 'hatch', egg: 1 })
   assert.equal(a.book().equipped, starterId)
   assert.equal(a.book().friends.length, 1)
@@ -108,7 +119,7 @@ test('hatch receipt survives a quit before animation, stale welcomes and repeate
   a.send({ type: 'hatch', egg }, now + 200)
   a.send({ type: 'hatch', egg }, now + 300)
   assert.equal(a.book().egg, null)
-  assert.equal(a.book().discovery!.result, firstEgg)
+  assert.equal(a.book().discovery!.result, pick)
   a.saves.close()
   const b = open(a.dir)
   assert.equal(b.book().discovery!.started, 0)
@@ -118,12 +129,12 @@ test('hatch receipt survives a quit before animation, stale welcomes and repeate
   b.send({ type: 'welcome', egg, value: '  Pip  ', equip: true })
   b.send({ type: 'welcome', egg, value: 'Oops', equip: false })
   b.send({ type: 'hatch', egg })
-  b.send({ type: 'favourite', id: firstEgg })
-  b.send({ type: 'nickname', id: firstEgg, value: 'x'.repeat(21) })
+  b.send({ type: 'favourite', id: pick })
+  b.send({ type: 'nickname', id: pick, value: 'x'.repeat(21) })
   assert.equal(b.book().discovery, null)
-  assert.equal(b.book().equipped, firstEgg)
-  assert.deepEqual(friend(b.book(), firstEgg), {
-    id: firstEgg,
+  assert.equal(b.book().equipped, pick)
+  assert.deepEqual(friend(b.book(), pick), {
+    id: pick,
     nickname: 'Pip',
     favourite: true,
     minutes: 0,
@@ -147,23 +158,23 @@ test('switches during study preserve the original partner across recovery and ap
   const clock = read(a.app.session, at)
   a.send({ type: 'equip', id: starterId }, at)
   assert.deepEqual(read(a.app.session, at), clock)
-  assert.equal(a.app.snapshot([]).garden.partner, firstEgg)
+  assert.equal(a.app.snapshot([]).garden.partner, pick)
   a.app.checkpoint(at)
   a.saves.close()
   const b = open(a.dir)
-  assert.equal(b.app.snapshot([]).garden.partner, firstEgg)
+  assert.equal(b.app.snapshot([]).garden.partner, pick)
   assert.equal(b.book().equipped, starterId)
   b.send({ type: 'recover' }, at)
   b.app.checkpoint(now + 30 * min)
-  assert.equal(friend(b.book(), firstEgg)!.minutes, 30)
-  assert.equal(b.app.snapshot([]).garden.returning, firstEgg)
+  assert.equal(friend(b.book(), pick)!.minutes, 30)
+  assert.equal(b.app.snapshot([]).garden.returning, pick)
   assert.equal(b.app.snapshot([]).garden.partner, starterId)
   assert.equal(friend(b.book(), starterId)!.minutes, 30)
   b.send({ type: 'start' }, now + 30 * min + 1)
   assert.equal(b.app.snapshot([]).garden.partner, starterId)
   b.app.checkpoint(now + 61 * min)
   assert.equal(friend(b.book(), starterId)!.minutes, 60)
-  assert.equal(friend(b.book(), firstEgg)!.sessions, 1)
+  assert.equal(friend(b.book(), pick)!.sessions, 1)
   b.saves.close()
 })
 test('version 3 migration preserves a real-shaped garden, edited plan and active run, with restorable backup', () => {
@@ -188,7 +199,7 @@ test('version 3 migration preserves a real-shaped garden, edited plan and active
   assert.deepEqual(b.saves.load(), old)
   assert.deepEqual(b.saves.pantry(), pantry)
   assert.equal(b.book().friends[0].minutes, 0)
-  assert.equal(b.book().egg!.minutes, 0)
+  assert.equal(b.book().egg, null)
   b.saves.close()
   const restore = folder(),
     backup = join(a.dir, 'backups')
@@ -209,7 +220,7 @@ test('version 3 migration preserves a real-shaped garden, edited plan and active
   c.app.checkpoint(25 * min)
   c.app.checkpoint(27 * min)
   assert.equal(c.book().friends[0].minutes, 25)
-  assert.equal(c.book().egg!.minutes, 25)
+  assert.equal(c.book().egg, null)
   assert.equal(c.saves.pantry().berries, 5)
   assert.equal(c.saves.pantry().eaten, 5)
   c.saves.close()
@@ -297,8 +308,8 @@ test('companion artwork has independent frames, cache keys and a bounded pickup'
         d.id,
       )
   }
-  assert.notEqual(frameKey(firstEgg, 'Idle', 0), frameKey(starterId, 'Idle', 0))
-  assert.notDeepEqual(renderSprite(firstEgg, 'Running', 10), renderSprite(starterId, 'Running', 10))
+  assert.notEqual(frameKey(pick, 'Idle', 0), frameKey(starterId, 'Idle', 0))
+  assert.notDeepEqual(renderSprite(pick, 'Running', 10), renderSprite(starterId, 'Running', 10))
 })
 test('packed 48-pixel sheet adapter validates frames and falls back to an idle tile', () => {
   const timing = companions[0].timing
@@ -309,21 +320,21 @@ test('packed 48-pixel sheet adapter validates frames and falls back to an idle t
   assert.equal(render('Idle', 1, true, 0)[44], 0xff778899)
   assert.throws(() => sheetFrames(tiles, { Idle: 1 }, timing))
 })
-test('all six choices hatch once, in any order, with persistent equipment and friendship', () => {
+test('all remaining choices hatch once after the starter, with persistent equipment and friendship', () => {
   let a = open()
   a.send({ type: 'incubate', id: 'squirtle' })
-  assert.equal(a.book().egg!.species, firstEgg)
+  assert.equal(a.book().egg!.species, pick)
   let at = a.unlock()
-  for (const id of ['unknown', starterId, firstEgg]) {
+  for (const id of ['unknown', starterId, pick]) {
     a.send({ type: 'incubate', id }, at)
     assert.equal(a.book().egg, null)
   }
-  const choices = ['mew', 'bulbasaur', 'charmander', 'snivy', 'popplio', 'squirtle']
+  const choices = ['mew', 'bulbasaur', 'charmander', 'snivy', 'popplio']
   for (const [index, id] of choices.entries()) {
     a.send({ type: 'incubate', id }, at)
     const egg = a.book().egg!
     assert.equal(egg.species, id)
-    assert.equal(egg.target, [720, 60, 60, 180, 360, 60][index])
+    assert.equal(egg.target, [720, 60, 60, 180, 360][index])
     a.send({ type: 'incubate', id: 'squirtle' }, at)
     assert.deepEqual(a.book().egg, egg)
     let left = egg.target
@@ -349,6 +360,7 @@ test('all six choices hatch once, in any order, with persistent equipment and fr
     assert.equal(a.app.snapshot([]).garden.returning, id)
   }
   const book = a.book()
+  assert.equal(book.friends.length, companions.length)
   a.saves.close()
   const b = open(a.dir)
   assert.deepEqual(b.book(), book)
@@ -405,4 +417,18 @@ test('every practice hatch and garden courier stays separate from the equipped c
   assert.deepEqual(a.saves.collection(), original)
   assert.deepEqual(a.saves.pantry(), garden)
   a.saves.close()
+})
+
+test('only the three starters can be the first choice, each costs 30 productive minutes', () => {
+  for (const id of starterChoices) {
+    const a = open(folder(), false)
+    for (const other of ['mew', 'snivy', 'popplio', starterId, 'bad'])
+      a.send({ type: 'incubate', id: other })
+    assert.equal(a.book().egg, null)
+    a.send({ type: 'incubate', id })
+    assert.equal(a.book().egg?.target, 30)
+    a.unlock()
+    assert.equal(a.book().equipped, id)
+    a.saves.close()
+  }
 })

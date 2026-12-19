@@ -42,7 +42,7 @@ You can drag the panel by its title. On smaller screens, scroll inside the panel
 
 ## Trainer Card
 
-Select **Trainer** on the timer. Choose **Style** to enter a name, pick one of six portraits and change your scenery, frame, lapel pin or garden effect. Press **Save** for the name. The other controls save automatically. Your favourite comes from Pokédex favourites, with study time breaking ties. If you have no favourites, the card uses your most studied friend.
+Select **Trainer** on the timer. Choose **Style** to enter a name, pick Classic Red, Valor, Mystic or Instinct and change your scenery, frame, card pin or garden effect. Press **Save** for the name. The other controls save automatically. The [trainer gallery](../art/trainers/README.md) shows the idle poses and level-up celebrations. Garden → Customise → Reduced motion holds the trainer still. The PNG always uses the standing pose. Your favourite comes from Pokédex favourites, with study time breaking ties. If you have no favourites, the card uses your most studied friend.
 
 Open **Trophies** to browse the nine categories. **Almost there** shows up to three badges in progress. Filter by category or unlock state. Pin up to three unlocked badges to show on your card. Unpin one to make space. **Earlier study** means the app can verify the achievement but the original date is unknown.
 
@@ -184,32 +184,32 @@ If you miss the arrival, look for the delivery message in the preview. The garde
 
 ### Try the animations now
 
-Open **Test mode → Garden demo** with the test timer stopped. Select any of the eight companions at the top right. Try **Deliver +5**, then **Feed 5**. Pick a size or choose **Grow** for a stretch. Toggle **½ speed** before starting an animation. **Reset** gives you a fresh practice basket. **Back** leaves the demo. These berries, sizes and companion choices are temporary.
+Open **Test mode → Garden demo** with the test timer stopped. Select any of the seven companions at the top right. Try **Deliver +5**, then **Feed 5**. Pick a size or choose **Grow** for a stretch. Toggle **½ speed** before starting an animation. **Reset** gives you a fresh practice basket. **Back** leaves the demo. These berries, sizes and companion choices are temporary.
 
 [Watch the short loop](../art/garden-preview.gif) or [inspect the pose sheet and berry designs](../art/garden-review.png). The blue strip in the loop stands in for your desktop. You can also see the [Garden demo](../art/garden-demo.png) and [compact layout](../art/garden-compact.png).
 
 ## Meet your first new companion
 
-1. Start with **Pikachu**. Open **Garden** to find a spotted Common egg in a straw nest. New and upgraded saves receive this egg automatically. Previously completed runs stay in your history. Incubation and friendship start with completed study in this version.
+1. Start with **Pikachu**. Open **Garden → First egg** while idle. Choose **Squirtle**, **Charmander** or **Bulbasaur** and press **Incubate**. The first choice gets the 30-minute Common egg. You can also choose in **Pokédex**.
 2. Finish **30 productive minutes** across one or more sessions. A 25-minute timer and a five-minute timer work well. Each completed run advances the egg, friendship and berries together. Any short minutes count even when the basket has no new berry yet.
 3. Check **Garden** for the remaining minutes. When the egg is ready, finish your current session and wait for any delivery or bite to settle. Select **Hatch**. You can skip the animation. If the app closes during the reveal, the discovery will be waiting next time.
-4. Give your new friend a nickname if you like. **Equip now** puts Dewbun on your desktop laps and in the meadow. **Keep current** leaves your previous companion equipped.
+4. Give your new friend a nickname if you like. **Equip now** puts your new partner on your desktop laps and in the meadow. **Keep current** leaves your previous companion equipped.
 5. In **Pokédex**, choose a portrait, tap the heart to mark a favourite, or enter a nickname and press **Save**. Save a blank nickname to restore the species name. Choosing **Equip next** during study keeps your current companion on that run through its last lap and delivery. The next session uses your new choice.
 
 The [Pokédex](../art/pokedex.png) shows when each companion joined, completed productive sessions and study time together. Friendship reaches levels 1–5 at 0, 2, 5, 10 and 25 hours. Level 3 grants a companion-specific badge. Level 5 earns **Best friends**. Time away never costs progress.
 
 ### Choose the next egg
 
-After you welcome Dewbun, open **Garden → Choose your next egg**. Pick a name and press **Incubate**. You can also select a silhouette in the Pokédex to see the animated companion and start its egg. The nest holds one egg at a time. Your choice stays with you until it hatches. You can keep studying with any companion you already have.
+After welcoming your first hatchling, open **Garden → Choose your next egg**. Pick a name and press **Incubate**. You can also select a silhouette in the Pokédex to see the animated companion and start its egg. The nest holds one egg at a time. Your choice stays with you until it hatches. You can keep studying with any companion you already have.
 
 | Companion | Egg | Study time |
 | --- | --- | --- |
-| Squirtle, Charmander or Bulbasaur | Uncommon | 1 hour each |
+| Each of the two remaining starters | Uncommon | 1 hour each |
 | Snivy | Rare | 3 hours |
 | Popplio | Epic | 6 hours |
 | Mew | Legendary | 12 hours |
 
-[Watch all eight companions](../art/companions.gif) · [See the desktop poses and basket grips](../art/companions.png) · [Choose an egg](../art/choose-egg.png)
+[Compact Pokédex](../art/pokedex-compact.png) · [Watch all seven companions](../art/companions.gif) · [See the desktop poses and basket grips](../art/companions.png) · [Choose an egg](../art/choose-egg.png)
 
 ### Try the collection without waiting
 
@@ -244,7 +244,7 @@ Completed timers and completed routines count, including earlier saved study. Pr
 
 Stop the timer and choose **Test mode → Environment demo**. Try **Autumn**, **Sunset** and **Light rain**, or **Winter**, **Sunrise** and **Snow**. Set **Clear** and press **Play 24h in 72s** for a full day. Change companion and Snorlax size, try every decoration and listen to sounds. The preview starts with every item placed and audio off. **Back** discards your preview choices.
 
-Choose **Photo** in the demo to save a clean 198 × 180 PNG with no controls in **PokeFocus → .local → photos**. [Compare all 20 seasonal palettes](../art/environment-review.png) or [watch the animated preview](../art/environment.gif).
+Choose **Photo** in the demo to save a clean 198 × 180 PNG with no controls in **PokeFocus → .local → seven → photos**. [Compare all 20 seasonal palettes](../art/environment-review.png) or [watch the animated preview](../art/environment.gif).
 
 ## Try it in 40 seconds
 
@@ -289,11 +289,13 @@ PokéFocus saves on changes, phase transitions and normal quit. During a run it 
 
 ### Find your saves or restore a backup
 
-Open **.local → data** in the PokéFocus folder. The **study.sqlite** file holds routines, preferences, interrupted runs, session history, berries, Snorlax’s growth, garden settings, decorations and your collection. This includes nicknames, favourites, equipped companion, friendship, incubation and hatch results. A monitor that is disconnected falls back to the primary display. Test settings are temporary. The app works offline. This project is in a OneDrive folder, so your own Windows sync settings may also apply to these files.
+This review build uses a fresh development profile. The previous profile remains under **.local → data**. Use that folder only with its matching earlier build.
 
-**Your GitHub repository does not back up your progress.** To move your save to another computer, quit normally and keep a private copy of the entire **.local → data** folder. Use the same or a newer app version on the destination. Avoid running two copies against the same synced data.
+Open **.local → seven → data** in the PokéFocus folder. The **study.sqlite** file holds routines, preferences, interrupted runs, session history, berries, Snorlax’s growth, garden settings, decorations and your collection. This includes nicknames, favourites, equipped companion, friendship, incubation and hatch results. A monitor that is disconnected falls back to the primary display. Test settings are temporary. The app works offline. This project is in a OneDrive folder, so your own Windows sync settings may also apply to these files.
 
-After changes, quitting normally keeps the latest three verified **save-** copies under **.local → data → backups**. Separate **migration-** copies protect older databases before upgrades. Restoring takes you back to the time of the chosen backup. Anything earned since then remains only in the newer save.
+**Your GitHub repository does not back up your progress.** To move your save to another computer, quit normally and keep a private copy of the entire **.local → seven → data** folder. Use the same or a newer app version on the destination. Avoid running two copies against the same synced data.
+
+After changes, quitting normally keeps the latest three verified **save-** copies under **.local → seven → data → backups**. Separate **migration-** copies protect older databases before upgrades. Restoring takes you back to the time of the chosen backup. Anything earned since then remains only in the newer save.
 
 1. Quit PokéFocus and wait for both windows to close.
 2. Keep the entire **data** folder by renaming it to an unused name such as **data-old**. Create a new, empty **data** folder beside it.

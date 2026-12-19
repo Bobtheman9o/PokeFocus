@@ -25,13 +25,13 @@ writeFileSync('art/companions.png', PNG.sync.write(scale(sheet.image, 3)))
 if (process.argv.includes('--gif')) {
   const data: Buffer[] = []
   for (let ms = 0; ms < 4800; ms += 50) {
-    const tile = frame(280, 124)
+    const tile = frame(70 * companions.length, 62)
     const { box, oval } = brush(tile.g)
-    box(0, 0, 280, 124, '#384256')
+    box(0, 0, 70 * companions.length, 62, '#384256')
     for (const [j, d] of companions.entries()) {
-      const x = (j % 4) * 70 + 2,
-        y = Math.floor(j / 4) * 62 + 2
-      box(x, y, 66, 58, (j + Math.floor(j / 4)) % 2 ? '#ffebc1' : '#c6efdc')
+      const x = j * 70 + 2,
+        y = 2
+      box(x, y, 66, 58, j % 2 ? '#ffebc1' : '#c6efdc')
       oval(x + (ms < 3240 ? 32 : 27), y + 51, 17, 3, '#9bba86')
       if (ms < 2000) hero(tile.g, x + 8, y + 4, ms < 900 ? 'Idle' : 'Running', ms, false, d.id)
       else if (ms < 3000) hero(tile.g, x + 8, y + 4, 'Celebrating', ms - 2000, false, d.id)
@@ -62,7 +62,7 @@ if (process.argv.includes('--gif')) {
       '-pixel_format',
       'rgba',
       '-video_size',
-      '840x372',
+      String(210 * companions.length) + 'x186',
       '-framerate',
       '20',
       '-i',

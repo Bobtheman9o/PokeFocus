@@ -295,7 +295,7 @@ export function atmosphere(g: Surface, e: Environment, p: Palette, now: number, 
 }
 
 // Only called at home while the foreground is free. The registry still
-// supplies the poses and frame timings for all eight companions.
+// supplies the poses and frame timings for all seven companions.
 export function gardenGesture(
   e: Environment,
   now: number,

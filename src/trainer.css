@@ -215,8 +215,19 @@
   min-width: 0;
   padding: 4px 1px 5px;
 }
+.trFaces button {
+  flex-direction: column;
+  gap: 2px;
+  font: 16px 'Jersey 10';
+  white-space: nowrap;
+}
+.trCard,
+.trBurst canvas,
 .trFaces canvas {
-  width: 100%;
+  image-rendering: pixelated;
+}
+.trFaces canvas {
+  width: min(96px, 100%);
   height: auto;
 }
 .trQuest {
@@ -329,10 +340,24 @@
   justify-items: center;
   min-width: 64px;
   animation: trPop 0.55s steps(7);
+  overflow: clip;
+}
+.trBurst:has(canvas[width='96']) {
+  grid-template-columns: 80px 42px;
+  align-items: end;
+}
+.trBurst canvas[width='96'] {
+  width: 96px;
+  height: 128px;
+}
+.trBurst:has(canvas[width='96']) .trIcon {
+  position: absolute;
+  top: 3px;
+  right: 4px;
 }
 .trBurst canvas[width='48'] {
-  width: 82px;
-  height: 82px;
+  width: 48px;
+  height: 48px;
 }
 .trBurst i {
   position: absolute;
@@ -466,6 +491,7 @@ main:has(.lab) .row {
   }
 }
 .trReward:not(.expanded) {
+  overflow: clip;
   pointer-events: none;
 }
 .trReward button {

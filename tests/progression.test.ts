@@ -1,3 +1,4 @@
+import { species, bonds } from '../src/collection'
 import { test, type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
@@ -223,17 +224,17 @@ test('unseen summaries, privacy, showcases and cosmetics persist and stale ackno
     id = a.notice!.id
   f.s.refresh(start, {
     op: 'look',
-    value: { ...a.look, background: 'Moonrise', avatar: 'Briar', showcase: ['minutes-60'] },
+    value: { ...a.look, background: 'Moonrise', avatar: 'Mystic', showcase: ['minutes-60'] },
   })
   f.s.refresh(start, { op: 'profile', value: { name: 'Moss', widget: false, notify: false } })
   f.reopen()
   assert.equal(f.state().notice?.id, id)
   assert.deepEqual(f.state().look.showcase, ['minutes-60'])
-  assert.equal(f.state().look.avatar, 'Briar')
+  assert.equal(f.state().look.avatar, 'Mystic')
   assert.equal(f.state().look.background, 'Moonrise')
   assert.equal(f.state().profile.notify, false)
   f.s.refresh(start, { op: 'look', value: { ...a.look, border: 'Aurora' } })
-  assert.equal(f.state().look.avatar, 'Briar')
+  assert.equal(f.state().look.avatar, 'Mystic')
   f.s.feed(1, f.s.pantry().revision, start)
   f.s.refresh(start, { op: 'seen', id })
   assert(f.state().notice!.id > id)
@@ -351,4 +352,37 @@ test('a focus phase is credited at its boundary and rests never add study XP', (
   s.checkpoint(start + 29 * minute)
   assert.equal(f.xp(), xp)
   assert.equal(f.total('SELECT count(*) FROM trainer_focus'), 1)
+})
+test('the whole roster can reach every collection, study partner and friendship trophy', (t) => {
+  const f = fixture(t)
+  let time = start
+  for (const [i, d] of species.entries()) {
+    if (d.unlock === 'egg') {
+      f.s.manage({ type: 'incubate', id: d.id }, time)
+      const egg = f.s.collection().egg!
+      for (let left = egg.target; left > 0; left -= 180) {
+        const n = Math.min(180, left)
+        f.study(n, 'egg' + i + '-' + left, time)
+        time += (n + 1) * minute
+      }
+      f.s.manage({ type: 'hatch', egg: egg.id }, time)
+      f.s.manage({ type: 'welcome', egg: egg.id, value: '', equip: true }, time)
+    }
+    assert.equal(f.s.collection().equipped, d.id)
+    for (let left = bonds[bonds.length - 1]; left > 0; left -= 150) {
+      f.study(150, 'bond' + i + '-' + left, time)
+      time += 151 * minute
+    }
+    for (const weekly of [true, false]) {
+      const qs = generate(day(time), weekly, { ...ctx, friends: i + 1 })
+      for (const q of qs) if (q.metric === 'partners') assert(q.target <= i + 1)
+    }
+  }
+  f.reopen(time)
+  for (const key of ['friends', 'closest', 'partners']) {
+    assert.equal(f.state().metrics[key], species.length)
+    const trophies = badges.filter((b) => b.metric === key)
+    assert.equal(Math.max(...trophies.map((b) => b.target)), species.length)
+    for (const trophy of trophies) assert(Object.hasOwn(f.state().unlocked, trophy.id), trophy.id)
+  }
 })

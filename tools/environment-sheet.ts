@@ -9,7 +9,7 @@ import { gardenFrame } from '../src/gardenFrame'
 import { brush } from '../src/drawing'
 const all = decorations.map((d) => d.id)
 const choice: Settings = { ...defaults, weather: 'Clear', enabled: ['lantern', 'bench', 'flowers', 'pond'] }
-const egg = { id: 1, species: 'dewbun', rarity: 'Common' as const, target: 30, minutes: 12 }
+const egg = { id: 1, species: 'squirtle', rarity: 'Common' as const, target: 30, minutes: 12 }
 function garden(s: Settings, t: number, wide = true) {
   const { g, image } = frame(198, wide ? 180 : 76)
   gardenFrame(g, g, wide)(environment(s, t), initial(1), scene({ ...emptyPantry(), berries: 6 }), t, egg)

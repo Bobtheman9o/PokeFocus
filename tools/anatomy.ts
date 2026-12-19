@@ -133,7 +133,7 @@ const columns = (n: number) => Array.from({ length: n }, (_, i) => String(i + 1)
 if (quick) {
   const ids = process.argv
     .slice(2)
-    .filter((s) => /^[0-7]$/.test(s))
+    .filter((s) => /^\d+$/.test(s) && Number(s) < companions.length)
     .map(Number)
   mkdirSync('.local', { recursive: true })
   for (const k of ids) {
@@ -152,7 +152,7 @@ if (quick) {
     s.save(c.id, 3, { title: c.name, rows: inspectActions, cols: columns(10) })
   }
   for (const a of ['Running', 'Climbing', 'Traversing', 'Walking'] as const) {
-    const s = sheet(a === 'Running' || a === 'Traversing' ? 10 : 8, 8)
+    const s = sheet(a === 'Running' || a === 'Traversing' ? 10 : 8, companions.length)
     companions.forEach((_, k) => {
       for (let i = 0; i < s.image.width / 50; i++) s.show(i, k, k, a, i, k % 2 === 1)
     })
@@ -164,7 +164,7 @@ if (quick) {
     ['reactions', reactions],
   ] as const) {
     const compare = name !== 'reactions'
-    const s = sheet(list.length * (compare ? 2 : 1), 8, name !== 'reactions')
+    const s = sheet(list.length * (compare ? 2 : 1), companions.length, name !== 'reactions')
     companions.forEach((_, k) =>
       list.forEach((a, j) => {
         const i = name === 'basket' ? [3, 7, 0, 5][j] : 3
@@ -175,7 +175,7 @@ if (quick) {
     s.save(name, 3, { title: name, rows: names, cols: compare ? list.flatMap((a) => ['Before', a]) : list })
   }
   for (const factor of [1, 2, 3, 4]) {
-    const s = sheet(picks.length, 8, true)
+    const s = sheet(picks.length, companions.length, true)
     companions.forEach((_, k) => picks.forEach((a, j) => s.show(j, k, k, a, 3, (k + j) % 2 === 1)))
     s.save('gallery-' + factor, factor, { title: 'PokeFocus', rows: names, cols: picks })
   }
@@ -198,17 +198,10 @@ if (quick) {
     for (const a of reel) {
       const [n, step] = timing('pikachu', a)
       for (let t = 0; t < n * step; t += 50) {
-        const s = sheet(4, 2, true)
+        const s = sheet(companions.length, 1, true)
         companions.forEach((c, k) => {
           const [length, ms] = timing(c.id, a)
-          s.show(
-            k % 4,
-            Math.floor(k / 4),
-            k,
-            a,
-            Math.min(length - 1, Math.floor(t / ms)),
-            (k + Math.floor(k / 4)) % 2 === 0,
-          )
+          s.show(k, 0, k, a, Math.min(length - 1, Math.floor(t / ms)), k % 2 === 0)
         })
         data.push(s.image.data)
       }
@@ -226,13 +219,13 @@ if (quick) {
           '-pixel_format',
           'rgba',
           '-video_size',
-          '264x102',
+          String(66 * companions.length) + 'x51',
           '-framerate',
           String(fps),
           '-i',
           'pipe:0',
           '-filter_complex',
-          '[0:v]split[a][b];[a]palettegen[p];[b]scale=792:306:flags=neighbor[c];[c][p]paletteuse=dither=none:diff_mode=rectangle',
+          '[0:v]split[a][b];[a]palettegen[p];[b]scale=iw*3:ih*3:flags=neighbor[c];[c][p]paletteuse=dither=none:diff_mode=rectangle',
           '-loop',
           '0',
           target + '/' + (fps === 20 ? 'full' : 'half') + '.gif',

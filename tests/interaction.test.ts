@@ -175,7 +175,7 @@ test('threshold, drag release, interruption and smooth return to the current pro
   event(quiet, 'sample', 20, 120, 40, p)
   assert(!quiet.dragging)
 })
-test('animated variations across eight partners preserve route coordinates and session phases', () => {
+test('animated variations across seven partners preserve route coordinates and session phases', () => {
   const s = { ...real, routine: starter }
   for (const id of companions.map((c) => c.id))
     for (const edge of [0, 1, 2, 3])

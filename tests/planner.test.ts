@@ -472,6 +472,7 @@ test('v5 migration preserves legacy receipts and a paused run, restores verified
 })
 test('a subject can send an owned companion with the preferred routine without changing equipment', (t) => {
   const { send, view, edit, bank, start, p, add, reopen } = fixture(t)
+  send({ type: 'incubate', id: 'squirtle' }, base - 32 * minute)
   send({ type: 'minutes', value: 30 }, base - 31 * minute)
   send({ type: 'start' }, base - 31 * minute)
   bank(base - minute)
@@ -481,20 +482,20 @@ test('a subject can send an owned companion with the preferred routine without c
   edit({
     op: 'subject',
     id: '',
-    fields: { ...blankSubject(), name: 'Biology', routine: starter.id, partner: 'dewbun' },
+    fields: { ...blankSubject(), name: 'Biology', routine: starter.id, partner: 'squirtle' },
   })
   const task = add({ subject: p().subjects[0].id })
   start(task)
-  assert.equal(view().garden.partner, 'dewbun')
+  assert.equal(view().garden.partner, 'squirtle')
   assert.equal(view().session.routine?.id, starter.id)
   bank(base + minute)
   reopen()
-  assert.equal(view().garden.partner, 'dewbun')
+  assert.equal(view().garden.partner, 'squirtle')
   send({ type: 'recover' }, base + minute * 5)
   bank(base + 34 * minute)
   assert.equal(view().collection.equipped, 'pikachu')
-  assert.equal(view().garden.returning, 'dewbun')
-  assert.equal(view().collection.friends.find((x) => x.id === 'dewbun')?.minutes, 25)
+  assert.equal(view().garden.returning, 'squirtle')
+  assert.equal(view().collection.friends.find((x) => x.id === 'squirtle')?.minutes, 25)
   assert.equal(p().actual[task.id], 25 * minute)
 })
 test('failed interval write rolls back time, task reflection and rewards before a successful retry', (t) => {

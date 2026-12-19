@@ -2,7 +2,6 @@ import { bodyPixels } from './pixels'
 import { actions, clips, type Pose } from './clips'
 import { species, type Species, starterId } from './collection'
 import { sprite } from './pikachu'
-import { dewbun, carryDewbun } from './dewbun'
 import { carrying } from './pikaCarry'
 import { resting } from './route'
 import { friendFrame, friendCarry } from './friendArt'
@@ -84,24 +83,6 @@ const artwork: Record<string, Art> = {
     gardenIdle: resting,
     rewards: [
       { level: 3, title: 'Spark pals', icon: '✦' },
-      { level: 5, title: 'Best friends', icon: '♥' },
-    ],
-  },
-  dewbun: {
-    movement: ['jumper', 'climber'],
-    poses: actions,
-    timing: { ...clips, Idle: [8, 235], Celebrating: [8, 95], Walking: [8, 100], Running: [10, 50] },
-    frame: dewbun,
-    portrait: 'Ear twitch',
-    carry: carryDewbun,
-    gardenIdle: (ms) =>
-      ms % 8300 < 920
-        ? { pose: 'Ear twitch', tick: ms % 8300 }
-        : ms % 8300 < 1850
-          ? { pose: 'Washing', tick: (ms % 8300) - 920 }
-          : { pose: 'Idle', tick: ms },
-    rewards: [
-      { level: 3, title: 'Leaf pals', icon: '✿' },
       { level: 5, title: 'Best friends', icon: '♥' },
     ],
   },

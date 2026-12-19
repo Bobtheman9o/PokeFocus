@@ -1,6 +1,6 @@
 # PokéFocus roadmap
 
-**Current playable milestone · 5C** — [Trainer progression](docs/PROGRESSION.md) with local save schema v8. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
+**In visual review · 5C.5** — [Trainer progression](docs/PROGRESSION.md) with local save schema v8. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
 
 Checked items describe implemented work. Open items under previous milestones are follow-up checks or ideas. The planning and distribution sections are future work.
 
@@ -65,18 +65,18 @@ The checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. Keep a 
 
 - [x] Preserved the Milestone 3 build at tag `milestone-3` (`f491710`). Schema v4 backs up v3 before adding the collection and linking resumed runs to Pikachu. Completed history stays intact.
 - [x] Added the [Pokédex](art/pokedex.png), companion registry, favourites, nicknames, acquisition dates, individual study totals, session counts, friendship levels and cosmetic badges. The companion at the start keeps credit through recovery and switching.
-- [x] Drew [Dewbun and five egg designs](art/collection-review.png). The first 30-minute Common egg hatches Dewbun. [Hatching](art/hatching.gif) is manual and saves before playback.
-- [x] Tested time eligibility, failed writes, repeated inputs, version 3 restoration, interrupted hatches and demo isolation with disposable profiles. Inspected full and compact Windows layouts. Captured all four edges of a ten-second Dewbun lap. Checked shutdown mid-hatch and two relaunches with a seeded almost-complete run.
+- [x] Drew [five egg designs](art/collection-review.png). [Hatching](art/hatching.gif) is manual and saves before playback.
+- [x] Tested time eligibility, failed writes, repeated inputs, version 3 restoration, interrupted hatches and demo isolation with disposable profiles. Inspected full and compact Windows layouts. Captured all four edges of a ten-second lap. Checked shutdown mid-hatch and two relaunches with a seeded almost-complete run.
 
 ## 4B · Collection and personalisation — implemented
 
-- [x] Added [six companions](art/companions.gif) from the supplied references, a choice of new eggs after Dewbun, practice couriers, and compact two-paw basket grips for Pikachu and Dewbun. The pre-expansion checkpoint is `milestone-4a` at `0ba91e9`. The expanded collection keeps schema v4.
+- [x] Added [six companions](art/companions.gif) from the supplied references, a choice of new eggs, practice couriers, and compact two-paw basket grips for Pikachu. The pre-expansion checkpoint is `milestone-4a` at `0ba91e9`. The expanded collection keeps schema v4.
 - [ ] Add a user-facing sprite import workflow when the supported art formats are defined.
 
 ## 4C · The living garden — implemented
 
 - [x] Synchronise both views with five [local light palettes and four seasons](art/environment-review.png). Add seven offline weather patterns, manual overrides, particle controls and reduced motion.
-- [x] Animate the woodland, evening lights and [rain](art/environment.gif). Share contextual reactions across all eight companions. Reserve the foreground for study, feeding, deliveries and egg reveals.
+- [x] Animate the woodland, evening lights and [rain](art/environment.gif). Share contextual reactions across all seven companions. Reserve the foreground for study, feeding, deliveries and egg reveals.
 - [x] Unlock nine permanent decorations from completed productive study. Add Garden → Customise and opt-in procedural soundscapes, interface taps and a completion chime.
 - [x] Add an isolated Environment demo with a 72-second day, all sizes and companions, and clean PNG export. Pause garden drawing while hidden.
 - [x] Preserve the 4B code at `milestone-4b` (`f4dd1b5`). Back up schema v4 before adding the v5 settings table. Check earlier study receipts without altering existing rewards.
@@ -87,7 +87,7 @@ The checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. Keep a 
 - [x] Clip a separate non-activating Windows input window to opaque sprite runs. Keep speech and effects click-through and retain full Ghost mode.
 - [x] Project the current clock, next phase, routine time and idle friendship from the session and collection. Add confirmed quick controls.
 - [x] Add surface-aware greetings, individual double-click effects, petting, temporary annoyance, pickup and smooth return. Preserve the underlying route and all reward rules.
-- [x] Provide adjustable interactions and an isolated eight-companion demo with four edges and a frozen route.
+- [x] Provide adjustable interactions and an isolated seven-companion demo with four edges and a frozen route.
 - [x] Verify typing, selection, scrolling, transparent gaps, release, hover and menu behaviour on a Windows desktop.
 - [ ] Check physical mixed-DPI displays and unplugging a monitor during a drag. Phase skipping needs explicit skipped outcomes and credit rules before it can ship.
 
@@ -108,17 +108,24 @@ The checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. Keep a 
 
 ## 5B.5 · Character anatomy and animation — implemented
 
-- [x] Redraw all eight companions across desktop travel, interactions, garden idle poses and basket delivery. Keep the 48 × 48 stage, route clock and saves.
+- [x] Redraw all seven companions across desktop travel, interactions, garden idle poses and basket delivery. Keep the 48 × 48 stage, route clock and saves.
 - [x] Match the clickable area to the new silhouettes and leave decorative effects click-through.
 - [x] Add frame inspection in Test mode and preserve the [original and revised gallery](art/review/README.md).
 - [x] Owner approved the [artwork review](https://github.com/Bobtheman9o/PokeFocus/pull/5). Tagged `milestone-5b.5` at `2ddbed0`.
 
 ## 5C · Trainer progression — implemented
 
-- [x] Add a [Trainer Card](art/trainer-card.png) with six avatars, styles, three pinned trophies and private PNG export.
+- [x] Add a [Trainer Card](art/trainer-card.png) with selectable avatars, styles, three pinned trophies and private PNG export.
 - [x] Credit recorded productive time once, carry fractional minutes, and separate bonus berries from study harvests.
 - [x] Offer 100 levels, daily quests, weekly challenges, 64 permanent achievements, garden effects and optional notifications.
 - [x] Exercise progression in disposable profiles and an in-memory demo.
+
+## 5C.5 · Trainer art and collection · Awaiting visual approval
+
+- [x] Make the [seven Pokémon](art/companions.png) obtainable starting with Pikachu. Offer Squirtle, Charmander or Bulbasaur for the first 30-minute incubation.
+- [x] Draw [four animated trainers](art/trainers/README.md) and export the new card with the equipped companion.
+- [x] Verify all three starter choices, full friendship and achievement completion, desktop study, statistics and trainer exports.
+- [ ] Obtain visual approval before merging into main.
 
 ## 6A · Design audit — planned
 

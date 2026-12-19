@@ -19,11 +19,10 @@ function crawl(
   const phase = pose === 'Traversing' ? [0, 1, 1, 1, 0, 0, -1, -1, -1, 0][i] : [0, 1, 1, 0, 0, -1, -1, 0][i]
   const rock = moving ? phase : 0
   const bob = tuck ? 0 : moving ? Math.abs(phase) : Number(phase > 0)
-  const bound = kind === 'bunny'
-  const rear = kind === 'bunny' ? 18 : 15
+  const rear = 15
   const fore = kind === 'ember' ? 30 : 32
-  grip(p, kind, rear + 2, false, pose, i, bound, bob, tuck)
-  grip(p, kind, fore + 2, false, pose, i, !bound, bob, tuck)
+  grip(p, kind, rear + 2, false, pose, i, false, bob, tuck)
+  grip(p, kind, fore + 2, false, pose, i, true, bob, tuck)
   draw(bob, rock, tuck)
   grip(p, kind, rear - 2, true, pose, i, true, bob, tuck)
   grip(p, kind, fore - 2, true, pose, i, false, bob, tuck)
@@ -173,51 +172,5 @@ export function reptileClimb(m: Motion, turn: number) {
       p.flush()
       lizard(m, 32 + rock, y - 6 - (pose === 'Looking down' ? 3 : 0))
     }
-  })
-}
-
-export function bunnyClimb(p: Ink, pose: Pose, i: number, turn: number, accent: number) {
-  return crawl(p, 'bunny', pose, i, turn, (bob, rock, tuck) => {
-    const { oval, flush } = p
-    const y = 27 + bob - (pose === 'Traversing' ? 3 * Math.abs(rock) : 0)
-    oval(8, y - 1, 6, 6, 9)
-    oval(8, y - 2, 6, 5, 8)
-    oval(6, y - 2, 4, 4, 7)
-    oval(10, y - 4, 4, 4, 7)
-    oval(6, y, 3, 2, 7)
-    flush()
-    const h = at(p, 25 + rock, y)
-    for (const d of [0, 1]) {
-      const leaf = at(p, 25 + rock + d * 8, y - 10),
-        a = (tuck ? -6 : -10) + rock + d
-      leaf.poly(10, [-4, 2], [-9, -2], [-13, a], [-5, a + 1], [3, 0])
-      leaf.poly(11, [-4, 1], [-8, -2], [-11, a + 1], [-5, a + 2], [2, 0])
-      leaf.line(-9, a + 2, -4, -1, 1, 12)
-      leaf.line(-7, a + 4, -3, 1, 0, 10)
-      flush()
-    }
-    h.oval(0, 0, 14, 13, 2)
-    h.oval(1, -1, 13, 12, 3)
-    h.oval(1, -2, 12, 11, 4)
-    h.box(-4, -11, 6, 1, 5)
-    h.box(-6, -10, 3, 1, 6)
-    h.oval(3, 5, 9, 6, 7)
-    for (const d of [-1, 1]) {
-      const u = 3 + d * 5
-      h.oval(u, 1, 5, 6, 7)
-      h.oval(u + d * 3, 3, 2, 1, 14)
-      if (accent === 2 || accent === 4 || accent === 8 || accent === 5) h.box(u - 2, 0, 5, 1, 1)
-      else {
-        h.oval(u, 0, 1, 2, 1)
-        h.box(u - 1, -2, 2, 2, 16)
-      }
-    }
-    h.box(2, 1, 3, 1, 17)
-    h.dot(3, 2, 17)
-    h.dot(2, 3, 1)
-    h.dot(4, 3, 1)
-    flush()
-    patch(p, 16 + rock, y - 13, ['..77', '777777', '77ii77', '.7ii7', '77..77'])
-    flush(0)
   })
 }

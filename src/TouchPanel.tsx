@@ -261,7 +261,7 @@ export function TouchPanel({ data, close }: { data: Snapshot; close: () => void 
           </p>
           <p>
             {data.settings.developer
-              ? 'Try all eight companions in Test mode → Interaction demo.'
+              ? `Try all ${species.length} companions in Test mode → Interaction demo.`
               : 'Enable Developer mode in Settings to try the interaction demo.'}
           </p>
         </div>
