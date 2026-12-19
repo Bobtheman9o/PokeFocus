@@ -1,6 +1,6 @@
 # PokéFocus roadmap
 
-**In review · 6B.1** — [Trainer progression](docs/PROGRESSION.md) with local save schema v8. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
+**In review · 6C.1** — [Trainer progression](docs/PROGRESSION.md) with local save schema v8. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
 
 Checked items describe implemented work. Open items under previous milestones are follow-up checks or ideas. The planning and distribution sections are future work.
 
@@ -129,15 +129,17 @@ The checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. Keep a 
 
 ## 6A · Design audit
 
-- [x] [Review the Windows experience](docs/design-audit.md) before optimisation and packaging.
+- [x] [Review the Windows experience](docs/design-audit.md) before optimisation and packaging. Integrated through [PR 8](https://github.com/Bobtheman9o/PokeFocus/pull/8).
 
 ## 6B · Reliability, performance and polish
 
-- [x] 6B.1 · [Session safety, reward layout, journal and incubation](docs/milestone-6b1-report.md) in review.
+- [x] 6B.1 · [Session safety, reward layout, journal and incubation](docs/milestone-6b1-report.md) integrated through [PR 9](https://github.com/Bobtheman9o/PokeFocus/pull/9).
 - [ ] 6B.2 · Profile CPU, private memory, rendering and background wake-ups on representative hardware.
 - [ ] 6B.3 · Refine companion movement, trainer anatomy, garden highlights and feeding poses.
 
-## 6C · Windows release — planned
+## 6C · Portable Windows build and release
 
-- [ ] Review asset permissions for distribution, test offline installation and upgrades, and package with Electron Builder.
+- [x] 6C.1 · [Build and test the private standalone ZIP](docs/milestone-6c1-report.md), tray, recovery, update paths and application identity.
+- [ ] Resolve artwork permissions, project licensing and signing. Test on clean Windows 10 and 11 x64 machines.
+- [ ] Reserve GitHub release automation and public presentation for 6C.2.
 - [ ] Verify scaling, accessibility, clean shutdown and recovery across supported Windows configurations.

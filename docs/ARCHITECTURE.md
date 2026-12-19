@@ -7,9 +7,9 @@ PokéFocus runs locally on Windows. The Electron main process owns the session a
 ## Runtime boundaries
 
 ```text
-Start PokeFocus.cmd
+Start PokeFocus.cmd (development) or PokeFocus.exe (packaged)
   └─ desktop/start.ts → desktop/main.ts
-       ├─ Study → Saves → .local/seven/data/study.sqlite
+       ├─ Study → Saves → profile root / data / study.sqlite
        ├─ panel   ← snapshots / commands → React controls and garden
        ├─ overlay ← snapshots             → transparent companion canvas
        └─ Contact → shaped input window and transient quick menu
@@ -25,7 +25,7 @@ Start PokeFocus.cmd
 
 All renderers use a sandbox with context isolation and disabled Node integration. [The content security policy](../index.html) keeps scripts and assets local. Navigation, renderer-created windows, webviews and permission requests are denied. Only the panel’s main frame sends general commands. Each interaction channel checks the expected window and frame. Renderers receive no database handles, arbitrary file paths or raw Electron APIs.
 
-The overlay covers the display’s usable `workArea`, including its origin. It is transparent, frameless, non-focusable, click-through and hidden from the taskbar. Showing it uses `showInactive` and restores always-on-top behaviour. The panel can be minimised independently. Closing it saves and quits.
+The overlay covers the display’s usable `workArea`, including its origin. It is transparent, frameless, non-focusable, click-through and hidden from the taskbar. Showing it uses `showInactive` and restores always-on-top behaviour. The panel can be minimised independently. Closing it saves and quits by default. In the packaged version the user may opt into hiding it instead.
 
 ## Desktop input on Windows
 
@@ -47,7 +47,7 @@ The clock uses system timestamps. Manual clock changes and sleep/wake behaviour 
 
 ## Storage and migrations
 
-The launch profile lives under `.local/seven/`. The save database is `.local/seven/data/study.sqlite`. Each migration appends to the schema array and updates SQLite’s `user_version`. Before upgrading an existing database, the app uses `VACUUM INTO` and checks the copy with `PRAGMA quick_check`. Migration backups are separate from the three newest regular copies.
+[The entry point](../desktop/start.ts) selects `%LOCALAPPDATA%\PokeFocus` for packaged launches. [Windows controls](../desktop/windows.ts) own a single tray, sign-in registration and panel visibility. Status is projected on menu open. Session commands recheck the run and phase. A suspend event pauses before sleep and the app updates both window layouts on resume. The separate `windows.json` file uses a flushed temporary write and rename. The development profile lives under `.local/seven/`. The save database is `.local/seven/data/study.sqlite`. Each migration appends to the schema array and updates SQLite’s `user_version`. Before upgrading an existing database, the app uses `VACUUM INTO` and checks the copy with `PRAGMA quick_check`. Migration backups are separate from the three newest regular copies.
 
 | Added in | Tables | Contract |
 | --- | --- | --- |

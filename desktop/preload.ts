@@ -18,10 +18,12 @@ const bridge = {
     if (location.hash) return Promise.resolve('Unavailable')
     return ipcRenderer.invoke('statistics', command)
   },
-  visit(callback: () => void) {
-    ipcRenderer.on('visit', callback)
+  visit(callback: (destination: 'garden' | 'settings') => void) {
+    const listener = (_: unknown, destination: unknown) =>
+      callback(destination === 'settings' ? 'settings' : 'garden')
+    ipcRenderer.on('visit', listener)
     return () => {
-      ipcRenderer.off('visit', callback)
+      ipcRenderer.off('visit', listener)
     }
   },
   points(callback: (s: Signal) => void) {

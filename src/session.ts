@@ -49,6 +49,7 @@ export interface SessionReview {
   berries: number
 }
 export interface Snapshot {
+  windows?: import('./windows').WindowsInfo
   review?: SessionReview
   runId?: string
   trainer?: TrainerState
@@ -71,6 +72,7 @@ export interface Snapshot {
   error: string | null
 }
 export type Command =
+  | import('./windows').WindowsCommand
   | { type: 'restart'; run: string; phase: number }
   | TrainerCommand
   | PlanningCommand

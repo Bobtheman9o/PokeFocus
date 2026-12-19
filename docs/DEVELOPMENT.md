@@ -2,6 +2,12 @@
 
 [Home](../README.md) · [Architecture](ARCHITECTURE.md) · [Contributing](../CONTRIBUTING.md) · [Engineering guide](../AGENTS.md)
 
+## Portable Windows build
+
+With Windows x64, Node 22.23.1 and npm 10.9.8, run `npm ci` then `npm run dist:zip`. Close any running copy in the output directory first. This also creates the unpacked app. Use `npm run dist:win` if you only need the directory. Keep `release/` local. The [packaging report](milestone-6c1-report.md) describes the checks. The version comes from package.json. The icon generator runs during packaging.
+
+For packaged tests, use a temporary Windows account or start the EXE with a private temporary LOCALAPPDATA and APPDATA **only in the test process environment**. Use a separate extraction for each update test and reuse the disposable profile. Do not enable startup while testing on someone’s account. Check the tray and quit fully before switching copies. Never copy a live save into the package.
+
 ## Working locally
 
 Use Windows 11, Git for Windows and a recent Node.js 22.x with npm. Development has been tested with Node 22.23.1 and npm 10.9.8. The Electron 45 runtime has its own Node version. Both environments need the built-in `node:sqlite` module.
@@ -19,7 +25,7 @@ npm test
 The first dependency install and Electron runtime download require network access. The [launcher](../Start%20PokeFocus.cmd) can prepare missing dependencies and bundles. It reuses existing bundles when present. Run `npm run build` after pulling or editing source, and rerun `npm ci` when the lockfile changes. Close an idle instance before reinstalling dependencies or launching a new build. Keep active study sessions uninterrupted.
 
 - `npm run build` runs strict TypeScript checks, Vite for `dist/`, and esbuild for `build/main.cjs` and `build/preload.cjs`.
-- `npm start` builds and launches the **real** profile. Opening a second instance focuses the existing panel.
+- `npm start` and `npm run dev` build and launch the **development** profile. Opening a second instance focuses the existing panel.
 - Double-click **Start PokeFocus.cmd** for ordinary use. Keep the launcher at the repository root.
 - Use `npm.cmd` in place of `npm` if PowerShell blocks the script wrapper. No execution-policy change is needed.
 

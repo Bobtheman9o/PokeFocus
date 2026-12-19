@@ -1,3 +1,56 @@
+header img,
+.aboutBuild img {
+  image-rendering: pixelated;
+}
+.windowsGroup label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font: 800 15px Nunito;
+  cursor: pointer;
+}
+.windowsGroup label input {
+  width: 19px;
+  height: 19px;
+  accent-color: #487444;
+}
+.windowsGroup > div,
+.aboutBuild > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.windowsGroup small {
+  margin-top: 5px;
+}
+main .windowsGroup button,
+main .aboutButton,
+main .aboutBuild button {
+  font: 22px/1 'Jersey 10';
+  height: 36px;
+  padding: 3px 12px;
+}
+.aboutBuild {
+  font: 700 15px/1.35 Nunito;
+}
+.aboutBuild .identity {
+  padding: 10px 12px;
+  background: #d6ebb5;
+  border: 2px solid #6c7041;
+  border-radius: 6px;
+}
+.aboutBuild strong {
+  font: 36px/1 'Jersey 10';
+}
+.aboutBuild h3 {
+  margin: 12px 0 0;
+  font: 28px/1 'Jersey 10';
+}
+.aboutBuild p {
+  margin: 10px 0;
+}
 main[data-still='true'] * {
   animation: none !important;
   transition: none !important;

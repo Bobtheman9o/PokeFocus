@@ -1,7 +1,19 @@
-import { app, dialog, BrowserWindow, ipcMain, screen, session, nativeImage, type Display } from 'electron'
+import {
+  app,
+  dialog,
+  Menu,
+  powerMonitor,
+  BrowserWindow,
+  ipcMain,
+  screen,
+  session,
+  nativeImage,
+  type Display,
+} from 'electron'
 import { join } from 'node:path'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { read, celebrateMs, exitMs, type Command } from '../src/session'
+import { desktopControls, restore } from './windows'
 import { Study } from './study'
 import { statistics } from './statistics'
 import { Contact } from './contact'
@@ -9,6 +21,7 @@ import { Saves } from './storage'
 import { desktopMs, deliveryMs, tripAge } from '../src/rewards'
 
 const home = join(__dirname, '..')
+let controls: ReturnType<typeof desktopControls> | undefined
 let panel: BrowserWindow
 let overlay: BrowserWindow
 let study: Study
@@ -47,7 +60,8 @@ function persist(work: () => void) {
 function sync() {
   if (study.settle(Date.now()) && !study.journal) layoutPanel()
   const view = snapshot()
-  const { planner, trainer, review, ...desktop } = view
+  if (controls) view.windows = controls.info()
+  const { windows, planner, trainer, review, ...desktop } = view
   if (desktop.context && planner?.privateTitles) desktop.context = { ...desktop.context, title: '' }
   const state = view.session
   for (const window of [panel, overlay]) {
@@ -143,6 +157,27 @@ function layout() {
   sync()
 }
 export function dispatch(c: Command) {
+  if (!c || typeof c !== 'object') return
+  if (
+    c.type === 'tray' ||
+    c.type === 'closePanel' ||
+    c.type === 'windowPreference' ||
+    c.type === 'folder'
+  ) {
+    controls?.handle(c)
+    if (c.type === 'windowPreference') sync()
+    return
+  }
+  if (
+    app.isPackaged &&
+    (c.type === 'mode' ||
+      c.type === 'lab' ||
+      c.type === 'photo' ||
+      c.type === 'practice' ||
+      c.type === 'demo' ||
+      (c.type === 'environment' && c.value?.developer))
+  )
+    return
   if (c?.type === 'minimize') return panel.minimize()
   if (c?.type === 'quit') return app.quit()
   if (c?.type === 'photo') {
@@ -199,7 +234,9 @@ function setup(root: string, cursor?: () => Electron.Point) {
     console.error(e)
     dialog.showErrorBox(
       'PokéFocus could not open your saves',
-      'Check folder access and free space. Existing data was not reset. See README.md for backup recovery.',
+      app.isPackaged
+        ? 'Your save was not reset. Quit PokéFocus and check %LOCALAPPDATA%\\PokeFocus\\data. See README.txt beside PokeFocus.exe for backup recovery.'
+        : 'Check folder access and free space. Existing data was not reset. See README.md for backup recovery.',
     )
     app.quit()
     return
@@ -234,7 +271,7 @@ function setup(root: string, cursor?: () => Electron.Point) {
       console.error(e)
       dialog.showErrorBox(
         'PokéFocus save warning',
-        'Could not finish saving or backing up. Reopen to check the last saved position. See README.md for recovery.',
+        'Could not finish saving or backing up. Reopen to check the last saved position. See the included readme for recovery.',
       )
     }
   })
@@ -242,13 +279,14 @@ function setup(root: string, cursor?: () => Electron.Point) {
     preload: join(__dirname, 'preload.cjs'),
     contextIsolation: true,
     sandbox: true,
+    devTools: !app.isPackaged,
     nodeIntegration: false,
     webSecurity: true,
   }
   session.defaultSession.setPermissionRequestHandler((_contents, _permission, done) => done(false))
   panel = new BrowserWindow({
     title: 'PokéFocus',
-    icon: join(home, 'art', 'icon.png'),
+    icon: join(home, 'packaging', 'mark.png'),
     width: 436,
     height: Math.min(758, display.workArea.height - 12),
     show: false,
@@ -325,14 +363,29 @@ function setup(root: string, cursor?: () => Electron.Point) {
       exporting = false
     }
   })
+  if (app.isPackaged) {
+    controls = desktopControls(panel, root, snapshot, dispatch, () => compact ?? panel.getNormalBounds())
+    if (controls.x !== undefined && controls.y !== undefined) {
+      panel.setPosition(controls.x, controls.y)
+      layoutPanel()
+    }
+    powerMonitor.on('suspend', () => {
+      if (read(study.session, Date.now()).running) dispatch({ type: 'pause' })
+    })
+    powerMonitor.on('resume', layout)
+    panel.on('query-session-end', () => persist(() => study.checkpoint(Date.now())))
+  }
   panel.on('closed', () => app.quit())
   function showDelivery() {
     study.replay(Date.now())
     sync()
   }
+  panel.on('show', () => {
+    if (controls) showDelivery()
+  })
   panel.once('ready-to-show', () => {
     panel.show()
-    showDelivery()
+    if (!controls) showDelivery()
   })
   // Chromium can keep reporting a visible document while Windows minimises it.
   panel.on('minimize', () => panel.webContents.send('panel-minimized', true))
@@ -365,15 +418,27 @@ export function launch(root: string, cursor?: () => Electron.Point) {
   const profile = join(root, 'profile')
   mkdirSync(profile, { recursive: true })
   app.setPath('userData', profile)
-  app.setAppUserModelId('Pokefocus.Companion')
+  app.setPath('sessionData', profile)
+  app.setAppUserModelId(app.isPackaged ? 'PokeFocus.Study' : 'Pokefocus.Companion')
   app.setName('PokéFocus')
   if (!app.requestSingleInstanceLock()) app.quit()
   else {
     app.on('second-instance', () => {
       if (!panel || panel.isDestroyed()) return
-      if (panel.isMinimized()) panel.restore()
-      panel.focus()
+      restore(panel)
     })
-    app.whenReady().then(() => setup(root, cursor))
+    app
+      .whenReady()
+      .then(() => {
+        Menu.setApplicationMenu(null)
+        setup(root, cursor)
+      })
+      .catch(() => {
+        dialog.showErrorBox(
+          'PokéFocus',
+          'Unable to open the desktop window. Check the extracted folder and try again.',
+        )
+        app.quit()
+      })
   }
 }

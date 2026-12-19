@@ -12,3 +12,6 @@
 *.png binary
 *.gif binary
 *.webp binary
+*.ico binary
+*.mjs text eol=lf
+packaging/*.txt text eol=lf

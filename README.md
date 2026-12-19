@@ -23,7 +23,9 @@
 
 ![Rain at sunset, fireflies and a lantern at night, and blossoms in a spring shower](art/environment.gif)
 
-**Milestone 6B.1 · Private Windows review.** [Reliability changes and screenshots](docs/milestone-6b1-report.md) · [Original design audit](docs/design-audit.md)
+**Milestone 6C.1 · Private Windows beta.** [Portable build and screenshots](docs/milestone-6c1-report.md) · [Reliability changes](docs/milestone-6b1-report.md) · [Original design audit](docs/design-audit.md)
+
+**Have the ZIP?** Choose **Extract All**, open the extracted **PokeFocus** folder and double-click **PokeFocus.exe**. Keep the folder together. The unsigned beta is for private testing. The [included readme](packaging/README.txt) covers moving, updating and removing it.
 
 Start a timer and watch your companion leave Snorlax’s garden. As you work, it travels around the edge of your screen. Minimise the panel and hover over your friend to check the time.
 
@@ -121,6 +123,8 @@ Nine decorations unlock from lifetime productive study in completed sessions, fr
 
 ## Windows setup
 
+The steps below are for development. The packaged app includes its own runtime. Only the development build offers Test mode and the demos shown in this guide.
+
 For a fresh copy, use Windows 11, Git for Windows and a recent **Node.js 22.x** with npm. The tested version is **22.23.1**. You need access to the private repository and an internet connection for the first install.
 
 1. Open PowerShell in a folder where you want to keep the project.
@@ -139,7 +143,9 @@ npm run build
 
 ## Saves and backups
 
-This build continues the 5C.5 profile. The earlier development profile remains in its original folder. Progress lives in `.local/seven/data/study.sqlite` on this computer. Git excludes the entire `.local/` folder, including backups, photos and test profiles. **Pushing the repository does not back up your study progress.**
+The portable app keeps its own saves under `%LOCALAPPDATA%\PokeFocus`. Open **Settings → About PokéFocus → App data** to find them. Updating or removing the extracted folder leaves this progress in place. No development data is imported automatically.
+
+The development launcher continues the 5C.5 profile. The earlier development profile remains in its original folder. Progress lives in `.local/seven/data/study.sqlite` on this computer. Git excludes the entire `.local/` folder, including backups, photos and test profiles. **Pushing the repository does not back up your study progress.**
 
 PokéFocus keeps three rolling verified saves and separate pre-upgrade copies under `.local/seven/data/backups/`. For a recovery, close the app first and preserve the original folder. [Follow the backup and restore guide](docs/USER_GUIDE.md#find-your-saves-or-restore-a-backup).
 
@@ -155,6 +161,9 @@ After the Windows setup, use `npm start` to rebuild and launch. Close an idle in
 | `npm run build` | Check strict TypeScript and build the panel, overlay, main process and preload. |
 | `npm start` | Build and run the desktop app. |
 | `npm test` | Run automated timing, pixel, environment, collection and storage tests. |
+| `npm run dev` | Rebuild and launch the development profile. |
+| `npm run dist:win` | Build the Windows x64 folder in `release/win-unpacked`. |
+| `npm run dist:zip` | Rebuild the folder and write the versioned ZIP and SHA-256 file in `release`. |
 | `npm run smoke` | Check desktop movement, routines and rewards on an interactive Windows desktop. |
 | `npm run environment-smoke` | Check layouts, photo export, visibility and muted audio on an interactive desktop. |
 | `npm run interaction-smoke` | Check the hover timer, capture cancellation, pause, resume, restart, End, Ghost and demo isolation on Windows. |
@@ -188,8 +197,8 @@ The last four sheet commands accept `-- --gif` with FFmpeg on PATH. [Development
 - **Implemented through 5B** — offline statistics, history, daily and weekly goals, illustrated reports, study journal, linked sessions, desktop laps, interactive companions, custom routines, recovery, garden rewards, companion collection, weather, decorations and optional sound.
 - **Quick controls** show the next phase. Skipping remains deferred until the reward engine can exclude skipped work.
 - **Historical coverage** — detailed time begins with recorded study intervals. Goal history and dated growth milestones start with the statistics update.
-- **Planned** — Windows packaging. See the [roadmap](ROADMAP.md) and [project vision](PROJECT_VISION.md).
-- **Current limits** — source-based Windows setup, local saves, northern-calendar seasons and a simulated forecast. Clock changes can affect timing. Mixed-DPI monitors, auto-hidden taskbars, long sleep/wake cycles and exclusive fullscreen apps need further physical testing.
+- **Private beta** — Windows x64 ZIP with separate user data and optional tray controls. See the [roadmap](ROADMAP.md) and [project vision](PROJECT_VISION.md).
+- **Current limits** — unsigned beta, local saves, northern-calendar seasons and a simulated forecast. Clock changes can affect timing. Mixed-DPI monitors, auto-hidden taskbars, long sleep/wake cycles and exclusive fullscreen apps need further physical testing.
 
 See [Contributing](CONTRIBUTING.md) for change review, testing and privacy expectations.
 

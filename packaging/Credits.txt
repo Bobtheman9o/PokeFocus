@@ -1,0 +1,17 @@
+PokéFocus is an unofficial fan project. It is not affiliated with
+Nintendo, Game Freak or The Pokémon Company. Pokémon names, designs,
+trademarks and third-party artwork belong to their respective owners.
+
+The companion, garden and trainer designs use supplied references.
+The garden reference appears to carry a NANDO.PX mark. A trainer
+reference credits Metarupx. Several sources and permissions are
+unconfirmed. This private beta does not grant redistribution rights.
+The study clock application icon is original pixel artwork for this app.
+
+Fonts from Fontsource under the SIL Open Font License 1.1
+Jersey 10 — The Soft Type Project Authors
+Press Start 2P — The Press Start 2P Project Authors
+Nunito — The Nunito Project Authors
+
+React, React DOM, Scheduler, Electron and Chromium acknowledgements
+are included alongside the font notices. Sound is generated locally.

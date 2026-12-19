@@ -4,7 +4,13 @@
 
 Each milestone tag identifies a working code checkpoint. Versions of the local save format are listed separately. Dates follow the original Git commits.
 
-## 6B.1 · Reliability and usability · In review
+## 6C.1 · Portable Windows beta · In review
+
+- Extract the Windows x64 ZIP and run PokeFocus.exe. Keep progress under Local AppData, independent of the application folder. Schema v8 remains unchanged.
+- Use the tray for playback, Garden and Quit. Windows sign-in, minimise to tray and close to tray are opt-in. Settings now includes About, credits and backup access.
+- Add an original seven-size icon and a [repeatable private build](docs/milestone-6c1-report.md). Public distribution remains pending.
+
+## 6B.1 · Reliability and usability
 
 - Review a session, study time and rewards before moving on. Restart a phase or timer without losing study time. Confirm End from either control surface.
 - Put rewards in the page, keep completed pins, explain empty filters and confirm every egg choice.

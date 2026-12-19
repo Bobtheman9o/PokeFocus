@@ -1,4 +1,4 @@
-import { BrowserWindow, ipcMain, dialog, nativeImage } from 'electron'
+import { app, BrowserWindow, ipcMain, dialog, nativeImage } from 'electron'
 import { join } from 'node:path'
 import { writeFile } from 'node:fs/promises'
 import { Worker } from 'node:worker_threads'
@@ -22,9 +22,14 @@ export function statistics(panel: BrowserWindow, root: string, study: Study, sav
   function query(command: StatRequest) {
     if (pending.size >= 8) return Promise.resolve('Please try again.')
     if (!worker) {
-      const w = (worker = new Worker(join(__dirname, 'statWorker.cjs'), {
-        workerData: join(root, 'data', 'study.sqlite'),
-      }))
+      const w = (worker = new Worker(
+        app.isPackaged
+          ? join(process.resourcesPath, 'app.asar.unpacked', 'build', 'statWorker.cjs')
+          : join(__dirname, 'statWorker.cjs'),
+        {
+          workerData: join(root, 'data', 'study.sqlite'),
+        },
+      ))
       w.on('message', ({ id, reply }) => {
         pending.get(id)?.(reply)
         pending.delete(id)

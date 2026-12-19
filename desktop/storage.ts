@@ -11,7 +11,7 @@ import { changeBook, collectionSchema, loadCollection, startCollection, studyTog
 import type { BookAction } from '../src/collection'
 import { canFeed, harvest, stage, type Pantry } from '../src/rewards'
 import { day } from '../src/planner'
-import { mkdirSync, readdirSync, unlinkSync } from 'node:fs'
+import { existsSync, statSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { initial, read, styles, type Session } from '../src/session'
 import { starter, validMinutes, validRoutine, type Library, type Routine } from '../src/routines'
@@ -105,9 +105,13 @@ export class Saves {
     opened = Date.now(),
   ) {
     if (!disposable) mkdirSync(directory, { recursive: true })
-    this.db = new DatabaseSync(disposable ? ':memory:' : join(directory, 'study.sqlite'))
+    const file = join(directory, 'study.sqlite')
+    if (!disposable && existsSync(file) && statSync(file).size === 0) throw Error('Empty save file')
+    this.db = new DatabaseSync(disposable ? ':memory:' : file)
     try {
       this.db.exec('PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL; PRAGMA busy_timeout=1000')
+      if (!disposable && this.db.prepare('PRAGMA quick_check').get()?.quick_check !== 'ok')
+        throw Error('Save validation failed')
       const row = this.db.prepare('PRAGMA user_version').get()!
       const v = Number(row.user_version)
       if (v > schema.length) throw Error('Newer save version')
