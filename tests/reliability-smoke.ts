@@ -189,6 +189,10 @@ async function run() {
     await click('End')
     await click('End session')
     assert(!snapshot().active && snapshot().review!.ms > 0 && snapshot().review!.restarted)
+    assert.match(
+      await js("document.querySelector('.sessionReview').innerText"),
+      /before restart\.\s+Completed phases/,
+    )
     await click('Study')
     panel.setSize(436, 548)
     const longTitle = 'Chemistry' + 'x'.repeat(171)
