@@ -91,6 +91,7 @@ export class Study {
       bonusBerries: awards.reduce((n, x) => n + x.berry, 0),
       run: this.run.id,
       finished,
+      restarted: this.saves.restarted(this.run.id),
       ms,
       berries,
       title: [this.linked?.name, this.linked?.title].filter(Boolean).join(' · '),

@@ -101,7 +101,7 @@ function EggChoice({
     </>
   )
 }
-export function EggPicker({ book, disabled }: { book: Collection; disabled: boolean }) {
+export function EggPicker({ book, locked }: { book: Collection; locked: string }) {
   const [id, choose] = useState('')
   const available = eggChoices(book)
   if (!available.length) return null
@@ -109,10 +109,15 @@ export function EggPicker({ book, disabled }: { book: Collection; disabled: bool
   const rarity = choice?.rarity
   return (
     <>
-      <small>One egg at a time · No swaps until hatch</small>
+      <small>{locked || 'One egg at a time · No swaps until hatch'}</small>
       <div className="incubator eggPicker">
         <MiniEgg kind={rarity ?? 'Common'} />
-        <select value={id} onChange={(e) => choose(e.target.value)} aria-label="Choose your next egg">
+        <select
+          disabled={!!locked}
+          value={id}
+          onChange={(e) => choose(e.target.value)}
+          aria-label="Choose your next egg"
+        >
           <option value="" disabled>
             {book.friends.length === 1 ? `First egg · ${incubation.Common} min` : 'Choose your next egg'}
           </option>
@@ -122,7 +127,7 @@ export function EggPicker({ book, disabled }: { book: Collection; disabled: bool
             </option>
           ))}
         </select>
-        <EggChoice id={id} minutes={rarity ? incubation[rarity] : 0} disabled={disabled || !choice} />
+        <EggChoice id={id} minutes={rarity ? incubation[rarity] : 0} disabled={!!locked || !choice} />
       </div>
     </>
   )

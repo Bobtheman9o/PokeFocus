@@ -86,6 +86,16 @@ test('corrupt, truncated and newer saves are preserved and a separate verified b
   newer.close()
   assert.throws(() => new Saves(restored, 1), /Newer/)
 })
+test('an unversioned SQLite file is never adopted as a new profile', () => {
+  const dir = folder(),
+    file = join(dir, 'study.sqlite')
+  const db = new DatabaseSync(file)
+  db.exec('CREATE TABLE unrelated(a INTEGER)')
+  db.close()
+  const original = readFileSync(file)
+  assert.throws(() => new Saves(dir, 1), /Unrecognized/)
+  assert.deepEqual(readFileSync(file), original)
+})
 test('the executable icon has all seven native sizes and complete PNG frames', () => {
   const data = readFileSync('packaging/PokeFocus.ico')
   assert.equal(data.readUInt16LE(2), 1)

@@ -548,6 +548,7 @@ test('restart rewinds a linked timer, keeps one session, and banks each attempt 
   const review = view().review!
   assert.equal(review.title, task.title)
   assert.equal(review.ms, 91000)
+  assert.equal(review.restarted, true)
   assert.equal(review.studyXp, 1)
   assert.deepEqual(review.phases, ['Timer'])
   assert.equal(p().actual[task.id], 91000)

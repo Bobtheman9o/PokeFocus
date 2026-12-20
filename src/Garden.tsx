@@ -227,7 +227,16 @@ export function GardenView({
             waiting={waiting}
           />
         ) : (
-          <EggPicker book={data.collection} disabled={data.active || waiting} />
+          <EggPicker
+            book={data.collection}
+            locked={
+              data.active
+                ? 'Choose an egg after your session.'
+                : waiting
+                  ? 'Wait for the garden animation to finish.'
+                  : ''
+            }
+          />
         ))}
       <div className="harvestLine">
         <strong>

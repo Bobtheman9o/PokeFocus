@@ -5,6 +5,7 @@ import { initial, read } from '../src/session'
 import { locate } from '../src/route'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { setTimeout as wait } from 'node:timers/promises'
 import assert from 'node:assert/strict'
 const local = join(__dirname, '..', '.local')
@@ -12,7 +13,8 @@ mkdirSync(local, { recursive: true })
 const folder = mkdtempSync(join(local, 'reliability-'))
 console.log(folder)
 const journey = process.argv.includes('--journey')
-if (!journey) {
+const cycles = process.argv.includes('--cycles')
+if (!journey && !cycles) {
   const saves = new Saves(join(folder, 'data'), 1)
   const now = Date.now()
   saves.save(undefined, {
@@ -69,6 +71,44 @@ async function run() {
       'Reward obscures a control',
     )
   }
+  if (cycles) {
+    const ids = new Set<string>()
+    await fill('[aria-label="Duration in minutes"]', '1')
+    for (let i = 1; i <= 20; i++) {
+      await click('Start')
+      const id = snapshot().runId
+      assert(id && !ids.has(id))
+      ids.add(id)
+      await click('Pause')
+      await click('Resume')
+      await click('End')
+      await click('End session')
+      assert.equal(snapshot().review?.run, id)
+      assert(!snapshot().active)
+      await click('Done reviewing')
+      if (i === 1 || i % 5 === 0) {
+        const metrics = app.getAppMetrics()
+        console.log(
+          'cycle, windows, processes, private MiB, working MiB',
+          i,
+          BrowserWindow.getAllWindows().length,
+          metrics.length,
+          ...(['privateBytes', 'workingSetSize'] as const).map((key) =>
+            Math.round(metrics.reduce((n, m) => n + (m.memory[key] ?? 0), 0) / 1024),
+          ),
+        )
+      }
+    }
+    const reader = new DatabaseSync(join(folder, 'data', 'study.sqlite'), { readOnly: true })
+    try {
+      assert.equal(reader.prepare("SELECT count(*) n FROM runs WHERE status='ended'").get()!.n, ids.size)
+      assert.equal(reader.prepare('SELECT count(*) n FROM harvests').get()!.n, 0)
+    } finally {
+      reader.close()
+    }
+    console.log('PASS repeated sessions')
+    return
+  }
   if (!journey) {
     await click('Resume')
     await wait(4800)
@@ -108,10 +148,34 @@ async function run() {
     await click('Exit demo')
     await click('Normal timer')
     await click('Timer')
-    await js(
-      "document.querySelector('.controls .primary').click();document.querySelector('.controls .primary').click()",
+    const pos = await js(`(() => {
+      const button = document.querySelector('.controls .primary')
+      button.scrollIntoView({block:'center'})
+      const r=button.getBoundingClientRect()
+      return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}
+    })()`)
+    for (const clickCount of [1, 2]) {
+      for (const type of ['mouseDown', 'mouseUp'] as const)
+        wc.sendInputEvent({ type, ...pos, button: 'left', clickCount })
+      await wait(140)
+    }
+    assert.equal(
+      await js("!!document.querySelector('dialog[open]')"),
+      false,
+      'second click hit a newly exposed control',
     )
-    await wait(850)
+    const pet = BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().endsWith('#overlay'))!
+    const frames = await pet.webContents.executeJavaScript(`new Promise(resolve=>{
+      const intervals = []
+      function frame(t) {
+        if(intervals.length===121){
+          const times=intervals.slice(1).map((v,i)=>v-intervals[i]).sort((a,b)=>a-b)
+          resolve([times[59],times[113],times[119],times.filter(n=>n>33.33).length])
+        } else { intervals.push(t); requestAnimationFrame(frame) }
+      }
+      requestAnimationFrame(frame)
+    })`)
+    console.log('overlay rAF 120 intervals [median, p95, max, over 33.33 ms]', frames)
     assert(read(snapshot().session, Date.now()).running)
     await click('Restart timer')
     await click('Restart')
@@ -124,7 +188,7 @@ async function run() {
     assert(snapshot().active)
     await click('End')
     await click('End session')
-    assert(!snapshot().active && snapshot().review!.ms > 0)
+    assert(!snapshot().active && snapshot().review!.ms > 0 && snapshot().review!.restarted)
     await click('Study')
     panel.setSize(436, 548)
     const longTitle = 'Chemistry' + 'x'.repeat(171)
