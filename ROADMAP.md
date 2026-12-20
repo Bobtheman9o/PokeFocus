@@ -1,6 +1,6 @@
 # PokéFocus roadmap
 
-**Private beta · 6C.2** — [Trainer progression](docs/PROGRESSION.md) with local save schema v8. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
+**Private beta candidate · 6C.3** — [Trainer progression](docs/PROGRESSION.md) with local save schema v8. The private repository uses `main` for stable work. See the [milestone history](CHANGELOG.md), [development workflow](docs/DEVELOPMENT.md) and [user guide](docs/USER_GUIDE.md).
 
 Checked items describe implemented work. Open items under previous milestones are follow-up checks or ideas. The planning and distribution sections are future work.
 
@@ -142,5 +142,6 @@ The checkpoint tag `milestone-2` at `8a26bef` includes the garden brief. Keep a 
 - [x] 6C.1 · [Build and test the private standalone ZIP](docs/milestone-6c1-report.md), tray, recovery, update paths and application identity.
 - [ ] Resolve artwork permissions, project licensing and signing. Test on clean Windows 10 and 11 x64 machines.
 - [x] 6C.2 · [Automate portable builds and add opt-in update checks](docs/milestone-6c2-report.md).
-- [ ] 6C.3 · Review readiness for public distribution, test an approved draft and finalise release materials.
+- [x] 6C.3 · [Test the private release candidate](docs/milestone-6c3-report.md) and prepare [proposed release notes](docs/release-v0.9.0-beta.1.md).
+- [ ] Obtain owner approval, review Git history and artwork rights, confirm a private security contact and verify the actual draft download before publishing.
 - [ ] Verify scaling, accessibility, clean shutdown and recovery across supported Windows configurations.

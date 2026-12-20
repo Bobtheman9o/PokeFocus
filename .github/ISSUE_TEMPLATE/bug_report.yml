@@ -19,6 +19,10 @@ body:
         - Garden, berries or growth
         - Pokédex, eggs or friendship
         - Weather, decorations or audio
+        - Study journal, subjects or calendar
+        - Statistics, history or exports
+        - Trainer, quests or achievements
+        - Accessibility or window layout
         - Saving or recovery
         - Test mode or other
     validations:

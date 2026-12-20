@@ -23,11 +23,13 @@
 
 ![Rain at sunset, fireflies and a lantern at night, and blossoms in a spring shower](art/environment.gif)
 
-**Milestone 6C.2 · Private Windows beta.** [Update checks](docs/updating.md) · [Release workflow](docs/milestone-6c2-report.md) · [Portable build and screenshots](docs/milestone-6c1-report.md) · [Reliability changes](docs/milestone-6b1-report.md) · [Original design audit](docs/design-audit.md)
+**Milestone 6C.3 · Private Windows beta candidate.** [Final QA report](docs/milestone-6c3-report.md) · [Update checks](docs/updating.md) · [Release workflow](docs/milestone-6c2-report.md) · [Portable build and screenshots](docs/milestone-6c1-report.md) · [Reliability changes](docs/milestone-6b1-report.md) · [Original design audit](docs/design-audit.md)
 
 [Releases](https://github.com/Bobtheman9o/PokeFocus/releases) lists downloads when available. This repository is private. There is no public download yet.
 
-**Have the ZIP?** Choose **Extract All**, open the extracted **PokeFocus** folder and double-click **PokeFocus.exe**. Keep the folder together. The unsigned beta is for private testing. The [included readme](packaging/README.txt) covers moving, updating and removing it.
+**Windows 10 or 11 on an Intel or AMD x64 PC** is the target. Tested on Windows 11. When a release is available, expand **Assets** and choose **PokeFocus-v0.9.0-beta.1-Windows-x64.zip** for this beta. The two **Source code** downloads are for developers.
+
+Right-click the Windows ZIP, choose **Extract All**, open the extracted **PokeFocus** folder and double-click **PokeFocus.exe**. Keep the folder together. No installer or programming tools are needed. This private beta is unsigned. If Windows warns you and you cannot verify the source, stop. The [included readme](packaging/README.txt) covers moving, updating and removing it.
 
 Start a timer and watch your companion leave Snorlax’s garden. As you work, it travels around the edge of your screen. Minimise the panel and hover over your friend to check the time.
 
@@ -60,7 +62,7 @@ Open **Study**, type a task and press **Enter**. Pin your Top 3, then choose **S
 
 [Task editor](art/planner-editor.png) · [Desktop timer](art/planner-hover.png) · [Optional reflection](art/planner-reflection.png) · [Planner guide](docs/USER_GUIDE.md#study-journal)
 
-Adjust **Pet size** and **Monitor** directly on the timer. Open **Settings** for Music (garden ambience), SFX, timer chime, movement, privacy and interactions. Tick **Developer mode** and choose **Done** to reveal Test mode.
+Adjust **Pet size** and **Monitor** directly on the timer. Open **Settings** for Music (garden ambience), SFX, timer chime, movement, privacy and interactions. The development launcher also offers **Developer mode**. Tick it and choose **Done** to reveal Test mode. All demo instructions below apply to that build.
 
 **Try it first** in **Test mode → Study planner demo**. The example schoolwork and ten-second laps run in memory. Exit to discard the practice journal.
 
@@ -125,7 +127,7 @@ Nine decorations unlock from lifetime productive study in completed sessions, fr
 
 ## Windows setup
 
-The steps below are for development. The packaged app includes its own runtime. Only the development build offers Test mode and the demos shown in this guide.
+For the portable ZIP, follow the download steps at the top of this page. The steps below are for development. Only the development build offers Test mode and the demos shown in this guide.
 
 For a fresh copy, use Windows 11, Git for Windows and a recent **Node.js 22.x** with npm. The tested version is **22.23.1**. You need access to the private repository and an internet connection for the first install.
 

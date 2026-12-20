@@ -66,6 +66,12 @@ The renderer imports Latin font files from Fontsource. Each package includes its
 
 The [Web Audio implementation](../src/sound.ts) synthesises ambience, taps and the completion chime locally using noise, filters and scheduled tones. It contains no game music or sampled Pokémon sounds.
 
+## Release materials
+
+The [widescreen preview](../release-video/PokeFocus-Widescreen.mp4) is a 36-second promotional video in the repository. It includes character art, interface scenes, a fictional study example, audio and captions. The packaged app generates its own sound separately. Confirm production credits and permission for music, narration, effects and images before sharing the video. The short berry caption assumes productive study in completed sessions.
+
+The [6C.3 captures](milestone-6c3-report.md) use isolated Windows profiles with fictional data, including accelerated progress for the garden and Trainer Card. The timer may show a monitor model. The video, reference files and QA captures are outside the portable ZIP.
+
 ## Software and future distribution
 
 [package.json](../package.json) lists direct dependencies. [package-lock.json](../package-lock.json) records resolved versions and package licence metadata. Electron, React, React DOM, Vite, esbuild, tsx, Prettier and pngjs use MIT terms. TypeScript uses Apache-2.0. Electron also ships separate Chromium and third-party notices.
