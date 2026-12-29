@@ -86,7 +86,7 @@ export function QuickMenu() {
   return (
     <div className="quick">
       <div className="quickHead">
-        <span>{text.title}</span>
+        <span title={text.title}>{text.title}</span>
         <b>{text.state === 'Idle' ? '♥' : text.clock}</b>
       </div>
       {confirm ? (
@@ -101,7 +101,11 @@ export function QuickMenu() {
         </>
       ) : (
         <>
-          {next && text.state !== 'Idle' && <div className="nextUp">Next: {next.name}</div>}
+          {next && text.state !== 'Idle' && (
+            <div className="nextUp" title={next.name}>
+              Next: {next.name}
+            </div>
+          )}
           {menuItems(view, now).map((a) => (
             <button
               className={a === 'end' ? 'danger' : ''}

@@ -43,6 +43,7 @@ export interface SessionReview {
   plan: string
   phases: string[]
   ms: number
+  restarted: boolean
   studyXp: number
   bonusXp: number
   bonusBerries: number

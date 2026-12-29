@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Timer](#study) · [Study journal](#study-journal) · [Statistics](#study-statistics) · [Routines](#start-a-study-routine) · [Berries](#bring-home-your-first-basket) · [Eggs](#meet-your-first-new-companion) · [Garden settings](#make-the-garden-your-own) · [Recovery](#find-your-saves-or-restore-a-backup)
 
-**Using the Windows ZIP?** Right-click the ZIP, select **Extract All**, open **PokeFocus** and double-click **PokeFocus.exe**. Pick a duration and press **Start**. Keep the other files beside the app. You can use it offline.
+**Using the Windows ZIP?** Look for the download ending in **Windows-x64.zip** under the release’s **Assets**. Skip the **Source code** links. Right-click the ZIP, select **Extract All**, open **PokeFocus** and double-click **PokeFocus.exe**. Pick a duration and press **Start**. Keep the other files beside the app. You can use it offline.
 
 Go to **Settings → Updates** for **Check for Updates**. Checking contacts GitHub. Automatic checks start off. See [Updating PokéFocus](updating.md) to move to a newer folder without losing progress.
 
@@ -27,7 +27,7 @@ Choose **Settings** in the timer title bar. Changes save automatically. Select *
 - Enable **Audio** to hear the app. **Music** sets the volume of the existing garden soundscape. Choose **Follow garden** or a specific soundscape. **SFX** controls interface taps. **Timer chime** has its own slider and preview. **Play minimised** keeps the soundscape playing in the background.
 - Change movement under **Desktop companion**. Pet size and monitor are on the main screen. Open **Interactions** for Ghost mode and gestures, or **Garden** for weather and décor. Reduced motion also quiets companion reactions.
 - Tick **Hide task names in the desktop bubble** for privacy.
-- Tick **Developer mode** to show the **Test mode** button beside Show pet while idle. Leave it unticked to hide the demos. Exit Test mode before changing saved settings.
+- In the development build, tick **Developer mode** to show the **Test mode** button beside Show pet while idle. Leave it unticked to hide the demos. Exit Test mode before changing saved settings.
 
 ## Study
 

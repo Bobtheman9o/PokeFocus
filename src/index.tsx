@@ -7,7 +7,7 @@ import { consequence } from './touch'
 import { duration } from './planner'
 import './usability.css'
 import { createRoot } from 'react-dom/client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { read, styles, type Style, type Pose, type Snapshot } from './session'
 import { locate } from './route'
 import { DesktopPet } from './DesktopPet'
@@ -132,6 +132,7 @@ function Duration({ value, disabled }: { value: number; disabled: boolean }) {
   )
 }
 function Panel() {
+  const lastPrimary = useRef<{ x: number; y: number; time: number } | null>(null)
   const [about, describe] = useState(false)
   const [confirm, ask] = useState<{ end: boolean; run: string; phase: number }>()
   const [reviewed, markReviewed] = useState<string>()
@@ -518,6 +519,7 @@ function Panel() {
                   {duration(review.ms)} study time · {review.studyXp} study XP · {review.berries} study{' '}
                   {review.berries === 1 ? 'berry' : 'berries'}
                 </div>
+                {review.restarted && <small>Study time includes work before restart.</small>}
                 {!!review.bonusXp && (
                   <div>
                     Badges & quests · {review.bonusXp} XP · {review.bonusBerries} bonus{' '}
@@ -615,17 +617,33 @@ function Panel() {
                         <Ball />
                       </span>
                     </div>
-                    <div className="controls">
+                    <div
+                      className="controls"
+                      onClickCapture={(e) => {
+                        // Start shrinks when the other controls appear under the pointer.
+                        const last = lastPrimary.current
+                        if (
+                          e.detail &&
+                          last &&
+                          performance.now() - last.time < 450 &&
+                          Math.hypot(e.clientX - last.x, e.clientY - last.y) <= 6
+                        ) {
+                          e.stopPropagation()
+                        }
+                      }}
+                    >
                       <button
                         className="primary"
                         disabled={returning}
                         onClick={(e) => {
-                          if (e.detail < 2)
-                            send({
-                              type: running ? 'pause' : 'start',
-                              run: data.runId,
-                              phase: time.phaseIndex,
-                            })
+                          if (e.detail >= 2) return
+                          if (e.detail)
+                            lastPrimary.current = { x: e.clientX, y: e.clientY, time: performance.now() }
+                          send({
+                            type: running ? 'pause' : 'start',
+                            run: data.runId,
+                            phase: time.phaseIndex,
+                          })
                         }}
                       >
                         <Icon name={running ? 'pause' : 'play'} />
@@ -794,8 +812,8 @@ function Panel() {
                     <div className="planHint">
                       Start shows your pet
                       {settings.touch.mode !== 'Ghost' ? ' · Right-click it for controls' : ''}. Link tasks
-                      in Study. Earn a berry per 5 study minutes in finished sessions, then feed Snorlax in
-                      Garden.
+                      in Study. Earn 1 berry per 5 study minutes in completed sessions. Quests can add
+                      extras. Feed Snorlax in Garden.
                     </div>
                   )
                 )}

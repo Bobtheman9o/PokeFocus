@@ -4,6 +4,13 @@
 
 Each milestone tag identifies a working code checkpoint. Versions of the local save format are listed separately. Dates follow the original Git commits.
 
+## 6C.3 · Private release candidate for 0.9.0-beta.1
+
+- Protect the timer when a double-click on Start lands on a newly visible control. Keep the companion menu steady while text loads.
+- Explain when an egg can be selected, where extra berries come from and why restarted sessions may show more study time than planned.
+- Leave unknown, unversioned SQLite files untouched. Save schema v8 and existing progress rules are unchanged.
+- See the [Windows QA report](docs/milestone-6c3-report.md) and [proposed release notes](docs/release-v0.9.0-beta.1.md). Public distribution is pending owner review.
+
 ## 6C.2 · Release automation and optional update checks
 
 - Check GitHub manually in Settings or opt into background checks. Choose stable or beta releases. View, postpone or skip a notice from the idle timer. Downloads and installation remain manual.

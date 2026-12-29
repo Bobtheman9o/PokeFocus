@@ -106,7 +106,8 @@ export class Saves {
   ) {
     if (!disposable) mkdirSync(directory, { recursive: true })
     const file = join(directory, 'study.sqlite')
-    if (!disposable && existsSync(file) && statSync(file).size === 0) throw Error('Empty save file')
+    const existing = !disposable && existsSync(file)
+    if (existing && statSync(file).size === 0) throw Error('Empty save file')
     this.db = new DatabaseSync(disposable ? ':memory:' : file)
     try {
       this.db.exec('PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL; PRAGMA busy_timeout=1000')
@@ -114,10 +115,10 @@ export class Saves {
         throw Error('Save validation failed')
       const row = this.db.prepare('PRAGMA user_version').get()!
       const v = Number(row.user_version)
+      if (existing && v < 1) throw Error('Unrecognized save version')
       if (v > schema.length) throw Error('Newer save version')
       if (v < schema.length) {
-        if (v || this.db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table'").get())
-          this.backup('migration')
+        if (v) this.backup('migration')
         this.transaction(() => {
           for (let index = v; index < schema.length; index++) {
             this.db.exec(schema[index])
@@ -339,6 +340,9 @@ export class Saves {
     if (!this.disposable) throw Error('Demo requires disposable database')
     this.transaction(() => samplePlanner(this.db, now))
     return this.planner()
+  }
+  restarted(run: string) {
+    return !!this.db.prepare('SELECT 1 FROM run_context WHERE run_id=? AND attempt>0').get(run)
   }
   studyTime(run: string) {
     return Number(

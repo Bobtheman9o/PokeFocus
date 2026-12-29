@@ -149,11 +149,15 @@
   margin-bottom: 5px;
 }
 .quickHead b {
+  flex: none;
+  margin-left: 6px;
   font: 31px/1 'Jersey 10';
   color: #9e4334;
 }
 .quickHead span {
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .debug:has(output) {
   flex-wrap: wrap;
@@ -175,7 +179,9 @@
   background: #ffaf8a;
 }
 .nextUp {
-  font-size: 14px;
+  font:
+    14px/19px 'Nunito',
+    sans-serif;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
