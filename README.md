@@ -25,7 +25,7 @@
 
 **Milestone 6C.3 · Private Windows beta candidate.** [Final QA report](docs/milestone-6c3-report.md) · [Update checks](docs/updating.md) · [Release workflow](docs/milestone-6c2-report.md) · [Portable build and screenshots](docs/milestone-6c1-report.md) · [Reliability changes](docs/milestone-6b1-report.md) · [Original design audit](docs/design-audit.md)
 
-[Releases](https://github.com/Bobtheman9o/PokeFocus/releases) lists downloads when available. This repository is private. There is no public download yet.
+[Releases](https://github.com/Bobtheman9o/PokeFocus/releases) lists downloads when available. The source repository is public. There is no public prebuilt Windows download yet.
 
 **Windows 10 or 11 on an Intel or AMD x64 PC** is the target. Tested on Windows 11. When a release is available, expand **Assets** and choose **PokeFocus-v0.9.0-beta.1-Windows-x64.zip** for this beta. The two **Source code** downloads are for developers.
 
@@ -129,7 +129,7 @@ Nine decorations unlock from lifetime productive study in completed sessions, fr
 
 For the portable ZIP, follow the download steps at the top of this page. The steps below are for development. Only the development build offers Test mode and the demos shown in this guide.
 
-For a fresh copy, use Windows 11, Git for Windows and a recent **Node.js 22.x** with npm. The tested version is **22.23.1**. You need access to the private repository and an internet connection for the first install.
+For a fresh copy, use Windows 11, Git for Windows and a recent **Node.js 22.x** with npm. The tested version is **22.23.1**. You need an internet connection for the first install.
 
 1. Open PowerShell in a folder where you want to keep the project.
 2. Run the following commands. Complete GitHub’s browser sign-in if Git prompts you.
